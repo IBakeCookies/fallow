@@ -13,13 +13,21 @@ test.use({
 	serviceWorkers: 'allow',
 });
 
-/** Resolves once the worker has activated AND claimed this page. */
+/** Loads the page through an activated worker, as every visit after the first does. */
 async function waitForServiceWorker(page: Page) {
-	await page.waitForFunction(async () => {
-		await navigator.serviceWorker.ready;
+	// Polled, not `waitForFunction`: that resolves on an async predicate's promise, which is truthy.
+	await expect
+		.poll(
+			() =>
+				page.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.active?.state),
+			{
+				timeout: 10_000,
+			},
+		)
+		.toBe('activated');
 
-		return navigator.serviceWorker.controller !== null;
-	});
+	// A page loaded while the worker installed can stay outside it; a reload goes through it.
+	await page.reload();
 }
 
 test('a visited page still works after going offline', async ({ page, context }) => {
