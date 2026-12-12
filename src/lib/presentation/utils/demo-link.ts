@@ -1,6 +1,6 @@
-import type { DemoTaskTitles } from '$lib/business/demo-day';
-import * as m from '$lib/paraglide/messages.js';
-import { localizeHref } from '$lib/paraglide/runtime';
+import type { DemoTaskTitles } from '#lib/business/demo-day.ts';
+import * as m from '#lib/paraglide/messages.js';
+import { localizeHref } from '#lib/paraglide/runtime.js';
 
 /**
  * The example day's address, in one place: the `(app)` layout reads the param to

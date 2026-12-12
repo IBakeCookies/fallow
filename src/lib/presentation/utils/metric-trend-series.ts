@@ -10,11 +10,11 @@
    what `completion-yield-chart` and `energy-chart` already do. The locale tag is
    a parameter for the reason `number-format.ts` gives. */
 
-import * as m from '$lib/paraglide/messages.js';
-import { DASH } from '$lib/presentation/utils/series-runs';
-import { addDays, fromISO } from '$lib/business/utils/date';
-import type { MetricTrendPoint, WeeklyMetricTrend } from '$lib/business/model/metric/history';
-import type { AnalyticsRange } from '$lib/business/store/analytics-store.svelte';
+import * as m from '#lib/paraglide/messages.js';
+import { DASH } from '#lib/presentation/utils/series-runs.ts';
+import { addDays, fromISO } from '#lib/business/utils/date.ts';
+import type { MetricTrendPoint, WeeklyMetricTrend } from '#lib/business/model/metric/history.ts';
+import type { AnalyticsRange } from '#lib/business/store/analytics-store.svelte.ts';
 
 export interface TrendSeries {
 	label: string;

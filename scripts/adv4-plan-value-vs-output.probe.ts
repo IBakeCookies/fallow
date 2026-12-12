@@ -55,16 +55,16 @@ import {
 	calculateDailyMetrics,
 	type DailyMetrics,
 	type DailyMetricsInput,
-} from '$lib/business/model/metric/daily-metrics';
-import { suggestPlanAdjustments } from '$lib/business/model/metric/plan-advice';
-import { isPinned } from '$lib/business/model/metric/calculation';
+} from '#lib/business/model/metric/daily-metrics.ts';
+import { suggestPlanAdjustments } from '#lib/business/model/metric/plan-advice.ts';
+import { isPinned } from '#lib/business/model/metric/calculation.ts';
 import {
 	DEFAULT_USER_CONSTANTS,
 	importanceWeightOf,
 	type CapacityPools,
-} from '$lib/business/model/zenith';
-import { DEFAULT_ENERGY_PARAMS } from '$lib/business/model/zenith-energy';
-import type { Task } from '$lib/data/type';
+} from '#lib/business/model/zenith.ts';
+import { DEFAULT_ENERGY_PARAMS } from '#lib/business/model/zenith-energy.ts';
+import type { Task } from '#lib/data/type/index.ts';
 
 interface FixtureDay {
 	date: string;

@@ -1,7 +1,7 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect, fn } from 'storybook/test';
-	import ParamRow from '$lib/presentation/component/param-row.svelte';
+	import ParamRow from '#lib/presentation/component/param-row.svelte';
 
 	const { Story } = defineMeta({
 		title: 'Component/Param Row',

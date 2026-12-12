@@ -8,9 +8,9 @@
 	   names Tailwind's scanner literally sees, and these are named from JS. Same
 	   rationale as `series-color.ts`. */
 
-	import * as m from '$lib/paraglide/messages.js';
-	import type { DailyQuadrant } from '$lib/business/model/metric/calculation';
-	import { cn } from '$lib/presentation/utils';
+	import * as m from '#lib/paraglide/messages.js';
+	import type { DailyQuadrant } from '#lib/business/model/metric/calculation.ts';
+	import { cn } from '#lib/presentation/utils/index.ts';
 
 	interface Props {
 		counts: Record<DailyQuadrant, number>;

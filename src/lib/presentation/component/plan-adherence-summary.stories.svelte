@@ -1,9 +1,9 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect, within } from 'storybook/test';
-	import type { PlanAudit } from '$lib/business/model/plan-audit';
-	import PlanAdherenceSummary from '$lib/presentation/component/plan-adherence-summary.svelte';
-	import { BAND_BAR_CLASS } from '$lib/presentation/utils/band';
+	import type { PlanAudit } from '#lib/business/model/plan-audit.ts';
+	import PlanAdherenceSummary from '#lib/presentation/component/plan-adherence-summary.svelte';
+	import { BAND_BAR_CLASS } from '#lib/presentation/utils/band.ts';
 
 	/* A 15-point gap: inside the tie band, so the verdict names neither planner
 	   and the two bars have to carry the comparison on their own. */

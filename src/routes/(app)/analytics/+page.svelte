@@ -1,41 +1,41 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { localizeHref } from '$lib/paraglide/runtime';
-	import * as m from '$lib/paraglide/messages.js';
-	import SeoHead from '$lib/presentation/component/seo-head.svelte';
-	import SegmentedToggle from '$lib/presentation/component/segmented-toggle.svelte';
-	import StatTile from '$lib/presentation/component/stat-tile.svelte';
-	import CompletionYieldChart from '$lib/presentation/component/completion-yield-chart.svelte';
-	import MetricTrendChart from '$lib/presentation/component/metric-trend-chart.svelte';
-	import PlanAdherenceSummary from '$lib/presentation/component/plan-adherence-summary.svelte';
-	import ModelParameterTable from '$lib/presentation/component/model-parameter-table.svelte';
-	import QuadrantDistribution from '$lib/presentation/component/quadrant-distribution.svelte';
-	import LogHistoryList from '$lib/presentation/component/log-history-list.svelte';
-	import TagHoursCard from '$lib/presentation/component/tag-hours-card.svelte';
-	import FlowCalibrationCard from '$lib/presentation/component/flow-calibration-card.svelte';
-	import DrainCalibrationCard from '$lib/presentation/component/drain-calibration-card.svelte';
-	import FitLogSummary from '$lib/presentation/component/fit-log-summary.svelte';
-	import { getDateLocale } from '$lib/presentation/utils/locale.svelte';
-	import { showToast } from '$lib/presentation/utils/toast';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
+	import * as m from '#lib/paraglide/messages.js';
+	import SeoHead from '#lib/presentation/component/seo-head.svelte';
+	import SegmentedToggle from '#lib/presentation/component/segmented-toggle.svelte';
+	import StatTile from '#lib/presentation/component/stat-tile.svelte';
+	import CompletionYieldChart from '#lib/presentation/component/completion-yield-chart.svelte';
+	import MetricTrendChart from '#lib/presentation/component/metric-trend-chart.svelte';
+	import PlanAdherenceSummary from '#lib/presentation/component/plan-adherence-summary.svelte';
+	import ModelParameterTable from '#lib/presentation/component/model-parameter-table.svelte';
+	import QuadrantDistribution from '#lib/presentation/component/quadrant-distribution.svelte';
+	import LogHistoryList from '#lib/presentation/component/log-history-list.svelte';
+	import TagHoursCard from '#lib/presentation/component/tag-hours-card.svelte';
+	import FlowCalibrationCard from '#lib/presentation/component/flow-calibration-card.svelte';
+	import DrainCalibrationCard from '#lib/presentation/component/drain-calibration-card.svelte';
+	import FitLogSummary from '#lib/presentation/component/fit-log-summary.svelte';
+	import { getDateLocale } from '#lib/presentation/utils/locale.svelte.ts';
+	import { showToast } from '#lib/presentation/utils/toast.ts';
 	import {
 		calibrationRows,
 		describeDrainPending,
-	} from '$lib/presentation/utils/calibration-descriptor';
-	import { completionChartPoints } from '$lib/presentation/utils/completion-chart-points';
-	import { metricTrendSeries } from '$lib/presentation/utils/metric-trend-series';
-	import { buildMetricTrack } from '$lib/presentation/utils/metric-descriptor';
-	import { BAND_TEXT_CLASS, getBandCompletionRateDelta } from '$lib/presentation/utils/band';
-	import { formatHours, formatSignedPercent } from '$lib/presentation/utils/number-format';
-	import { logHistory, type LogKind } from '$lib/presentation/utils/log-history';
-	import { removeLogWithUndo } from '$lib/presentation/utils/remove-log-with-undo';
-	import { fromISO } from '$lib/business/utils/date';
+	} from '#lib/presentation/utils/calibration-descriptor.ts';
+	import { completionChartPoints } from '#lib/presentation/utils/completion-chart-points.ts';
+	import { metricTrendSeries } from '#lib/presentation/utils/metric-trend-series.ts';
+	import { buildMetricTrack } from '#lib/presentation/utils/metric-descriptor.ts';
+	import { BAND_TEXT_CLASS, getBandCompletionRateDelta } from '#lib/presentation/utils/band.ts';
+	import { formatHours, formatSignedPercent } from '#lib/presentation/utils/number-format.ts';
+	import { logHistory, type LogKind } from '#lib/presentation/utils/log-history.ts';
+	import { removeLogWithUndo } from '#lib/presentation/utils/remove-log-with-undo.ts';
+	import { fromISO } from '#lib/business/utils/date.ts';
 	import {
 		ANALYTICS_RANGES,
 		setAnalyticsStore,
 		type AnalyticsRange,
-	} from '$lib/business/store/analytics-store.svelte';
-	import { getSessionStore } from '$lib/business/store/session-store.svelte';
-	import { getEnergyObservationStore } from '$lib/business/store/energy-observation-store.svelte';
+	} from '#lib/business/store/analytics-store.svelte.ts';
+	import { getSessionStore } from '#lib/business/store/session-store.svelte.ts';
+	import { getEnergyObservationStore } from '#lib/business/store/energy-observation-store.svelte.ts';
 
 	const analytics = setAnalyticsStore(() => showToast.danger(m.analytics_load_failed()));
 
@@ -328,7 +328,7 @@
 		<p class="mt-text-2xs text-sm text-ty-silent">
 			{m.ana_empty_hint_1()}
 			<a
-				href={localizeHref(resolve('/'))}
+				href={localizeHref(resolve(''))}
 				class="text-ty-secondary underline decoration-ty-ghost underline-offset-4 hover:text-ty-primary"
 				>{m.link_today()}</a
 			>

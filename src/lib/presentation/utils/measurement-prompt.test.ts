@@ -8,7 +8,7 @@ import {
 	type DrainDraft,
 	RATING_INPUT_CLASS,
 	spendsPendingMinutes,
-} from '$lib/presentation/utils/measurement-prompt';
+} from '#lib/presentation/utils/measurement-prompt.ts';
 
 const base = {
 	finishing: true,

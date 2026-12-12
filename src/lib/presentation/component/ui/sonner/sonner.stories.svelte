@@ -1,7 +1,7 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import Toaster from './sonner.svelte';
-	import { showToast, TOAST_SEVERITIES } from '$lib/presentation/utils/toast';
+	import { showToast, TOAST_SEVERITIES } from '#lib/presentation/utils/toast.ts';
 
 	const { Story } = defineMeta({
 		title: 'UI/Toaster',
@@ -12,7 +12,7 @@
 
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import * as m from '$lib/paraglide/messages';
+	import * as m from '#lib/paraglide/messages.js';
 
 	// The toaster renders imperatively, so a story has to raise something for the
 	// a11y pass to have anything to check.

@@ -1,12 +1,12 @@
 import type { RequestHandler } from './$types';
-import { env } from '$env/dynamic/public';
-import { baseLocale, type Locale, locales, localizeUrl } from '$lib/paraglide/runtime';
+import { PUBLIC_SITE_URL } from '$app/env/public';
+import { baseLocale, type Locale, locales, localizeUrl } from '#lib/paraglide/runtime.js';
 
 // Indexable app pages, de-localized. Every one exists in every locale.
 const PATHS = ['/', '/analytics', '/calendar', '/energy', '/imprint', '/privacy'];
 
 export const GET: RequestHandler = ({ url }) => {
-	const origin = (env.PUBLIC_SITE_URL || url.origin).replace(/\/$/, '');
+	const origin = (PUBLIC_SITE_URL || url.origin).replace(/\/$/, '');
 
 	// A URL object, not a string: localizeUrl() only consults getUrlOrigin() for
 	// string input, and this endpoint runs outside any request-scoped origin.
@@ -52,4 +52,4 @@ ${entries.join('\n')}
 // PUBLIC_SITE_URL bakes in SvelteKit's `http://sveltekit-prerender`
 // placeholder — a sitemap Google would reject. Unset, we stay dynamic and
 // answer off the request origin instead.
-export const prerender = Boolean(env.PUBLIC_SITE_URL);
+export const prerender = Boolean(PUBLIC_SITE_URL);

@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import { describe, it, expect } from 'vitest';
-import { $readSetting, $updateSetting } from '$lib/data/repository/settings-repository';
+import { $readSetting, $updateSetting } from '#lib/data/repository/settings-repository.ts';
 
 describe('settings-repository', () => {
 	it('returns undefined for a key that was never written', async () => {

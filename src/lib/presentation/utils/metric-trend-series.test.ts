@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import type { MetricTrendPoint, WeeklyMetricTrend } from '$lib/business/model/metric/history';
+import type { MetricTrendPoint, WeeklyMetricTrend } from '#lib/business/model/metric/history.ts';
 import {
 	metricTrendSeries,
 	type MetricTrendSeriesInput,
-} from '$lib/presentation/utils/metric-trend-series';
+} from '#lib/presentation/utils/metric-trend-series.ts';
 
 const point = (date: string, burnoutRisk: number): MetricTrendPoint => ({
 	date,

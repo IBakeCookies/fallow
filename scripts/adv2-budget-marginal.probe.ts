@@ -24,17 +24,17 @@ import {
 	calculateDailyMetrics,
 	type DailyMetrics,
 	type DailyMetricsInput,
-} from '$lib/business/model/metric/daily-metrics';
-import { suggestPlanAdjustments } from '$lib/business/model/metric/plan-advice';
-import { getEffectiveDifficulty } from '$lib/business/model/metric/calculation';
+} from '#lib/business/model/metric/daily-metrics.ts';
+import { suggestPlanAdjustments } from '#lib/business/model/metric/plan-advice.ts';
+import { getEffectiveDifficulty } from '#lib/business/model/metric/calculation.ts';
 import {
 	BLOCK_HOURS,
 	DEFAULT_USER_CONSTANTS,
 	averageProductivity,
 	calculateTaskParams,
-} from '$lib/business/model/zenith';
-import { DEFAULT_ENERGY_PARAMS } from '$lib/business/model/zenith-energy';
-import type { Task } from '$lib/data/type';
+} from '#lib/business/model/zenith.ts';
+import { DEFAULT_ENERGY_PARAMS } from '#lib/business/model/zenith-energy.ts';
+import type { Task } from '#lib/data/type/index.ts';
 
 /** Seeded so a quoted number can be reproduced, not just re-rolled. */
 function mulberry32(seed: number): () => number {

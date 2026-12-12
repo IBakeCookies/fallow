@@ -1,9 +1,9 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect } from 'storybook/test';
-	import { BAND_BAR_CLASS, BAND_HATCH_CLASS } from '$lib/presentation/utils/band';
-	import type { DayBlock } from '$lib/presentation/utils/day-timeline';
-	import DayRail from '$lib/presentation/component/day-rail.svelte';
+	import { BAND_BAR_CLASS, BAND_HATCH_CLASS } from '#lib/presentation/utils/band.ts';
+	import type { DayBlock } from '#lib/presentation/utils/day-timeline.ts';
+	import DayRail from '#lib/presentation/component/day-rail.svelte';
 
 	/* One hour funded of a 1.1h time-to-flow: the block the rail exists for. */
 	const block = (over: Partial<DayBlock> = {}): DayBlock => ({

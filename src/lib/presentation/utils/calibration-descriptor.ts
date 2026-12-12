@@ -9,10 +9,10 @@
    while the ☕ recovery row keeps counting ratings. A row that deferred today's
    logs names them separately, as the raw rows they are. */
 
-import * as m from '$lib/paraglide/messages.js';
-import { FIT_DECIMALS } from '$lib/business/utils/energy-fit-bounds';
-import { formatDecimals } from '$lib/presentation/utils/number-format';
-import type { CalibrationSnapshot } from '$lib/business/session-history';
+import * as m from '#lib/paraglide/messages.js';
+import { FIT_DECIMALS } from '#lib/business/utils/energy-fit-bounds.ts';
+import { formatDecimals } from '#lib/presentation/utils/number-format.ts';
+import type { CalibrationSnapshot } from '#lib/business/session-history.ts';
 
 // Only for a fit: a default is not an estimate and has no std.
 function formatFitFigures(

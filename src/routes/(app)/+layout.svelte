@@ -1,45 +1,45 @@
 <script lang="ts">
 	import type { LayoutProps } from './$types';
 	import { onMount } from 'svelte';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { localizeHref } from '$lib/paraglide/runtime';
-	import { logError } from '$lib/logger';
-	import Nav from '$lib/presentation/component/nav.svelte';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
+	import { logError } from '#lib/logger.ts';
+	import Nav from '#lib/presentation/component/nav.svelte';
 	import Palette from '@lucide/svelte/icons/palette';
 	import Dices from '@lucide/svelte/icons/dices';
 	import Pause from '@lucide/svelte/icons/pause';
 	import Play from '@lucide/svelte/icons/play';
 	import Menu from '@lucide/svelte/icons/menu';
 	import X from '@lucide/svelte/icons/x';
-	import * as DropdownMenu from '$lib/presentation/component/ui/dropdown-menu';
-	import { Toaster } from '$lib/presentation/component/ui/sonner';
-	import * as m from '$lib/paraglide/messages.js';
-	import type { ThemeName } from '$lib/business/model/theme';
-	import Footer from '$lib/presentation/component/footer.svelte';
-	import { setStorageStatusStore } from '$lib/business/store/storage-status.svelte';
-	import { setSessionStore } from '$lib/business/store/session-store.svelte';
-	import { setEnergyObservationStore } from '$lib/business/store/energy-observation-store.svelte';
-	import { setEnergyLabStore } from '$lib/business/store/energy-lab-store.svelte';
-	import { setSessionTimerStore } from '$lib/business/store/session-timer-store.svelte';
-	import { getThemeStore } from '$lib/business/store/theme-store.svelte';
-	import * as backup from '$lib/business/backup';
-	import { readSessionTimer, writeSessionTimer } from '$lib/presentation/utils/session-timer';
-	import { DEMO_SEARCH_PARAM, getDemoTaskTitles } from '$lib/presentation/utils/demo-link';
+	import * as DropdownMenu from '#lib/presentation/component/ui/dropdown-menu/index.ts';
+	import { Toaster } from '#lib/presentation/component/ui/sonner/index.ts';
+	import * as m from '#lib/paraglide/messages.js';
+	import type { ThemeName } from '#lib/business/model/theme.ts';
+	import Footer from '#lib/presentation/component/footer.svelte';
+	import { setStorageStatusStore } from '#lib/business/store/storage-status.svelte.ts';
+	import { setSessionStore } from '#lib/business/store/session-store.svelte.ts';
+	import { setEnergyObservationStore } from '#lib/business/store/energy-observation-store.svelte.ts';
+	import { setEnergyLabStore } from '#lib/business/store/energy-lab-store.svelte.ts';
+	import { setSessionTimerStore } from '#lib/business/store/session-timer-store.svelte.ts';
+	import { getThemeStore } from '#lib/business/store/theme-store.svelte.ts';
+	import * as backup from '#lib/business/backup.ts';
+	import { readSessionTimer, writeSessionTimer } from '#lib/presentation/utils/session-timer.ts';
+	import { DEMO_SEARCH_PARAM, getDemoTaskTitles } from '#lib/presentation/utils/demo-link.ts';
 	import {
 		flushPendingToasts,
 		showToast,
 		showToastAfterReload,
-	} from '$lib/presentation/utils/toast';
-	import { watchVersionUpdates } from '$lib/presentation/utils/version-update';
+	} from '#lib/presentation/utils/toast.ts';
+	import { offerVersionUpdate } from '#lib/presentation/utils/version-update.ts';
 
 	let { children }: LayoutProps = $props();
 
 	const id = $props.id();
 
 	onMount(flushPendingToasts);
-	onMount(watchVersionUpdates);
+	$effect(offerVersionUpdate);
 
 	const themeStore = getThemeStore();
 
@@ -251,7 +251,7 @@
 				<!-- A link and not a button: leaving the example day IS dropping the param,
 				     so the address bar has to say so too. -->
 				<a
-					href={localizeHref(resolve('/'))}
+					href={localizeHref(resolve(''))}
 					class="border-brand-tint hover:bg-brand-tint shrink-0 rounded-md border px-text-xs py-text-3xs"
 				>
 					{m.demo_banner_exit()}

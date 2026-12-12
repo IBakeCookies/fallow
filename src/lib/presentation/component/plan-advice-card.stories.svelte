@@ -1,8 +1,11 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect, fn, waitFor, within } from 'storybook/test';
-	import type { AdviceDisplay, AdviceFact } from '$lib/presentation/utils/plan-advice-descriptor';
-	import PlanAdviceCard from '$lib/presentation/component/plan-advice-card.svelte';
+	import type {
+		AdviceDisplay,
+		AdviceFact,
+	} from '#lib/presentation/utils/plan-advice-descriptor.ts';
+	import PlanAdviceCard from '#lib/presentation/component/plan-advice-card.svelte';
 
 	/* The three day-level readings, shaped as `buildAdviceDisplay` and
 	   `describeDeferDestination` hand them: a label, the reading, and the line

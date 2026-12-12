@@ -9,15 +9,15 @@
  * `hooks.server.ts` with their own copies of the logic.
  */
 
-import * as appearanceRepository from '$lib/data/repository/appearance-repository';
-import type { CookieSource } from '$lib/data/storage/cookie';
+import * as appearanceRepository from '#lib/data/repository/appearance-repository.ts';
+import type { CookieSource } from '#lib/data/storage/cookie.ts';
 import {
 	DEFAULT_THEME,
 	getClassesToAdd,
 	randomScenerySeed,
 	resolveThemeName,
 	type ThemeName,
-} from '$lib/business/model/theme';
+} from '#lib/business/model/theme.ts';
 
 export interface RequestAppearance {
 	/** Undefined when nothing valid is stored — the client picks a default. */

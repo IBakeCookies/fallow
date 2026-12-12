@@ -4,8 +4,8 @@ import {
 	latestRatingsByTitle,
 	suggestTitles,
 	type TitleRating,
-} from '$lib/business/model/title-memory';
-import type { DailySession, Task } from '$lib/data/type';
+} from '#lib/business/model/title-memory.ts';
+import type { DailySession, Task } from '#lib/data/type/index.ts';
 
 const task = (
 	title: string,

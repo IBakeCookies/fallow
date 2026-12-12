@@ -1,10 +1,10 @@
 // Why: presentation/AGENTS.md, "Both editors are open only while the PAGE holds a draft for that task"
 
-import type { SessionStore } from '$lib/business/store/session-store.svelte';
-import type { EnergyObservationStore } from '$lib/business/store/energy-observation-store.svelte';
-import type { SessionTimerStore } from '$lib/business/store/session-timer-store.svelte';
-import type { DrainObservationRecord, Persisted } from '$lib/business/type';
-import { getPendingMinutes } from '$lib/business/utils/session-timer';
+import type { SessionStore } from '#lib/business/store/session-store.svelte.ts';
+import type { EnergyObservationStore } from '#lib/business/store/energy-observation-store.svelte.ts';
+import type { SessionTimerStore } from '#lib/business/store/session-timer-store.svelte.ts';
+import type { DrainObservationRecord, Persisted } from '#lib/business/type/index.ts';
+import { getPendingMinutes } from '#lib/business/utils/session-timer.ts';
 import {
 	claimPendingMinutes,
 	drainDraftFromLog,
@@ -14,11 +14,11 @@ import {
 	type DrainDraft,
 	type EditorDraft,
 	type EditorSource,
-} from '$lib/presentation/utils/measurement-prompt';
+} from '#lib/presentation/utils/measurement-prompt.ts';
 import {
 	removeFlowLogWithUndo,
 	removeLogWithUndo,
-} from '$lib/presentation/utils/remove-log-with-undo';
+} from '#lib/presentation/utils/remove-log-with-undo.ts';
 
 /** One row's readings, drafts and id-bound verbs. Why two ⚡ openers, and why 🪫's
  *  corrections are required: presentation/AGENTS.md,

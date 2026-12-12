@@ -1,9 +1,9 @@
 <script lang="ts">
-	import * as m from '$lib/paraglide/messages.js';
-	import { cn } from '$lib/presentation/utils';
-	import { BAND_HATCH_CLASS } from '$lib/presentation/utils/band';
-	import { RAIL_SEGMENT_CLASS } from '$lib/presentation/utils/day-timeline';
-	import { formatDuration } from '$lib/presentation/utils/duration-format';
+	import * as m from '#lib/paraglide/messages.js';
+	import { cn } from '#lib/presentation/utils/index.ts';
+	import { BAND_HATCH_CLASS } from '#lib/presentation/utils/band.ts';
+	import { RAIL_SEGMENT_CLASS } from '#lib/presentation/utils/day-timeline.ts';
+	import { formatDuration } from '#lib/presentation/utils/duration-format.ts';
 
 	interface Props {
 		/** The day's own switch cost, printed as a duration. */

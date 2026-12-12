@@ -1,10 +1,10 @@
 <script lang="ts">
-	import type { Metric, MetricGroup } from '$lib/presentation/type';
-	import * as m from '$lib/paraglide/messages.js';
-	import { cn } from '$lib/presentation/utils';
-	import MetricBandText from '$lib/presentation/component/metric-band-text.svelte';
-	import MetricLabel from '$lib/presentation/component/metric-label.svelte';
-	import { BAND_TEXT_CLASS } from '$lib/presentation/utils/band';
+	import type { Metric, MetricGroup } from '#lib/presentation/type/index.ts';
+	import * as m from '#lib/paraglide/messages.js';
+	import { cn } from '#lib/presentation/utils/index.ts';
+	import MetricBandText from '#lib/presentation/component/metric-band-text.svelte';
+	import MetricLabel from '#lib/presentation/component/metric-label.svelte';
+	import { BAND_TEXT_CLASS } from '#lib/presentation/utils/band.ts';
 
 	interface Props {
 		metrics: Metric[];

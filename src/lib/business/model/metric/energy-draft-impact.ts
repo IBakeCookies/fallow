@@ -9,21 +9,21 @@
  * One solve: the baseline is the plan the caller already holds.
  */
 
-import type { UserConstants } from '$lib/business/model/zenith';
-import type { Task } from '$lib/data/type';
+import type { UserConstants } from '#lib/business/model/zenith.ts';
+import type { Task } from '#lib/data/type/index.ts';
 import {
 	optimizeSchedule,
 	type EnergyParams,
 	type OptimizeResult,
 	type ScheduleEvaluation,
-} from '$lib/business/model/zenith-energy';
-import { toEnergyTask } from '$lib/business/model/metric/calculation';
+} from '#lib/business/model/zenith-energy.ts';
+import { toEnergyTask } from '#lib/business/model/metric/calculation.ts';
 import {
 	prependDraft,
 	type DraftChange,
 	type DraftDisplacement,
 	type DraftTask,
-} from '$lib/business/model/metric/draft-impact';
+} from '#lib/business/model/metric/draft-impact.ts';
 
 export interface EnergyDraftImpactInput {
 	tasks: Task[];

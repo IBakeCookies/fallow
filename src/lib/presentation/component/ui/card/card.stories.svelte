@@ -1,7 +1,7 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
-	import { Button } from '$lib/presentation/component/ui/button';
-	import * as Card from '$lib/presentation/component/ui/card';
+	import { Button } from '#lib/presentation/component/ui/button/index.ts';
+	import * as Card from '#lib/presentation/component/ui/card/index.ts';
 	import CardRoot from './card.svelte';
 
 	const { Story } = defineMeta({

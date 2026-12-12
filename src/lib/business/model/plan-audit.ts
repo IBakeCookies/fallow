@@ -24,13 +24,13 @@ import {
 	type CapacityPools,
 	type FitPosterior,
 	type UserConstants,
-} from '$lib/business/model/zenith';
+} from '#lib/business/model/zenith.ts';
 import {
 	optimizeSchedule,
 	workedHoursByTask,
 	type EnergyParams,
 	type EnergyTaskInput,
-} from '$lib/business/model/zenith-energy';
+} from '#lib/business/model/zenith-energy.ts';
 
 /** The calibration one day was planned under — a recorded fit snapshot. */
 export interface PlanAuditFit {

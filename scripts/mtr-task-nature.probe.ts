@@ -17,7 +17,7 @@
  */
 
 import { describe, it } from 'vitest';
-import { getTaskNature } from '$lib/business/model/metric/calculation';
+import { getTaskNature } from '#lib/business/model/metric/calculation.ts';
 
 const MAX = 10;
 

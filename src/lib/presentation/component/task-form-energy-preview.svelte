@@ -8,14 +8,14 @@
 	   energy and `PlanSummary` prints it unbanded, so a threshold invented here
 	   would be a judgement the page above the form does not make. */
 
-	import * as m from '$lib/paraglide/messages.js';
-	import type { EnergyDraftImpact } from '$lib/business/model/metric/energy-draft-impact';
-	import { cn } from '$lib/presentation/utils';
-	import { getDateLocale } from '$lib/presentation/utils/locale.svelte';
-	import { formatDecimals } from '$lib/presentation/utils/number-format';
-	import { formatDuration, formatOffset } from '$lib/presentation/utils/duration-format';
-	import { describeDraftCost } from '$lib/presentation/utils/draft-cost-descriptor';
-	import StatTile from '$lib/presentation/component/stat-tile.svelte';
+	import * as m from '#lib/paraglide/messages.js';
+	import type { EnergyDraftImpact } from '#lib/business/model/metric/energy-draft-impact.ts';
+	import { cn } from '#lib/presentation/utils/index.ts';
+	import { getDateLocale } from '#lib/presentation/utils/locale.svelte.ts';
+	import { formatDecimals } from '#lib/presentation/utils/number-format.ts';
+	import { formatDuration, formatOffset } from '#lib/presentation/utils/duration-format.ts';
+	import { describeDraftCost } from '#lib/presentation/utils/draft-cost-descriptor.ts';
+	import StatTile from '#lib/presentation/component/stat-tile.svelte';
 
 	interface Props {
 		/** `null` until the button asks — the reading costs a full solve. */

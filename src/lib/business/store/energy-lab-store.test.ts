@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { sanitizeEnergyParams } from '$lib/business/store/energy-lab-store.svelte';
-import { DEFAULT_ENERGY_PARAMS, type EnergyParams } from '$lib/business/model/zenith-energy';
+import { sanitizeEnergyParams } from '#lib/business/store/energy-lab-store.svelte.ts';
+import { DEFAULT_ENERGY_PARAMS, type EnergyParams } from '#lib/business/model/zenith-energy.ts';
 
 const KEYS = Object.keys(DEFAULT_ENERGY_PARAMS) as (keyof EnergyParams)[];
 /** Everything a hand-edited or restored blob can carry that is not a number. */

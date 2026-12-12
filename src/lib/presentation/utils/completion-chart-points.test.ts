@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import type { DaySummary, WeeklyRollup } from '$lib/business/model/metric/history';
+import type { DaySummary, WeeklyRollup } from '#lib/business/model/metric/history.ts';
 import {
 	completionChartPoints,
 	type CompletionChartInput,
-} from '$lib/presentation/utils/completion-chart-points';
+} from '#lib/presentation/utils/completion-chart-points.ts';
 
 const summary = (date: string, completionRate: number, completedTasks = 1): DaySummary => ({
 	date,

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { summarizeBudgetHistory, prefillBudgetFor } from '$lib/business/model/budget-memory';
-import { addDays } from '$lib/business/utils/date';
-import type { DailySession } from '$lib/data/type';
+import { summarizeBudgetHistory, prefillBudgetFor } from '#lib/business/model/budget-memory.ts';
+import { addDays } from '#lib/business/utils/date.ts';
+import type { DailySession } from '#lib/data/type/index.ts';
 
 // Dates a week apart share a weekday, so the fixtures say which weekday they are
 // about without naming one — the calendar is the same fact in both directions.

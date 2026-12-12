@@ -1,5 +1,5 @@
-import type { Task } from '$lib/data/type';
-import { DEFAULT_SWITCH_COST, type CapacityPools } from '$lib/business/model/zenith';
+import type { Task } from '#lib/data/type/index.ts';
+import { DEFAULT_SWITCH_COST, type CapacityPools } from '#lib/business/model/zenith.ts';
 
 /**
  * The worked day a shared link opens on: a visitor arriving cold sees the
@@ -74,7 +74,7 @@ export const DEMO_POOLS: CapacityPools = {
 /**
  * `titles` arrives from the caller because copy belongs to presentation — the same
  * line `StorageStatusStore` sits on, where `'load-failed'` is a machine value the
- * layout localizes. Nothing FORBIDS `$lib/paraglide` here (it sits beside the
+ * layout localizes. Nothing FORBIDS `#lib/paraglide` here (it sits beside the
  * three layers, like `logger.ts`); this layer just has no locale in it, and one
  * fixture's titles are a poor reason to give it one. `date` is the viewed day, so
  * the slide column reads day 1 rather than an age.

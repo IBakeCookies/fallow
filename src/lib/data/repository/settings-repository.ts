@@ -6,8 +6,8 @@
  * shape. See `SettingRecord`.
  */
 
-import type { SettingRecord } from '$lib/data/type';
-import { withStore } from '$lib/data/storage/indexed-db';
+import type { SettingRecord } from '#lib/data/type/index.ts';
+import { withStore } from '#lib/data/storage/indexed-db.ts';
 
 /** Setting key for the Energy Lab's model parameters. */
 export const ENERGY_PARAMS_SETTING = 'energyParams';

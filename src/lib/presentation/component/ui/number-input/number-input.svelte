@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { cn } from '$lib/presentation/utils';
-	import * as m from '$lib/paraglide/messages.js';
+	import { cn } from '#lib/presentation/utils/index.ts';
+	import * as m from '#lib/paraglide/messages.js';
 
 	interface Props {
 		value: number;

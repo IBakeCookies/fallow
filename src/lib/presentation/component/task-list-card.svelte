@@ -1,8 +1,8 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import * as m from '$lib/paraglide/messages.js';
-	import * as Dialog from '$lib/presentation/component/ui/dialog';
-	import { cn } from '$lib/presentation/utils';
+	import * as m from '#lib/paraglide/messages.js';
+	import * as Dialog from '#lib/presentation/component/ui/dialog/index.ts';
+	import { cn } from '#lib/presentation/utils/index.ts';
 
 	interface Props {
 		/** Mounted in the dialog below, so it renders only while that is open — every

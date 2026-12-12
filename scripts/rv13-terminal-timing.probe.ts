@@ -27,7 +27,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_USER_CONSTANTS } from '$lib/business/model/zenith';
+import { DEFAULT_USER_CONSTANTS } from '#lib/business/model/zenith.ts';
 import {
 	DEFAULT_ENERGY_PARAMS,
 	evaluateSchedule,
@@ -35,7 +35,7 @@ import {
 	simulateReservoirs,
 	type EnergyTaskInput,
 	type ScheduleBlock,
-} from '$lib/business/model/zenith-energy';
+} from '#lib/business/model/zenith-energy.ts';
 
 /**
  * DELIBERATELY off the slider surface, and it has to be (ROADMAP M51,

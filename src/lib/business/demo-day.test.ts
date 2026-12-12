@@ -4,13 +4,13 @@ import {
 	DEMO_POOLS,
 	DEMO_SWITCH_COST,
 	buildDemoTasks,
-} from '$lib/business/demo-day';
+} from '#lib/business/demo-day.ts';
 import {
 	calculateTaskPlan,
 	calculateZenithGain,
 	toPooledInputs,
-} from '$lib/business/model/metric/calculation';
-import { BLOCK_HOURS } from '$lib/business/model/zenith';
+} from '#lib/business/model/metric/calculation.ts';
+import { BLOCK_HOURS } from '#lib/business/model/zenith.ts';
 
 /**
  * The fixture is the whole claim: a shared link is the first Fallow anyone sees,

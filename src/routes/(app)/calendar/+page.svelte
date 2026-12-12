@@ -1,18 +1,22 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { localizeHref } from '$lib/paraglide/runtime';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
-	import * as m from '$lib/paraglide/messages.js';
-	import SeoHead from '$lib/presentation/component/seo-head.svelte';
-	import SegmentedToggle from '$lib/presentation/component/segmented-toggle.svelte';
-	import { getDateLocale, getWeekStartsOn } from '$lib/presentation/utils/locale.svelte';
-	import { Button } from '$lib/presentation/component/ui/button';
-	import { BAND_BAR_CLASS, BAND_TEXT_CLASS, getBandCompletion } from '$lib/presentation/utils/band';
-	import { showToast } from '$lib/presentation/utils/toast';
-	import { monthGrid, startOfWeek, addDays, fromISO, toISODate } from '$lib/business/utils/date';
-	import { setCalendarStore } from '$lib/business/store/calendar-store.svelte';
-	import { liveToday } from '$lib/business/state/today.svelte';
+	import * as m from '#lib/paraglide/messages.js';
+	import SeoHead from '#lib/presentation/component/seo-head.svelte';
+	import SegmentedToggle from '#lib/presentation/component/segmented-toggle.svelte';
+	import { getDateLocale, getWeekStartsOn } from '#lib/presentation/utils/locale.svelte.ts';
+	import { Button } from '#lib/presentation/component/ui/button/index.ts';
+	import {
+		BAND_BAR_CLASS,
+		BAND_TEXT_CLASS,
+		getBandCompletion,
+	} from '#lib/presentation/utils/band.ts';
+	import { showToast } from '#lib/presentation/utils/toast.ts';
+	import { monthGrid, startOfWeek, addDays, fromISO, toISODate } from '#lib/business/utils/date.ts';
+	import { setCalendarStore } from '#lib/business/store/calendar-store.svelte.ts';
+	import { liveToday } from '#lib/business/state/today.svelte.ts';
 
 	const today = $derived(liveToday.value);
 
@@ -218,7 +222,7 @@
 			     rest on `line-soft` to move at all: `--color-line-strong` IS `--border`, which
 			     is what a bare `border` already resolves to. Today keeps its own border. -->
 			<a
-				href={localizeHref(date === today ? resolve('/') : `${resolve('/')}?date=${date}`)}
+				href={localizeHref(date === today ? resolve('') : `${resolve('')}?date=${date}`)}
 				class="group flex min-h-0 flex-col overflow-hidden rounded-lg sm:rounded-xl border p-text-2xs sm:p-box-2xs transition-colors
 				       {isToday ? 'border-success-line' : 'border-line-soft hover:border-line-strong'}
 				       {s
@@ -358,7 +362,7 @@
 			view: viewLabel,
 		})}
 		<a
-			href={localizeHref(resolve('/'))}
+			href={localizeHref(resolve(''))}
 			class="text-ty-secondary underline decoration-ty-ghost underline-offset-4 hover:text-ty-primary"
 			>{m.link_today()}</a
 		>

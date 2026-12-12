@@ -5,8 +5,8 @@ import {
 	$deleteSession,
 	$readSessionByDate,
 	$readSessionsByDateRange,
-} from '$lib/data/repository/session-repository';
-import type { DailySession } from '$lib/data/type';
+} from '#lib/data/repository/session-repository.ts';
+import type { DailySession } from '#lib/data/type/index.ts';
 
 function session(date: string, overrides: Partial<DailySession> = {}): DailySession {
 	return {

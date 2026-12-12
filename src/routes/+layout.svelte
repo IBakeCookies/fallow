@@ -1,16 +1,15 @@
 <script lang="ts">
 	import type { LayoutProps } from './$types';
-	import '$lib/presentation/style/app.css';
-	import { dev, browser } from '$app/environment';
+	import '#lib/presentation/style/app.css';
+	import { dev, browser } from '$app/env';
 	import { goto } from '$app/navigation';
-	import { injectAnalytics } from '@vercel/analytics/sveltekit';
-	import { injectSpeedInsights } from '@vercel/speed-insights/sveltekit';
-	import { activeLocale } from '$lib/presentation/utils/locale.svelte';
-	import { readClientAppearance } from '$lib/business/appearance';
-	import { setThemeStore } from '$lib/business/store/theme-store.svelte';
+	import { activeLocale } from '#lib/presentation/utils/locale.svelte.ts';
+	import { readClientAppearance } from '#lib/business/appearance.ts';
+	import { setThemeStore } from '#lib/business/store/theme-store.svelte.ts';
 	import { onMount } from 'svelte';
-	import { sceneryStyle } from '$lib/presentation/utils/scenery-seed';
-	import { dataSceneryStyle, nowInTimeZone } from '$lib/presentation/utils/scenery-time';
+	import { sceneryStyle } from '#lib/presentation/utils/scenery-seed.ts';
+	import { dataSceneryStyle, nowInTimeZone } from '#lib/presentation/utils/scenery-time.ts';
+	import { injectVercelObservability } from '#lib/presentation/utils/vercel-observability.ts';
 
 	let { children, data }: LayoutProps = $props();
 
@@ -22,10 +21,7 @@
 	// The /_vercel/* scripts 404 anywhere but Vercel (e2e preview), and in dev
 	// both inject a remote `script.debug.js` that measures nothing locally.
 	// svelte-ignore state_referenced_locally
-	if (!dev && data.isVercel) {
-		injectAnalytics();
-		injectSpeedInsights();
-	}
+	if (!dev && data.isVercel) $effect(injectVercelObservability());
 
 	// Hydration never re-patches the SSR'd style attribute, so the mount below
 	// re-derives from the client's real clock; a change after that does update it.
@@ -39,7 +35,7 @@
 		// re-routes once, off the pathname the response was actually rendered for.
 		if (data.pathname !== location.pathname)
 			goto(location.href, {
-				replaceState: true,
+				replace: true,
 			});
 
 		sceneryNow = nowInTimeZone();

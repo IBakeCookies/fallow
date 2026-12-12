@@ -1,25 +1,25 @@
 import { getContext, onMount, setContext } from 'svelte';
-import { logError } from '$lib/logger';
+import { logError } from '#lib/logger.ts';
 // Namespace import: the $-prefixed controller methods can't be imported by
 // name inside .svelte.ts files ($ is reserved for runes).
-import * as settingsRepository from '$lib/data/repository/settings-repository';
-import { ENERGY_PARAMS_SETTING } from '$lib/data/repository/settings-repository';
-import type { SessionStore } from '$lib/business/store/session-store.svelte';
-import type { EnergyObservationStore } from '$lib/business/store/energy-observation-store.svelte';
-import type { StorageStatusStore } from '$lib/business/store/storage-status.svelte';
+import * as settingsRepository from '#lib/data/repository/settings-repository.ts';
+import { ENERGY_PARAMS_SETTING } from '#lib/data/repository/settings-repository.ts';
+import type { SessionStore } from '#lib/business/store/session-store.svelte.ts';
+import type { EnergyObservationStore } from '#lib/business/store/energy-observation-store.svelte.ts';
+import type { StorageStatusStore } from '#lib/business/store/storage-status.svelte.ts';
 import {
 	createDebouncedWrite,
 	type DebouncedWrite,
-} from '$lib/business/store/debounced-write.svelte';
-import { readStopObservations } from '$lib/business/session-history';
-import { liveNow } from '$lib/business/state/today.svelte';
+} from '#lib/business/store/debounced-write.svelte.ts';
+import { readStopObservations } from '#lib/business/session-history.ts';
+import { liveNow } from '#lib/business/state/today.svelte.ts';
 import {
 	adviseStop,
 	DEFAULT_ENERGY_PARAMS,
 	type EnergyParams,
 	type StopObservation,
-} from '$lib/business/model/zenith-energy';
-import { toEnergyTask } from '$lib/business/model/metric/calculation';
+} from '#lib/business/model/zenith-energy.ts';
+import { toEnergyTask } from '#lib/business/model/metric/calculation.ts';
 
 const CONTEXT_KEY = Symbol();
 

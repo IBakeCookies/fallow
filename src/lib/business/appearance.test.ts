@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { readClientAppearance } from '$lib/business/appearance';
+import { readClientAppearance } from '#lib/business/appearance.ts';
 
 describe('readClientAppearance', () => {
 	/* The root layout calls it during SSR too, where there is no cookie jar —

@@ -1,6 +1,6 @@
 <script lang="ts">
 	// Test-only host: the store needs a component context (onMount, $effect).
-	import { CalendarStore } from '$lib/business/store/calendar-store.svelte';
+	import { CalendarStore } from '#lib/business/store/calendar-store.svelte.ts';
 
 	let {
 		onstore,

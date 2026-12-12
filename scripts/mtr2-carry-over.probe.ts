@@ -54,25 +54,25 @@ import {
 	calculateSuggestedTasks,
 	toScheduleBlocks,
 	type SuggestedTask,
-} from '$lib/business/model/metric/calculation';
+} from '#lib/business/model/metric/calculation.ts';
 import {
 	averageProductivity,
 	calculateTaskParams,
 	DEFAULT_CAPACITY_POOLS,
 	DEFAULT_USER_CONSTANTS,
-} from '$lib/business/model/zenith';
+} from '#lib/business/model/zenith.ts';
 import {
 	DEFAULT_ENERGY_PARAMS,
 	simulateReservoirs,
 	type EnergyParams,
 	type ScheduleBlock,
-} from '$lib/business/model/zenith-energy';
-import { RECOVERY_FIT_MIN } from '$lib/business/utils/energy-fit-bounds';
+} from '#lib/business/model/zenith-energy.ts';
+import { RECOVERY_FIT_MIN } from '#lib/business/utils/energy-fit-bounds.ts';
 import {
 	RESERVOIR_CYCLE_HOURS,
 	seedMorningReservoirs,
-} from '$lib/business/model/energy-calibration';
-import type { DrainObservationRecord, Task } from '$lib/data/type';
+} from '#lib/business/model/energy-calibration.ts';
+import type { DrainObservationRecord, Task } from '#lib/data/type/index.ts';
 
 const task = (id: number, mental: number, physical: number, enjoyment: number): Task => ({
 	id,

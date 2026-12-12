@@ -23,7 +23,7 @@ import {
 	type EnergyTaskInput,
 	type RestObservation,
 	type StopObservation,
-} from '$lib/business/model/zenith-energy';
+} from '#lib/business/model/zenith-energy.ts';
 import {
 	calculateFlowStateTime,
 	calculateTaskParams,
@@ -31,8 +31,8 @@ import {
 	mapEffort,
 	mapEnjoyability,
 	productivity,
-} from '$lib/business/model/zenith';
-import { ALPHA_FIT_MAX, ALPHA_FIT_MIN } from '$lib/business/utils/energy-fit-bounds';
+} from '#lib/business/model/zenith.ts';
+import { ALPHA_FIT_MAX, ALPHA_FIT_MIN } from '#lib/business/utils/energy-fit-bounds.ts';
 
 const MS_PER_HOUR = 3_600_000;
 /** An arbitrary fixed wall clock: the day's breaks are DELTAS between moments. */

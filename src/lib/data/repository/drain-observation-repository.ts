@@ -3,8 +3,8 @@
  * drain ratings that calibrate the energy model's α drain rates.
  */
 
-import type { DrainObservationRecord, Persisted } from '$lib/data/type';
-import { withStore } from '$lib/data/storage/indexed-db';
+import type { DrainObservationRecord, Persisted } from '#lib/data/type/index.ts';
+import { withStore } from '#lib/data/storage/indexed-db.ts';
 
 /**
  * Append: every rating is its OWN session row, so a second session on a task

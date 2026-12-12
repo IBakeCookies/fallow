@@ -12,8 +12,8 @@
  * ago is still a better guess than no reading at all.
  */
 
-import type { DailySession } from '$lib/data/type';
-import { fromISO } from '$lib/business/utils/date';
+import type { DailySession } from '#lib/data/type/index.ts';
+import { fromISO } from '#lib/business/utils/date.ts';
 
 export interface BudgetHistory {
 	/** Keyed by `Date#getDay`, over the days that declared a budget. */

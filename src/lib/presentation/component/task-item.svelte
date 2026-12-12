@@ -1,17 +1,17 @@
 <script lang="ts">
-	import * as m from '$lib/paraglide/messages.js';
-	import { Badge } from '$lib/presentation/component/ui/badge';
-	import * as Tooltip from '$lib/presentation/component/ui/tooltip';
-	import type { TaskEdit } from '$lib/presentation/component/task-form-fields.svelte';
-	import DayRail from '$lib/presentation/component/day-rail.svelte';
-	import TaskRowShell from '$lib/presentation/component/task-row-shell.svelte';
-	import { cn } from '$lib/presentation/utils';
-	import { BAND_TEXT_CLASS } from '$lib/presentation/utils/band';
-	import type { DayBlock } from '$lib/presentation/utils/day-timeline';
-	import { natureBadge, type TaskNature } from '$lib/presentation/utils/task-nature';
-	import { formatDuration, formatDurationBand } from '$lib/presentation/utils/duration-format';
-	import { formatDecimals } from '$lib/presentation/utils/number-format';
-	import type { RowMeasurements } from '$lib/presentation/utils/measurement-editor.svelte';
+	import * as m from '#lib/paraglide/messages.js';
+	import { Badge } from '#lib/presentation/component/ui/badge/index.ts';
+	import * as Tooltip from '#lib/presentation/component/ui/tooltip/index.ts';
+	import type { TaskEdit } from '#lib/presentation/component/task-form-fields.svelte';
+	import DayRail from '#lib/presentation/component/day-rail.svelte';
+	import TaskRowShell from '#lib/presentation/component/task-row-shell.svelte';
+	import { cn } from '#lib/presentation/utils/index.ts';
+	import { BAND_TEXT_CLASS } from '#lib/presentation/utils/band.ts';
+	import type { DayBlock } from '#lib/presentation/utils/day-timeline.ts';
+	import { natureBadge, type TaskNature } from '#lib/presentation/utils/task-nature.ts';
+	import { formatDuration, formatDurationBand } from '#lib/presentation/utils/duration-format.ts';
+	import { formatDecimals } from '#lib/presentation/utils/number-format.ts';
+	import type { RowMeasurements } from '#lib/presentation/utils/measurement-editor.svelte.ts';
 
 	interface Props {
 		id: number;

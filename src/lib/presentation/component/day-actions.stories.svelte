@@ -1,8 +1,8 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect, fn, waitFor, within } from 'storybook/test';
-	import type { DailySession, SavedRoutine, Task } from '$lib/business/type';
-	import DayActions from '$lib/presentation/component/day-actions.svelte';
+	import type { DailySession, SavedRoutine, Task } from '#lib/business/type/index.ts';
+	import DayActions from '#lib/presentation/component/day-actions.svelte';
 
 	const task = (id: number, title: string): Task => ({
 		id,

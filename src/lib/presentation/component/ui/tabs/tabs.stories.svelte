@@ -1,6 +1,6 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
-	import * as Tabs from '$lib/presentation/component/ui/tabs';
+	import * as Tabs from '#lib/presentation/component/ui/tabs/index.ts';
 	import TabsRoot from './tabs.svelte';
 
 	const { Story } = defineMeta({

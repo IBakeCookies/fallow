@@ -53,12 +53,12 @@
  */
 
 import { describe, it } from 'vitest';
-import type { DraftTask } from '$lib/business/model/metric/draft-impact';
-import { calculateEnergyDraftImpact } from '$lib/business/model/metric/energy-draft-impact';
-import { toEnergyTask } from '$lib/business/model/metric/calculation';
-import { DEFAULT_USER_CONSTANTS } from '$lib/business/model/zenith';
-import { DEFAULT_ENERGY_PARAMS, optimizeSchedule } from '$lib/business/model/zenith-energy';
-import type { Task } from '$lib/data/type';
+import type { DraftTask } from '#lib/business/model/metric/draft-impact.ts';
+import { calculateEnergyDraftImpact } from '#lib/business/model/metric/energy-draft-impact.ts';
+import { toEnergyTask } from '#lib/business/model/metric/calculation.ts';
+import { DEFAULT_USER_CONSTANTS } from '#lib/business/model/zenith.ts';
+import { DEFAULT_ENERGY_PARAMS, optimizeSchedule } from '#lib/business/model/zenith-energy.ts';
+import type { Task } from '#lib/data/type/index.ts';
 
 /** Seeded so a quoted number can be reproduced, not just re-rolled. */
 function mulberry32(seed: number): () => number {

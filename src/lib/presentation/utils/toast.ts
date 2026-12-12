@@ -1,5 +1,5 @@
 import { toast } from 'svelte-sonner';
-import { logWarning } from '$lib/logger';
+import { logWarning } from '#lib/logger.ts';
 
 /** A caller picks the severity, never the colours — `ui/sonner/sonner.svelte` maps those to tokens. */
 export type ToastSeverity = 'danger' | 'warning' | 'success' | 'info';

@@ -5,13 +5,13 @@
  * data layer must not reach up into the business layer for model defaults.
  */
 
-import type { DailySession } from '$lib/data/type';
-import { $readSessionByDate, $updateSession } from '$lib/data/repository/session-repository';
+import type { DailySession } from '#lib/data/type/index.ts';
+import { $readSessionByDate, $updateSession } from '#lib/data/repository/session-repository.ts';
 import {
 	ENERGY_PARAMS_SETTING,
 	$readSetting,
 	$updateSetting,
-} from '$lib/data/repository/settings-repository';
+} from '#lib/data/repository/settings-repository.ts';
 
 const STORAGE_KEY = 'zenith-daily-tasks';
 const MIGRATION_KEY = 'zenith-migrated-to-idb';

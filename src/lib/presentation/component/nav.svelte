@@ -7,19 +7,19 @@
 	import Zap from '@lucide/svelte/icons/zap';
 	import Languages from '@lucide/svelte/icons/languages';
 	import type { Snippet } from 'svelte';
-	import * as m from '$lib/paraglide/messages.js';
-	import { locales, localizeHref, deLocalizeUrl, type Locale } from '$lib/paraglide/runtime';
-	import * as DropdownMenu from '$lib/presentation/component/ui/dropdown-menu';
-	import * as Tooltip from '$lib/presentation/component/ui/tooltip';
-	import { cn } from '$lib/presentation/utils';
+	import * as m from '#lib/paraglide/messages.js';
+	import { locales, localizeHref, deLocalizeUrl, type Locale } from '#lib/paraglide/runtime.js';
+	import * as DropdownMenu from '#lib/presentation/component/ui/dropdown-menu/index.ts';
+	import * as Tooltip from '#lib/presentation/component/ui/tooltip/index.ts';
+	import { cn } from '#lib/presentation/utils/index.ts';
 	import {
 		activeLocale,
 		switchLocale,
 		localeLabel,
 		getDateLocale,
-	} from '$lib/presentation/utils/locale.svelte';
-	import { liveToday } from '$lib/business/state/today.svelte';
-	import { fromISO, isISODate } from '$lib/business/utils/date';
+	} from '#lib/presentation/utils/locale.svelte.ts';
+	import { liveToday } from '#lib/business/state/today.svelte.ts';
+	import { fromISO, isISODate } from '#lib/business/utils/date.ts';
 
 	interface Props {
 		// Right-side controls (theme switcher, data menu) — wired by the layout
@@ -38,8 +38,8 @@
 	// (not `deLocalizeHref`) because during SSR the href form returns an absolute
 	// URL, which matches no route path — the whole nav then renders inactive on
 	// first paint and hydration has to repair it.
-	const home = resolve('/');
-	const currentPath = $derived(deLocalizeUrl(page.url).pathname);
+	const home = resolve('');
+	const currentPath = $derived(deLocalizeUrl(page.url.href).pathname);
 
 	// When the main page is showing another day (/?date=...), the first nav
 	// item stops claiming "Today": it shows the viewed date instead — amber
@@ -69,17 +69,17 @@
 			mode: dayMode,
 		},
 		{
-			href: resolve('/calendar'),
+			href: resolve('calendar'),
 			label: m.nav_calendar(),
 			icon: CalendarDays,
 		},
 		{
-			href: resolve('/analytics'),
+			href: resolve('analytics'),
 			label: m.nav_analytics(),
 			icon: ChartColumn,
 		},
 		{
-			href: resolve('/energy'),
+			href: resolve('energy'),
 			label: m.nav_energy_lab(),
 			icon: Zap,
 		},

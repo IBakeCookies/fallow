@@ -9,7 +9,7 @@ import {
 	type CapacityPools,
 	type UserConstants,
 	type FitPosterior,
-} from '$lib/business/model/zenith';
+} from '#lib/business/model/zenith.ts';
 import {
 	simulateReservoirs,
 	DEFAULT_ENERGY_PARAMS,
@@ -17,9 +17,9 @@ import {
 	type EnergyTaskInput,
 	type ReservoirDemand,
 	type ScheduleBlock,
-} from '$lib/business/model/zenith-energy';
-import { clampSwitchCost } from '$lib/business/utils/switch-cost';
-import type { Task } from '$lib/data/type';
+} from '#lib/business/model/zenith-energy.ts';
+import { clampSwitchCost } from '#lib/business/utils/switch-cost.ts';
+import type { Task } from '#lib/data/type/index.ts';
 
 // Spillover: how much the secondary difficulty dimension adds on top of the
 // dominant one. A task demanding BOTH body and mind (competitive climbing:

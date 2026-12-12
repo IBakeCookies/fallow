@@ -1,7 +1,7 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect } from 'storybook/test';
-	import ParamTrend from '$lib/presentation/component/param-trend.svelte';
+	import ParamTrend from '#lib/presentation/component/param-trend.svelte';
 
 	const { Story } = defineMeta({
 		title: 'Component/Param Trend',

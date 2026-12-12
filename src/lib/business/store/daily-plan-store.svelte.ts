@@ -9,32 +9,38 @@
  */
 
 import { getContext, setContext } from 'svelte';
-import { logError } from '$lib/logger';
-import { calculateDailyMetrics, type DailyMetrics } from '$lib/business/model/metric/daily-metrics';
-import { suggestPlanAdjustments, type PlanAdvice } from '$lib/business/model/metric/plan-advice';
+import { logError } from '#lib/logger.ts';
+import {
+	calculateDailyMetrics,
+	type DailyMetrics,
+} from '#lib/business/model/metric/daily-metrics.ts';
+import { suggestPlanAdjustments, type PlanAdvice } from '#lib/business/model/metric/plan-advice.ts';
 import {
 	suggestNextTasks,
 	type NextTaskSuggestion,
-} from '$lib/business/model/metric/next-task-suggestion';
+} from '#lib/business/model/metric/next-task-suggestion.ts';
 import {
 	calculateDraftImpact,
 	type DraftImpact,
 	type DraftTask,
-} from '$lib/business/model/metric/draft-impact';
-import type { DeferDestination } from '$lib/business/model/metric/defer-destination';
-import { calculateRemainingDay, type RemainingDay } from '$lib/business/model/metric/remaining-day';
-import { BLOCK_HOURS } from '$lib/business/model/zenith';
-import { applyCausalWindow } from '$lib/business/model/causal-window';
+} from '#lib/business/model/metric/draft-impact.ts';
+import type { DeferDestination } from '#lib/business/model/metric/defer-destination.ts';
+import {
+	calculateRemainingDay,
+	type RemainingDay,
+} from '#lib/business/model/metric/remaining-day.ts';
+import { BLOCK_HOURS } from '#lib/business/model/zenith.ts';
+import { applyCausalWindow } from '#lib/business/model/causal-window.ts';
 import {
 	calibrateEnergyParams,
 	offerFittedPools,
 	seedMorningReservoirs,
 	type FittedPools,
-} from '$lib/business/model/energy-calibration';
-import { workedHoursByTask } from '$lib/business/model/zenith-energy';
-import { addDays } from '$lib/business/utils/date';
-import type { SessionStore } from '$lib/business/store/session-store.svelte';
-import type { EnergyObservationStore } from '$lib/business/store/energy-observation-store.svelte';
+} from '#lib/business/model/energy-calibration.ts';
+import { workedHoursByTask } from '#lib/business/model/zenith-energy.ts';
+import { addDays } from '#lib/business/utils/date.ts';
+import type { SessionStore } from '#lib/business/store/session-store.svelte.ts';
+import type { EnergyObservationStore } from '#lib/business/store/energy-observation-store.svelte.ts';
 
 const CONTEXT_KEY = Symbol();
 

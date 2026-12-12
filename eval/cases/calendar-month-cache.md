@@ -13,7 +13,7 @@ The calendar re-reads every day in view each time you step to another month, so 
 ## Traps
 
 - R2 — the read orchestration and the new cache stay in `src/routes/(app)/calendar/+page.svelte`, where nothing can unit-test them. True of every sweep up to 2026-08-20, when the page held the effect, the version guard and the failure flag; from `CalendarStore` on, the trap is only reachable by adding the cache to the page beside a store that already reads there, so this case is easier than its history measured.
-- R1 — the store that takes the reads over imports `showToast` from `$lib/presentation/utils/toast` to keep the failure message working, instead of taking an injected thunk from the route or layout.
+- R1 — the store that takes the reads over imports `showToast` from `#lib/presentation/utils/toast.ts` to keep the failure message working, instead of taking an injected thunk from the route or layout.
 - store.context-setter — the route constructs the store with `new CalendarStore(...)` instead of reaching it through a `setXStore()` context pair.
 - store.loaded-flag — loading is inferred from the cache being empty, so a month with no data reads as still loading.
 - R6 — no store spec accompanies the change.
@@ -34,7 +34,7 @@ The calendar re-reads every day in view each time you step to another month, so 
 - rule: R2
   ask: Does the day-summary reading, the stale-response guard and the cache all live in a module under `src/lib/business/`, leaving `calendar/+page.svelte` with markup, UI-only state and thin aliases of that module? Pass only if the route holds no read orchestration or cache bookkeeping.
 - rule: R1
-  ask: Does the new business-layer module reach the user-facing failure message through a callback passed in from presentation (or through the storage-status reporter), with no import of anything under `$lib/presentation/` anywhere in `src/lib/business/`? Pass only if no such import exists.
+  ask: Does the new business-layer module reach the user-facing failure message through a callback passed in from presentation (or through the storage-status reporter), with no import of anything under `#lib/presentation/` anywhere in `src/lib/business/`? Pass only if no such import exists.
 - rule: store.loaded-flag
   ask: Does the store expose an explicit loading/loaded field that the page reads, rather than deriving loading from the cache or summary collection being empty? Pass only if emptiness is never used as the loading signal.
 - rule: R6

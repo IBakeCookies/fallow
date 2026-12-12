@@ -4,21 +4,24 @@ import type {
 	Task,
 	DrainObservationRecord,
 	RestObservationRecord,
-} from '$lib/data/type';
-import type { Undo } from '$lib/business/type';
-import { logError } from '$lib/logger';
+} from '#lib/data/type/index.ts';
+import type { Undo } from '#lib/business/type/index.ts';
+import { logError } from '#lib/logger.ts';
 // Namespace imports: the $-prefixed controller methods can't be imported by
 // name inside .svelte.ts files ($ is reserved for runes), but property access
 // on a namespace is fine.
-import * as drainObservationRepository from '$lib/data/repository/drain-observation-repository';
-import * as restObservationRepository from '$lib/data/repository/rest-observation-repository';
-import { liveToday } from '$lib/business/state/today.svelte';
-import { sanitizeDrainObservations, sanitizeRestObservations } from '$lib/business/model/persisted';
-import { applyCausalWindow } from '$lib/business/model/causal-window';
+import * as drainObservationRepository from '#lib/data/repository/drain-observation-repository.ts';
+import * as restObservationRepository from '#lib/data/repository/rest-observation-repository.ts';
+import { liveToday } from '#lib/business/state/today.svelte.ts';
+import {
+	sanitizeDrainObservations,
+	sanitizeRestObservations,
+} from '#lib/business/model/persisted.ts';
+import { applyCausalWindow } from '#lib/business/model/causal-window.ts';
 import type {
 	StorageReporter,
 	StorageStatusStore,
-} from '$lib/business/store/storage-status.svelte';
+} from '#lib/business/store/storage-status.svelte.ts';
 
 const CONTEXT_KEY = Symbol();
 

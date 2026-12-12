@@ -1,7 +1,7 @@
 <script lang="ts">
-	import * as m from '$lib/paraglide/messages.js';
-	import { cn } from '$lib/presentation/utils';
-	import { buttonVariants } from '$lib/presentation/component/ui/button';
+	import * as m from '#lib/paraglide/messages.js';
+	import { cn } from '#lib/presentation/utils/index.ts';
+	import { buttonVariants } from '#lib/presentation/component/ui/button/index.ts';
 
 	interface Props {
 		mustDoToday: boolean;

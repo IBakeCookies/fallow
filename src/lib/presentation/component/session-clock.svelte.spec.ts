@@ -2,10 +2,10 @@ import { page } from 'vitest/browser';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { toast } from 'svelte-sonner';
-import { playAlarmSound } from '$lib/presentation/utils/alarm-sound';
-import SessionClock from '$lib/presentation/component/session-clock.svelte';
+import { playAlarmSound } from '#lib/presentation/utils/alarm-sound.ts';
+import SessionClock from '#lib/presentation/component/session-clock.svelte';
 
-vi.mock('$lib/presentation/utils/alarm-sound', () => ({
+vi.mock('#lib/presentation/utils/alarm-sound.ts', () => ({
 	playAlarmSound: vi.fn(),
 }));
 

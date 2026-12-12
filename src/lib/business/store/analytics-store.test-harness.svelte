@@ -1,6 +1,6 @@
 <script lang="ts">
 	// Test-only host: the store needs a component context (onMount, $derived).
-	import { AnalyticsStore } from '$lib/business/store/analytics-store.svelte';
+	import { AnalyticsStore } from '#lib/business/store/analytics-store.svelte.ts';
 
 	let {
 		onstore,

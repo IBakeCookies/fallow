@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { DropdownMenu as DropdownMenuPrimitive } from 'bits-ui';
 	import { Button, type ButtonSize, type ButtonVariant } from '../button/index.js';
-	import { cn } from '$lib/presentation/utils';
+	import { cn } from '#lib/presentation/utils/index.ts';
 
 	// Every trigger in the app is a Button — one styling path, no bespoke
 	// trigger variants. Button's base already excludes `aria-haspopup` from the

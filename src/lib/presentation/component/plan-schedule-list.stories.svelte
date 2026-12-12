@@ -1,9 +1,9 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect } from 'storybook/test';
-	import type { EvaluatedBlock } from '$lib/business/model/zenith-energy';
-	import PlanScheduleList from '$lib/presentation/component/plan-schedule-list.svelte';
-	import { seriesColors } from '$lib/presentation/utils/series-color';
+	import type { EvaluatedBlock } from '#lib/business/model/zenith-energy.ts';
+	import PlanScheduleList from '#lib/presentation/component/plan-schedule-list.svelte';
+	import { seriesColors } from '#lib/presentation/utils/series-color.ts';
 
 	const block = (
 		taskId: number | null,

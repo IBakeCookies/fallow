@@ -3,8 +3,8 @@
  * drain rating pairs that calibrate the energy model's recovery rate.
  */
 
-import type { RestObservationRecord, Persisted } from '$lib/data/type';
-import { withStore } from '$lib/data/storage/indexed-db';
+import type { RestObservationRecord, Persisted } from '#lib/data/type/index.ts';
+import { withStore } from '#lib/data/storage/indexed-db.ts';
 
 /**
  * Append-only create: several breaks a day are normal, so every logged rest is

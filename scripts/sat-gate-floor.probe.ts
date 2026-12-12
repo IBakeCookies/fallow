@@ -35,7 +35,7 @@ import {
 	optimizeSchedule,
 	simulateReservoirs,
 	type EnergyTaskInput,
-} from '$lib/business/model/zenith-energy';
+} from '#lib/business/model/zenith-energy.ts';
 
 const P = DEFAULT_ENERGY_PARAMS;
 /** Long enough that the exponential term is far below the print precision. */

@@ -5,7 +5,7 @@
  * overwritten and everything else is kept.
  */
 
-import { withTransaction, DB_VERSION, STORE_NAMES } from '$lib/data/storage/indexed-db';
+import { withTransaction, DB_VERSION, STORE_NAMES } from '#lib/data/storage/indexed-db.ts';
 
 type StoreName = (typeof STORE_NAMES)[number];
 

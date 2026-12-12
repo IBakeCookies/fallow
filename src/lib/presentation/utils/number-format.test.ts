@@ -4,7 +4,7 @@
    the reader's locale. */
 
 import { describe, expect, it } from 'vitest';
-import { formatSignedPercent } from '$lib/presentation/utils/number-format';
+import { formatSignedPercent } from '#lib/presentation/utils/number-format.ts';
 
 describe('formatSignedPercent', () => {
 	it('signs a gain with a plus', () => {

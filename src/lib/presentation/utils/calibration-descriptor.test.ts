@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import type { CalibrationSnapshot } from '$lib/business/session-history';
-import { buildLabFitLines, calibrationRows } from '$lib/presentation/utils/calibration-descriptor';
+import type { CalibrationSnapshot } from '#lib/business/session-history.ts';
+import {
+	buildLabFitLines,
+	calibrationRows,
+} from '#lib/presentation/utils/calibration-descriptor.ts';
 
 /** Only the four parameters the rows read; the rest of `EnergyParams` is not the
  *  descriptor's business. */

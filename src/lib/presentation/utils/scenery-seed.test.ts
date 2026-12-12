@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sceneryStyle } from '$lib/presentation/utils/scenery-seed';
+import { sceneryStyle } from '#lib/presentation/utils/scenery-seed.ts';
 
 function vars(seed: number): Map<string, string> {
 	return new Map(

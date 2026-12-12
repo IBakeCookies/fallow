@@ -1,47 +1,47 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, cleanup } from 'vitest-browser-svelte';
 import { flushSync } from 'svelte';
-import Harness from '$lib/business/store/session-store.test-harness.svelte';
-import { mockPage } from '$lib/business/store/session-store.test-utils.svelte';
-import * as sessionHistory from '$lib/business/session-history';
-import * as sessionRepository from '$lib/data/repository/session-repository';
-import * as routineRepository from '$lib/data/repository/routine-repository';
-import * as flowObservationRepository from '$lib/data/repository/flow-observation-repository';
-import type { SessionStore } from '$lib/business/store/session-store.svelte';
-import { AUTOSAVE_DEBOUNCE_MS } from '$lib/business/store/debounced-write.svelte';
+import Harness from '#lib/business/store/session-store.test-harness.svelte';
+import { mockPage } from '#lib/business/store/session-store.test-utils.svelte.ts';
+import * as sessionHistory from '#lib/business/session-history.ts';
+import * as sessionRepository from '#lib/data/repository/session-repository.ts';
+import * as routineRepository from '#lib/data/repository/routine-repository.ts';
+import * as flowObservationRepository from '#lib/data/repository/flow-observation-repository.ts';
+import type { SessionStore } from '#lib/business/store/session-store.svelte.ts';
+import { AUTOSAVE_DEBOUNCE_MS } from '#lib/business/store/debounced-write.svelte.ts';
 // `toISODate` because the store's "today" is the LOCAL wall clock (`liveToday`
 // → `toISODate()`), and a spec that dates its own fixtures with
 // `new Date().toISOString()` is using UTC instead. The two disagree between
 // local and UTC midnight, which made the tests below pass in CI and fail
 // for two hours every night east of Greenwich — the exact off-by-one
 // `utils/date.ts` exists to prevent.
-import { addDays, toISODate } from '$lib/business/utils/date';
-import { DEFAULT_CAPACITY_POOLS, DEFAULT_USER_CONSTANTS } from '$lib/business/model/zenith';
-import type { StorageStatusStore } from '$lib/business/store/storage-status.svelte';
-import type { DailySession, SavedRoutine } from '$lib/business/type';
-import type { TitleRating } from '$lib/business/model/title-memory';
-import { summarizeBudgetHistory } from '$lib/business/model/budget-memory';
-import { summarizeDeclaredConstraints } from '$lib/business/model/constraint-memory';
+import { addDays, toISODate } from '#lib/business/utils/date.ts';
+import { DEFAULT_CAPACITY_POOLS, DEFAULT_USER_CONSTANTS } from '#lib/business/model/zenith.ts';
+import type { StorageStatusStore } from '#lib/business/store/storage-status.svelte.ts';
+import type { DailySession, SavedRoutine } from '#lib/business/type/index.ts';
+import type { TitleRating } from '#lib/business/model/title-memory.ts';
+import { summarizeBudgetHistory } from '#lib/business/model/budget-memory.ts';
+import { summarizeDeclaredConstraints } from '#lib/business/model/constraint-memory.ts';
 
-vi.mock('$lib/business/session-history', () => ({
+vi.mock('#lib/business/session-history.ts', () => ({
 	initializeStorage: vi.fn(async () => {}),
 	readHistoryPrefills: vi.fn(),
 }));
 
-vi.mock('$lib/data/repository/session-repository', () => ({
+vi.mock('#lib/data/repository/session-repository.ts', () => ({
 	$updateSession: vi.fn(async () => {}),
 	$deleteSession: vi.fn(async () => {}),
 	$readSessionByDate: vi.fn(async () => null),
 	$readSessionsByDateRange: vi.fn(async () => []),
 }));
 
-vi.mock('$lib/data/repository/routine-repository', () => ({
+vi.mock('#lib/data/repository/routine-repository.ts', () => ({
 	$updateRoutine: vi.fn(async () => {}),
 	$deleteRoutine: vi.fn(async () => {}),
 	$readAllRoutines: vi.fn(async () => []),
 }));
 
-vi.mock('$lib/data/repository/flow-observation-repository', () => ({
+vi.mock('#lib/data/repository/flow-observation-repository.ts', () => ({
 	$createOrUpdateFlowObservation: vi.fn(async () => {}),
 	$updateFlowObservation: vi.fn(async () => {}),
 	$deleteFlowObservation: vi.fn(async () => {}),

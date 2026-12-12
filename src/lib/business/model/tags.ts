@@ -8,8 +8,8 @@
  * hours it already logged, which is the point of a label.
  */
 
-import type { DailySession, DrainObservationRecord, Task } from '$lib/data/type';
-import { normalizeTitle } from '$lib/business/utils/title';
+import type { DailySession, DrainObservationRecord, Task } from '#lib/data/type/index.ts';
+import { normalizeTitle } from '#lib/business/utils/title.ts';
 
 export interface TagHours {
 	tag: string;

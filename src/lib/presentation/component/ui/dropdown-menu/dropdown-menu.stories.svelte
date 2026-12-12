@@ -1,6 +1,6 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
-	import * as DropdownMenu from '$lib/presentation/component/ui/dropdown-menu';
+	import * as DropdownMenu from '#lib/presentation/component/ui/dropdown-menu/index.ts';
 	import DropdownMenuRoot from './dropdown-menu.svelte';
 
 	const { Story } = defineMeta({

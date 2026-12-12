@@ -30,11 +30,11 @@ import {
 	DEFAULT_STEP_HOURS,
 	adviseStop,
 	workedHoursByTask,
-} from '$lib/business/model/zenith-energy';
-import { DEFAULT_USER_CONSTANTS } from '$lib/business/model/zenith';
-import { toEnergyTask } from '$lib/business/model/metric/calculation';
-import type { EnergyTaskInput, StopObservation } from '$lib/business/model/zenith-energy';
-import type { Task } from '$lib/data/type';
+} from '#lib/business/model/zenith-energy.ts';
+import { DEFAULT_USER_CONSTANTS } from '#lib/business/model/zenith.ts';
+import { toEnergyTask } from '#lib/business/model/metric/calculation.ts';
+import type { EnergyTaskInput, StopObservation } from '#lib/business/model/zenith-energy.ts';
+import type { Task } from '#lib/data/type/index.ts';
 
 /** The witness, verbatim. Every parameter below is a shipped default. */
 const WITNESS: EnergyTaskInput = {

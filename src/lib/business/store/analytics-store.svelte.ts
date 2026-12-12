@@ -10,15 +10,15 @@
  */
 
 import { getContext, onMount, setContext } from 'svelte';
-import { logError } from '$lib/logger';
-import * as fitSnapshotRepository from '$lib/data/repository/fit-snapshot-repository';
-import { rankDrainByTask, type DrainRanking } from '$lib/business/model/energy-calibration';
+import { logError } from '#lib/logger.ts';
+import * as fitSnapshotRepository from '#lib/data/repository/fit-snapshot-repository.ts';
+import { rankDrainByTask, type DrainRanking } from '#lib/business/model/energy-calibration.ts';
 import {
 	removeTagFromTasks,
 	renameTagInTasks,
 	tagHours,
 	type TagHoursBreakdown,
-} from '$lib/business/model/tags';
+} from '#lib/business/model/tags.ts';
 import {
 	averageCompletionRate,
 	calculateMetricTrend,
@@ -36,20 +36,20 @@ import {
 	type WeeklyMetricTrend,
 	type WeeklyRollup,
 	type RestSummary,
-} from '$lib/business/model/metric/history';
-import type { EnergyParams } from '$lib/business/model/zenith-energy';
-import type { DrainObservationRecord, RestObservationRecord } from '$lib/data/type';
-import type { DailyQuadrant } from '$lib/business/model/metric/calculation';
-import type { PlanAudit } from '$lib/business/model/plan-audit';
-import { addDays } from '$lib/business/utils/date';
-import { liveToday } from '$lib/business/state/today.svelte';
+} from '#lib/business/model/metric/history.ts';
+import type { EnergyParams } from '#lib/business/model/zenith-energy.ts';
+import type { DrainObservationRecord, RestObservationRecord } from '#lib/data/type/index.ts';
+import type { DailyQuadrant } from '#lib/business/model/metric/calculation.ts';
+import type { PlanAudit } from '#lib/business/model/plan-audit.ts';
+import { addDays } from '#lib/business/utils/date.ts';
+import { liveToday } from '#lib/business/state/today.svelte.ts';
 import {
 	initializeStorage,
 	readDaySummaries,
 	readModelReport,
 	type CalibrationSnapshot,
 	type ModelReport,
-} from '$lib/business/session-history';
+} from '#lib/business/session-history.ts';
 
 const CONTEXT_KEY = Symbol();
 

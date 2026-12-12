@@ -63,7 +63,7 @@ import {
 	optimizeSchedule,
 	type EnergyTaskInput,
 	type ScheduleBlock,
-} from '$lib/business/model/zenith-energy';
+} from '#lib/business/model/zenith-energy.ts';
 
 const task = (
 	id: number,

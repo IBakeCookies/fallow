@@ -1,9 +1,9 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect } from 'storybook/test';
-	import type { TrendSeries } from '$lib/presentation/utils/metric-trend-series';
-	import { DASH } from '$lib/presentation/utils/series-runs';
-	import MetricTrendChart from '$lib/presentation/component/metric-trend-chart.svelte';
+	import type { TrendSeries } from '#lib/presentation/utils/metric-trend-series.ts';
+	import { DASH } from '#lib/presentation/utils/series-runs.ts';
+	import MetricTrendChart from '#lib/presentation/component/metric-trend-chart.svelte';
 
 	/** The shape `metricTrendSeries` hands over, spelled out so a story can bend it. */
 	const line = (

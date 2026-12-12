@@ -39,7 +39,7 @@ which of the two a caller has is worth spelling.
 
 Inside `.svelte`/`.svelte.ts` the `$` prefix is reserved for runes, so import
 the repository as a namespace:
-`import * as sessionRepository from '$lib/data/repository/session-repository'`.
+`import * as sessionRepository from '#lib/data/repository/session-repository.ts'`.
 
 ## R4 — Model inputs are persisted data, not preferences
 

@@ -11,9 +11,9 @@
  */
 
 import { onMount, setContext } from 'svelte';
-import { logError } from '$lib/logger';
-import type { DaySummary } from '$lib/business/model/metric/history';
-import { initializeStorage, readDaySummaries } from '$lib/business/session-history';
+import { logError } from '#lib/logger.ts';
+import type { DaySummary } from '#lib/business/model/metric/history.ts';
+import { initializeStorage, readDaySummaries } from '#lib/business/session-history.ts';
 
 const CONTEXT_KEY = Symbol();
 

@@ -15,7 +15,7 @@ import {
 	getBandValueVsClassic,
 	isOutOfBand,
 	type Band,
-} from '$lib/presentation/utils/band';
+} from '#lib/presentation/utils/band.ts';
 
 /** Every axis the advisor can search on, spelled out rather than derived from
  *  AXIS_BAND — the point is to notice when the model gains one. */

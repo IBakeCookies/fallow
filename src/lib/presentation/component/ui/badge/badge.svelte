@@ -24,7 +24,7 @@
 
 <script lang="ts">
 	import type { HTMLAnchorAttributes } from 'svelte/elements';
-	import { cn, type WithElementRef } from '$lib/presentation/utils';
+	import { cn, type WithElementRef } from '#lib/presentation/utils/index.ts';
 
 	let {
 		ref = $bindable(null),

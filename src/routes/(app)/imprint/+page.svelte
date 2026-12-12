@@ -1,6 +1,6 @@
 <script lang="ts">
-	import * as m from '$lib/paraglide/messages.js';
-	import SeoHead from '$lib/presentation/component/seo-head.svelte';
+	import * as m from '#lib/paraglide/messages.js';
+	import SeoHead from '#lib/presentation/component/seo-head.svelte';
 </script>
 
 <SeoHead title="{m.imprint_title()} — Fallow" description={m.imprint_ddg_heading()} />

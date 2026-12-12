@@ -1,10 +1,10 @@
 <script lang="ts">
-	import * as m from '$lib/paraglide/messages.js';
-	import type { StopAdvice } from '$lib/business/model/zenith-energy';
-	import * as Tooltip from '$lib/presentation/component/ui/tooltip';
-	import { formatDuration } from '$lib/presentation/utils/duration-format';
-	import { formatDecimals } from '$lib/presentation/utils/number-format';
-	import { cn } from '$lib/presentation/utils';
+	import * as m from '#lib/paraglide/messages.js';
+	import type { StopAdvice } from '#lib/business/model/zenith-energy.ts';
+	import * as Tooltip from '#lib/presentation/component/ui/tooltip/index.ts';
+	import { formatDuration } from '#lib/presentation/utils/duration-format.ts';
+	import { formatDecimals } from '#lib/presentation/utils/number-format.ts';
+	import { cn } from '#lib/presentation/utils/index.ts';
 
 	interface Props {
 		advice: StopAdvice;

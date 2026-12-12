@@ -20,10 +20,10 @@ import {
 	optimizeSchedule,
 	suggestBudgetCurve,
 	type EnergyParams,
-} from '$lib/business/model/zenith-energy';
-import { DEFAULT_USER_CONSTANTS } from '$lib/business/model/zenith';
-import { toEnergyTask } from '$lib/business/model/metric/calculation';
-import type { Task } from '$lib/data/type';
+} from '#lib/business/model/zenith-energy.ts';
+import { DEFAULT_USER_CONSTANTS } from '#lib/business/model/zenith.ts';
+import { toEnergyTask } from '#lib/business/model/metric/calculation.ts';
+import type { Task } from '#lib/data/type/index.ts';
 
 const REPORTED: Task = {
 	id: 1,

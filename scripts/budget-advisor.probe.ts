@@ -24,19 +24,19 @@ import {
 	DEFAULT_CAPACITY_POOLS,
 	DEFAULT_SWITCH_COST,
 	DEFAULT_USER_CONSTANTS,
-} from '$lib/business/model/zenith';
+} from '#lib/business/model/zenith.ts';
 import {
 	DEFAULT_ENERGY_PARAMS,
 	evaluateSchedule,
 	optimizeSchedule,
-} from '$lib/business/model/zenith-energy';
+} from '#lib/business/model/zenith-energy.ts';
 import {
 	calculateInterleavedOrder,
 	calculateTaskPlan,
 	toEnergyTask,
 	toScheduleBlocks,
-} from '$lib/business/model/metric/calculation';
-import type { Task } from '$lib/data/type';
+} from '#lib/business/model/metric/calculation.ts';
+import type { Task } from '#lib/data/type/index.ts';
 
 function mulberry32(seed: number): () => number {
 	let a = seed;

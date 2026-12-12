@@ -10,8 +10,8 @@
  */
 
 import { getContext, setContext } from 'svelte';
-import { liveToday } from '$lib/business/state/today.svelte';
-import type { SessionTimer } from '$lib/business/utils/session-timer';
+import { liveToday } from '#lib/business/state/today.svelte.ts';
+import type { SessionTimer } from '#lib/business/utils/session-timer.ts';
 
 const CONTEXT_KEY = Symbol();
 

@@ -58,7 +58,7 @@ import {
 	type EnergyTaskInput,
 	type ScheduleBlock,
 	type StopObservation,
-} from '$lib/business/model/zenith-energy';
+} from '#lib/business/model/zenith-energy.ts';
 
 const task = (
 	id: number,

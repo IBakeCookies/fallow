@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { normalizeTitle } from '$lib/business/utils/title';
+import { normalizeTitle } from '#lib/business/utils/title.ts';
 
 describe('normalizeTitle', () => {
 	it('matches titles that differ only in case or spacing', () => {

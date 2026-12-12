@@ -1,9 +1,9 @@
 <script lang="ts">
-	import * as m from '$lib/paraglide/messages.js';
-	import type { BudgetCurve } from '$lib/business/model/zenith-energy';
-	import { cn } from '$lib/presentation/utils';
-	import { formatDuration } from '$lib/presentation/utils/duration-format';
-	import { DASH, dashArray, dashGradient } from '$lib/presentation/utils/dash';
+	import * as m from '#lib/paraglide/messages.js';
+	import type { BudgetCurve } from '#lib/business/model/zenith-energy.ts';
+	import { cn } from '#lib/presentation/utils/index.ts';
+	import { formatDuration } from '#lib/presentation/utils/duration-format.ts';
+	import { DASH, dashArray, dashGradient } from '#lib/presentation/utils/dash.ts';
 
 	interface Props {
 		curve: BudgetCurve;

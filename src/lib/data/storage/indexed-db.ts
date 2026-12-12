@@ -17,7 +17,7 @@
  *                     record of what the model believed that day
  */
 
-import { logWarning } from '$lib/logger';
+import { logWarning } from '#lib/logger.ts';
 
 const DB_NAME = 'zenith-db';
 // This TAB has spent its stale-build reload (`sessionStorage`), and the on-disk

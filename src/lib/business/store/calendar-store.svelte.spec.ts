@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import Harness from '$lib/business/store/calendar-store.test-harness.svelte';
-import * as sessionHistory from '$lib/business/session-history';
-import type { CalendarStore } from '$lib/business/store/calendar-store.svelte';
-import type { DaySummary } from '$lib/business/model/metric/history';
+import Harness from '#lib/business/store/calendar-store.test-harness.svelte';
+import * as sessionHistory from '#lib/business/session-history.ts';
+import type { CalendarStore } from '#lib/business/store/calendar-store.svelte.ts';
+import type { DaySummary } from '#lib/business/model/metric/history.ts';
 
-vi.mock('$lib/business/session-history', () => ({
+vi.mock('#lib/business/session-history.ts', () => ({
 	initializeStorage: vi.fn(async () => {}),
 	readDaySummaries: vi.fn(async () => []),
 }));

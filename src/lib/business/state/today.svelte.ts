@@ -1,5 +1,5 @@
-import { browser } from '$app/environment';
-import { toISODate } from '$lib/business/utils/date';
+import { browser } from '$app/env';
+import { toISODate } from '#lib/business/utils/date.ts';
 
 const MINUTE_MS = 60_000;
 let current = $state(toISODate());

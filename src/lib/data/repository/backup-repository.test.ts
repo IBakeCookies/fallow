@@ -5,14 +5,14 @@ import {
 	$importAllStores,
 	$deleteAllStores,
 	type BackupFile,
-} from '$lib/data/repository/backup-repository';
-import { $updateSession, $readSessionByDate } from '$lib/data/repository/session-repository';
+} from '#lib/data/repository/backup-repository.ts';
+import { $updateSession, $readSessionByDate } from '#lib/data/repository/session-repository.ts';
 import {
 	$createOrUpdateFlowObservation,
 	$readAllFlowObservations,
-} from '$lib/data/repository/flow-observation-repository';
-import { DB_VERSION, STORE_NAMES } from '$lib/data/storage/indexed-db';
-import type { DailySession } from '$lib/data/type';
+} from '#lib/data/repository/flow-observation-repository.ts';
+import { DB_VERSION, STORE_NAMES } from '#lib/data/storage/indexed-db.ts';
+import type { DailySession } from '#lib/data/type/index.ts';
 
 function session(date: string, overrides: Partial<DailySession> = {}): DailySession {
 	return {

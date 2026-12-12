@@ -6,31 +6,31 @@ import {
 	readHistoryPrefills,
 	readModelReport,
 	readStopObservations,
-} from '$lib/business/session-history';
-import { $updateSession } from '$lib/data/repository/session-repository';
-import { $createDrainObservation } from '$lib/data/repository/drain-observation-repository';
-import { $createRestObservation } from '$lib/data/repository/rest-observation-repository';
-import { $updateFitSnapshot } from '$lib/data/repository/fit-snapshot-repository';
-import { $createOrUpdateFlowObservation } from '$lib/data/repository/flow-observation-repository';
-import { prefillBudgetFor } from '$lib/business/model/budget-memory';
-import { daysBetween } from '$lib/business/utils/date';
+} from '#lib/business/session-history.ts';
+import { $updateSession } from '#lib/data/repository/session-repository.ts';
+import { $createDrainObservation } from '#lib/data/repository/drain-observation-repository.ts';
+import { $createRestObservation } from '#lib/data/repository/rest-observation-repository.ts';
+import { $updateFitSnapshot } from '#lib/data/repository/fit-snapshot-repository.ts';
+import { $createOrUpdateFlowObservation } from '#lib/data/repository/flow-observation-repository.ts';
+import { prefillBudgetFor } from '#lib/business/model/budget-memory.ts';
+import { daysBetween } from '#lib/business/utils/date.ts';
 import {
 	calculateFlowStateTime,
 	DEFAULT_USER_CONSTANTS,
 	fitUserConstants,
-} from '$lib/business/model/zenith';
+} from '#lib/business/model/zenith.ts';
 import {
 	DEFAULT_ENERGY_PARAMS,
 	simulateReservoirs,
 	type EnergyParams,
-} from '$lib/business/model/zenith-energy';
+} from '#lib/business/model/zenith-energy.ts';
 import type {
 	DailySession,
 	DrainObservationRecord,
 	FitSnapshotRecord,
 	RestObservationRecord,
 	Task,
-} from '$lib/data/type';
+} from '#lib/data/type/index.ts';
 
 const task = (id: number, over: Partial<Task> = {}): Task => ({
 	id,

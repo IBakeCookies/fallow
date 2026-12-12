@@ -1,13 +1,13 @@
 import { describe, it, expect } from 'vitest';
-import type { DailySession, DrainObservationRecord, Task } from '$lib/data/type';
+import type { DailySession, DrainObservationRecord, Task } from '#lib/data/type/index.ts';
 import {
 	collectTags,
 	removeTagFromTasks,
 	renameTagInTasks,
 	tagHours,
 	toStoredTags,
-} from '$lib/business/model/tags';
-import { loggedHours } from '$lib/business/model/metric/history';
+} from '#lib/business/model/tags.ts';
+import { loggedHours } from '#lib/business/model/metric/history.ts';
 
 const RANGE_START = '2026-07-14';
 

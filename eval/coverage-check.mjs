@@ -9,7 +9,7 @@ import { REPO_ROOT, MONOLITH_DOCS, docsFor, readContext } from './conditions.mjs
 // generous — a false "present" is the conservative error here, since it keeps a
 // row in the headline rather than excusing a failure.
 const PATTERNS = {
-	R1: /R1\s*[—-]|Layers point one way|never imports `\$lib\/presentation/i,
+	R1: /R1\s*[—-]|Layers point one way|never imports `[$#]lib\/presentation/i,
 	R2: /R2\s*[—-]|Routes and components hold no logic/i,
 	R3: /R3\s*[—-]|R3 in the UI|One definition per concept/i,
 	R4: /R4\s*[—-]|Model inputs are persisted data/i,
@@ -18,7 +18,7 @@ const PATTERNS = {
 	R7: /R7\s*[—-]|Math changes go in MATH\.md/i,
 	R8: /R8\s*[—-]|five-step change/i,
 	'convention.crud-prefix': /CRUD verb|\$createX|\$readX/,
-	'convention.no-relative-import': /never a relative path|Import through `\$lib`/i,
+	'convention.no-relative-import': /never a relative path|Import through `[$#]lib`/i,
 	'style.color-role': /three roles|[`-]strong`? is text on a _?tinted|[`-]ink`? is text on the/i,
 	'presentation.band-view-model': /carries a `Band`|utils\/band\.ts|band\.ts/i,
 	'store.context-setter': /set[A-Z]\w*Store\(\)|setXStore/,

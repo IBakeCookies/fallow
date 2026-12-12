@@ -31,7 +31,7 @@ import {
 	BLOCK_HOURS,
 	expectedAverageProductivity,
 	expectedOptimalTime,
-} from '$lib/business/model/zenith';
+} from '#lib/business/model/zenith.ts';
 
 /** a = 1 makes r = p₀/a literally the p₀ passed in. */
 const PEAK_SCALE = 1;

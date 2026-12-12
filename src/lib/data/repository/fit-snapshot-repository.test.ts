@@ -3,8 +3,8 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import {
 	$updateFitSnapshot,
 	$readFitSnapshotsByDateRange,
-} from '$lib/data/repository/fit-snapshot-repository';
-import type { FitSnapshotRecord } from '$lib/data/type';
+} from '#lib/data/repository/fit-snapshot-repository.ts';
+import type { FitSnapshotRecord } from '#lib/data/type/index.ts';
 
 function snapshot(
 	date: string,

@@ -168,7 +168,7 @@ import {
 	optimizeSchedule,
 	type EnergyTaskInput,
 	type ScheduleBlock,
-} from '$lib/business/model/zenith-energy';
+} from '#lib/business/model/zenith-energy.ts';
 
 /** Seeded so a quoted number can be reproduced, not just re-rolled. */
 function mulberry32(seed: number): () => number {

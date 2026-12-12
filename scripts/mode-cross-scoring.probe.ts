@@ -32,21 +32,21 @@ import {
 	DEFAULT_SWITCH_COST,
 	DEFAULT_USER_CONSTANTS,
 	calculateTotalProductivity,
-} from '$lib/business/model/zenith';
+} from '#lib/business/model/zenith.ts';
 import {
 	DEFAULT_ENERGY_PARAMS,
 	type ScheduleBlock,
 	evaluateSchedule,
 	optimizeSchedule,
-} from '$lib/business/model/zenith-energy';
+} from '#lib/business/model/zenith-energy.ts';
 import {
 	calculateInterleavedOrder,
 	calculateTaskPlan,
 	getEffectiveDifficulty,
 	toEnergyTask,
 	toScheduleBlocks,
-} from '$lib/business/model/metric/calculation';
-import type { Task } from '$lib/data/type';
+} from '#lib/business/model/metric/calculation.ts';
+import type { Task } from '#lib/data/type/index.ts';
 
 /**
  * The classic objective's own view of a task — the same `difficulty` the

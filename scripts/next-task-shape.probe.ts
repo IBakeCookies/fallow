@@ -121,12 +121,12 @@ import { describe, it } from 'vitest';
 import {
 	calculateDailyMetrics,
 	type DailyMetricsInput,
-} from '$lib/business/model/metric/daily-metrics';
-import { suggestNextTasks } from '$lib/business/model/metric/next-task-suggestion';
-import type { TitleRating } from '$lib/business/model/title-memory';
-import { DEFAULT_USER_CONSTANTS } from '$lib/business/model/zenith';
-import { DEFAULT_ENERGY_PARAMS } from '$lib/business/model/zenith-energy';
-import type { Task, TaskImportance } from '$lib/data/type';
+} from '#lib/business/model/metric/daily-metrics.ts';
+import { suggestNextTasks } from '#lib/business/model/metric/next-task-suggestion.ts';
+import type { TitleRating } from '#lib/business/model/title-memory.ts';
+import { DEFAULT_USER_CONSTANTS } from '#lib/business/model/zenith.ts';
+import { DEFAULT_ENERGY_PARAMS } from '#lib/business/model/zenith-energy.ts';
+import type { Task, TaskImportance } from '#lib/data/type/index.ts';
 
 /** Seeded so a quoted number can be reproduced, not just re-rolled. */
 function mulberry32(seed: number): () => number {

@@ -3,8 +3,8 @@
  * the model parameters fitted that day.
  */
 
-import type { FitSnapshotRecord } from '$lib/data/type';
-import { withStore } from '$lib/data/storage/indexed-db';
+import type { FitSnapshotRecord } from '#lib/data/type/index.ts';
+import { withStore } from '#lib/data/storage/indexed-db.ts';
 
 /**
  * Upsert: put() replaces the record for the same date, creating it if absent.

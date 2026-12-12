@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SessionStore } from '$lib/business/store/session-store.svelte';
-import { removeTaskWithUndo } from '$lib/presentation/utils/remove-task-with-undo';
-import { showUndoToast } from '$lib/presentation/utils/toast';
+import type { SessionStore } from '#lib/business/store/session-store.svelte.ts';
+import { removeTaskWithUndo } from '#lib/presentation/utils/remove-task-with-undo.ts';
+import { showUndoToast } from '#lib/presentation/utils/toast.ts';
 
-vi.mock('$lib/presentation/utils/toast', () => ({
+vi.mock('#lib/presentation/utils/toast.ts', () => ({
 	showUndoToast: vi.fn(),
 }));
 

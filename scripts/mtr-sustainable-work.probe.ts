@@ -35,10 +35,10 @@ import {
 	calculateSuggestedTasks,
 	getEffectiveDifficulty,
 	type SuggestedTask,
-} from '$lib/business/model/metric/calculation';
-import { getBandBiggerBetter, getBandSmallerBetter } from '$lib/presentation/utils/band';
-import { DEFAULT_CAPACITY_POOLS, DEFAULT_USER_CONSTANTS } from '$lib/business/model/zenith';
-import type { Task } from '$lib/data/type';
+} from '#lib/business/model/metric/calculation.ts';
+import { getBandBiggerBetter, getBandSmallerBetter } from '#lib/presentation/utils/band.ts';
+import { DEFAULT_CAPACITY_POOLS, DEFAULT_USER_CONSTANTS } from '#lib/business/model/zenith.ts';
+import type { Task } from '#lib/data/type/index.ts';
 
 function mulberry32(seed: number): () => number {
 	let a = seed;

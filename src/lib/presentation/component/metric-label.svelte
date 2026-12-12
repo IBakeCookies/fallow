@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { cn } from '$lib/presentation/utils';
-	import * as Tooltip from '$lib/presentation/component/ui/tooltip';
+	import { cn } from '#lib/presentation/utils/index.ts';
+	import * as Tooltip from '#lib/presentation/component/ui/tooltip/index.ts';
 
 	interface Props {
 		text: string;

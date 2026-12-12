@@ -1,7 +1,7 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect } from 'storybook/test';
-	import FallowExplainer from '$lib/presentation/component/fallow-explainer.svelte';
+	import FallowExplainer from '#lib/presentation/component/fallow-explainer.svelte';
 
 	const { Story } = defineMeta({
 		title: 'Component/Fallow Explainer',

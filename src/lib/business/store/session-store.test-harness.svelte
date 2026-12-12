@@ -1,11 +1,11 @@
 <script lang="ts">
 	// Test-only host: the store needs a component context (onMount, $effect).
-	import { setSessionStore, type SessionStore } from '$lib/business/store/session-store.svelte';
+	import { setSessionStore, type SessionStore } from '#lib/business/store/session-store.svelte.ts';
 	import {
 		setStorageStatusStore,
 		type StorageStatusStore,
-	} from '$lib/business/store/storage-status.svelte';
-	import { mockPage } from '$lib/business/store/session-store.test-utils.svelte';
+	} from '#lib/business/store/storage-status.svelte.ts';
+	import { mockPage } from '#lib/business/store/session-store.test-utils.svelte.ts';
 
 	let {
 		onstore,

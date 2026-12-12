@@ -26,7 +26,7 @@ import {
 	calculateRewardDensity,
 	getTaskNature,
 	type SuggestedTask,
-} from '$lib/business/model/metric/calculation';
+} from '#lib/business/model/metric/calculation.ts';
 import {
 	calculatePooledAllocations,
 	fitUserConstants,
@@ -36,9 +36,9 @@ import {
 	DEFAULT_CAPACITY_POOLS,
 	DEFAULT_SWITCH_COST,
 	DEFAULT_USER_CONSTANTS,
-} from '$lib/business/model/zenith';
-import type { Task } from '$lib/data/type';
-import { DEFAULT_ENERGY_PARAMS } from '$lib/business/model/zenith-energy';
+} from '#lib/business/model/zenith.ts';
+import type { Task } from '#lib/data/type/index.ts';
+import { DEFAULT_ENERGY_PARAMS } from '#lib/business/model/zenith-energy.ts';
 
 function makeTask(overrides: Partial<Task> & { id: number; title: string }): Task {
 	return {

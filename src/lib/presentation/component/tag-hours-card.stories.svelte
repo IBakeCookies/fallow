@@ -1,9 +1,9 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect, fn, userEvent, within } from 'storybook/test';
-	import TagHoursCard from '$lib/presentation/component/tag-hours-card.svelte';
-	import { tagHours } from '$lib/business/model/tags';
-	import type { DailySession, DrainObservationRecord } from '$lib/business/type';
+	import TagHoursCard from '#lib/presentation/component/tag-hours-card.svelte';
+	import { tagHours } from '#lib/business/model/tags.ts';
+	import type { DailySession, DrainObservationRecord } from '#lib/business/type/index.ts';
 
 	const { Story } = defineMeta({
 		title: 'Component/Tag Hours Card',

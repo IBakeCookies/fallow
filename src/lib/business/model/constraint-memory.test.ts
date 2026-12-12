@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { summarizeDeclaredConstraints } from '$lib/business/model/constraint-memory';
-import { DEFAULT_SWITCH_COST, DEFAULT_CAPACITY_POOLS } from '$lib/business/model/zenith';
-import type { DailySession } from '$lib/data/type';
+import { summarizeDeclaredConstraints } from '#lib/business/model/constraint-memory.ts';
+import { DEFAULT_SWITCH_COST, DEFAULT_CAPACITY_POOLS } from '#lib/business/model/zenith.ts';
+import type { DailySession } from '#lib/data/type/index.ts';
 
 const session = (date: string, switchCost: number, pools?: [number, number]): DailySession => {
 	const stored: DailySession = {

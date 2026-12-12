@@ -35,7 +35,7 @@ import {
 	mapEffort,
 	mapEnjoyability,
 	type FlowObservation,
-} from '$lib/business/model/zenith';
+} from '#lib/business/model/zenith.ts';
 
 /** The card's reference task. */
 const E = mapEffort(5);

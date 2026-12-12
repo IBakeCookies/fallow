@@ -1,6 +1,6 @@
-import type { SessionStore } from '$lib/business/store/session-store.svelte';
-import { showUndoToast } from '$lib/presentation/utils/toast';
-import * as m from '$lib/paraglide/messages.js';
+import type { SessionStore } from '#lib/business/store/session-store.svelte.ts';
+import { showUndoToast } from '#lib/presentation/utils/toast.ts';
+import * as m from '#lib/paraglide/messages.js';
 
 /**
  * The two tomorrow moves, each offered back while its toast lives —

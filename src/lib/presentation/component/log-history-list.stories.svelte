@@ -1,8 +1,8 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect, fn } from 'storybook/test';
-	import LogHistoryList from '$lib/presentation/component/log-history-list.svelte';
-	import type { LogHistoryRow } from '$lib/presentation/utils/log-history';
+	import LogHistoryList from '#lib/presentation/component/log-history-list.svelte';
+	import type { LogHistoryRow } from '#lib/presentation/utils/log-history.ts';
 
 	/* Already folded and ordered by `logHistory` — this component only prints. */
 	const rows: LogHistoryRow[] = [

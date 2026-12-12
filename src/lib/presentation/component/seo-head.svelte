@@ -4,17 +4,17 @@
      *.vercel.app aliases point Google at the production domain. -->
 <script lang="ts">
 	import { page } from '$app/state';
-	import { env } from '$env/dynamic/public';
-	import * as m from '$lib/paraglide/messages.js';
+	import { PUBLIC_SITE_URL } from '$app/env/public';
+	import * as m from '#lib/paraglide/messages.js';
 	import {
 		baseLocale,
 		deLocalizeHref,
 		type Locale,
 		locales,
 		localizeHref,
-	} from '$lib/paraglide/runtime';
-	import { jsonLdScript } from '$lib/presentation/utils/json-ld';
-	import { activeLocale } from '$lib/presentation/utils/locale.svelte';
+	} from '#lib/paraglide/runtime.js';
+	import { jsonLdScript } from '#lib/presentation/utils/json-ld.ts';
+	import { activeLocale } from '#lib/presentation/utils/locale.svelte.ts';
 
 	interface Props {
 		title: string;
@@ -32,7 +32,7 @@
 		zh: 'zh_CN',
 	};
 
-	const origin = $derived((env.PUBLIC_SITE_URL || page.url.origin).replace(/\/$/, ''));
+	const origin = $derived((PUBLIC_SITE_URL || page.url.origin).replace(/\/$/, ''));
 
 	// Every locale is indexable (`/…` English, `/de/…`, `/es/…`, `/fr/…`, `/zh/…`), so each page
 	// declares its own URL as canonical and every sibling as an alternate.

@@ -4,8 +4,8 @@ import type {
 	FlowObservationRecord,
 	Persisted,
 	RestObservationRecord,
-} from '$lib/business/type';
-import { logHistory, type LogHistoryInput } from '$lib/presentation/utils/log-history';
+} from '#lib/business/type/index.ts';
+import { logHistory, type LogHistoryInput } from '#lib/presentation/utils/log-history.ts';
 
 const flow = (
 	id: number,

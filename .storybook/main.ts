@@ -13,7 +13,7 @@ const config: StorybookConfig = {
 	],
 	framework: '@storybook/sveltekit',
 
-	// $env/dynamic/public is filled in by the SvelteKit server, which Storybook
+	// $app/env/public is filled in by the SvelteKit server, which Storybook
 	// has no equivalent of — its virtual module throws on import here. seo-head
 	// reads PUBLIC_SITE_URL through it, so point it at an empty stub instead.
 	viteFinal: (config) => ({
@@ -22,7 +22,7 @@ const config: StorybookConfig = {
 			...config.resolve,
 			alias: {
 				...config.resolve?.alias,
-				'$env/dynamic/public': fileURLToPath(new URL('./env-dynamic-public.ts', import.meta.url)),
+				'$app/env/public': fileURLToPath(new URL('./app-env-public.ts', import.meta.url)),
 			},
 		},
 	}),

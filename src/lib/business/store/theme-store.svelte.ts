@@ -1,8 +1,8 @@
 import { getContext, setContext, onMount } from 'svelte';
 // Namespace import: the $-prefixed controller methods can't be imported by
 // name inside .svelte.ts files ($ is reserved for runes).
-import * as appearanceRepository from '$lib/data/repository/appearance-repository';
-import type { AppearanceSnapshot } from '$lib/business/appearance';
+import * as appearanceRepository from '#lib/data/repository/appearance-repository.ts';
+import type { AppearanceSnapshot } from '#lib/business/appearance.ts';
 import {
 	allSceneryMotionClasses,
 	allThemeClasses,
@@ -13,7 +13,7 @@ import {
 	randomScenerySeed,
 	themes,
 	type ThemeName,
-} from '$lib/business/model/theme';
+} from '#lib/business/model/theme.ts';
 
 const CONTEXT_KEY = Symbol();
 

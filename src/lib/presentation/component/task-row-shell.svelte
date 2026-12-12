@@ -1,17 +1,17 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import * as m from '$lib/paraglide/messages.js';
-	import * as Tooltip from '$lib/presentation/component/ui/tooltip';
+	import * as m from '#lib/paraglide/messages.js';
+	import * as Tooltip from '#lib/presentation/component/ui/tooltip/index.ts';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import X from '@lucide/svelte/icons/x';
-	import DrainLogForm from '$lib/presentation/component/drain-log-form.svelte';
-	import FlowLogForm from '$lib/presentation/component/flow-log-form.svelte';
-	import TaskEditForm from '$lib/presentation/component/task-edit-form.svelte';
-	import type { TaskEdit } from '$lib/presentation/component/task-form-fields.svelte';
-	import { cn } from '$lib/presentation/utils';
-	import { formatDuration } from '$lib/presentation/utils/duration-format';
-	import type { RowMeasurements } from '$lib/presentation/utils/measurement-editor.svelte';
-	import { completionPromptAction } from '$lib/presentation/utils/measurement-prompt';
+	import DrainLogForm from '#lib/presentation/component/drain-log-form.svelte';
+	import FlowLogForm from '#lib/presentation/component/flow-log-form.svelte';
+	import TaskEditForm from '#lib/presentation/component/task-edit-form.svelte';
+	import type { TaskEdit } from '#lib/presentation/component/task-form-fields.svelte';
+	import { cn } from '#lib/presentation/utils/index.ts';
+	import { formatDuration } from '#lib/presentation/utils/duration-format.ts';
+	import type { RowMeasurements } from '#lib/presentation/utils/measurement-editor.svelte.ts';
+	import { completionPromptAction } from '#lib/presentation/utils/measurement-prompt.ts';
 
 	// Why: presentation/AGENTS.md, "R3 in the UI — the two task screens are one definition".
 

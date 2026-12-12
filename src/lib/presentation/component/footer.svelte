@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { localizeHref } from '$lib/paraglide/runtime';
-	import * as m from '$lib/paraglide/messages.js';
-	import { cn } from '$lib/presentation/utils';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
+	import * as m from '#lib/paraglide/messages.js';
+	import { cn } from '#lib/presentation/utils/index.ts';
 
 	interface Props {
 		class?: string;
@@ -15,11 +15,11 @@
 	// footer in the shared layout rather than links on individual pages.
 	const links = [
 		{
-			href: resolve('/imprint'),
+			href: resolve('imprint'),
 			label: () => m.footer_imprint(),
 		},
 		{
-			href: resolve('/privacy'),
+			href: resolve('privacy'),
 			label: () => m.footer_privacy(),
 		},
 		{

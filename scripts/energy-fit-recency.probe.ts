@@ -185,9 +185,9 @@ import { describe, expect, it } from 'vitest';
 import {
 	calibrateEnergyParams,
 	toCognitiveDrainObservations,
-} from '$lib/business/model/energy-calibration';
-import { DEFAULT_ENERGY_PARAMS, fitDrainRate } from '$lib/business/model/zenith-energy';
-import type { DrainObservationRecord, RestObservationRecord } from '$lib/data/type';
+} from '#lib/business/model/energy-calibration.ts';
+import { DEFAULT_ENERGY_PARAMS, fitDrainRate } from '#lib/business/model/zenith-energy.ts';
+import type { DrainObservationRecord, RestObservationRecord } from '#lib/data/type/index.ts';
 
 const DAYS = 365;
 /** The last logged day: where θ(end) and both error readings are taken. */

@@ -17,17 +17,17 @@ import type {
 	FitSnapshotRecord,
 	FlowObservationRecord,
 	RestObservationRecord,
-} from '$lib/data/type';
-import { $readSessionsByDateRange } from '$lib/data/repository/session-repository';
-import { $readAllFlowObservations } from '$lib/data/repository/flow-observation-repository';
-import { $readAllDrainObservations } from '$lib/data/repository/drain-observation-repository';
-import { $readAllRestObservations } from '$lib/data/repository/rest-observation-repository';
-import { $readFitSnapshotsByDateRange } from '$lib/data/repository/fit-snapshot-repository';
+} from '#lib/data/type/index.ts';
+import { $readSessionsByDateRange } from '#lib/data/repository/session-repository.ts';
+import { $readAllFlowObservations } from '#lib/data/repository/flow-observation-repository.ts';
+import { $readAllDrainObservations } from '#lib/data/repository/drain-observation-repository.ts';
+import { $readAllRestObservations } from '#lib/data/repository/rest-observation-repository.ts';
+import { $readFitSnapshotsByDateRange } from '#lib/data/repository/fit-snapshot-repository.ts';
 import {
 	migrateFromLocalStorageToIndexedDB,
 	migrateEnergyParamsFromLocalStorage,
-} from '$lib/data/migration/local-storage-migration';
-import { addDays, BEFORE_ANY_DATE, toISODate } from '$lib/business/utils/date';
+} from '#lib/data/migration/local-storage-migration.ts';
+import { addDays, BEFORE_ANY_DATE, toISODate } from '#lib/business/utils/date.ts';
 import {
 	calculateFlowStateTime,
 	DEFAULT_CAPACITY_POOLS,
@@ -36,8 +36,8 @@ import {
 	mapEffort,
 	mapEnjoyability,
 	type UserConstants,
-} from '$lib/business/model/zenith';
-import { applyCausalWindow, fitFrom, type UserFit } from '$lib/business/model/causal-window';
+} from '#lib/business/model/zenith.ts';
+import { applyCausalWindow, fitFrom, type UserFit } from '#lib/business/model/causal-window.ts';
 import {
 	DEFAULT_ENERGY_PARAMS,
 	fitStoppingValue,
@@ -47,28 +47,28 @@ import {
 	type EnergyParams,
 	type StoppingValueFit,
 	type StopObservation,
-} from '$lib/business/model/zenith-energy';
+} from '#lib/business/model/zenith-energy.ts';
 import {
 	calibrateEnergyParams,
 	toCognitiveDrainObservations,
 	toPhysicalDrainObservations,
 	toRestObservations,
 	type EnergyCalibration,
-} from '$lib/business/model/energy-calibration';
+} from '#lib/business/model/energy-calibration.ts';
 import {
 	auditPlanAdherence,
 	type PlanAudit,
 	type PlanAuditDay,
-} from '$lib/business/model/plan-audit';
-import { summarizeSession, type DaySummary } from '$lib/business/model/metric/history';
-import { latestRatingsByTitle, type TitleRating } from '$lib/business/model/title-memory';
-import { collectTags } from '$lib/business/model/tags';
-import { summarizeBudgetHistory, type BudgetHistory } from '$lib/business/model/budget-memory';
+} from '#lib/business/model/plan-audit.ts';
+import { summarizeSession, type DaySummary } from '#lib/business/model/metric/history.ts';
+import { latestRatingsByTitle, type TitleRating } from '#lib/business/model/title-memory.ts';
+import { collectTags } from '#lib/business/model/tags.ts';
+import { summarizeBudgetHistory, type BudgetHistory } from '#lib/business/model/budget-memory.ts';
 import {
 	summarizeDeclaredConstraints,
 	type DeclaredConstraints,
-} from '$lib/business/model/constraint-memory';
-import { toEnergyTask } from '$lib/business/model/metric/calculation';
+} from '#lib/business/model/constraint-memory.ts';
+import { toEnergyTask } from '#lib/business/model/metric/calculation.ts';
 import {
 	sanitizeDrainObservations,
 	sanitizeFitSnapshots,
@@ -76,7 +76,7 @@ import {
 	sanitizeRestObservations,
 	sanitizeSessions,
 	type FitSnapshot,
-} from '$lib/business/model/persisted';
+} from '#lib/business/model/persisted.ts';
 
 /**
  * Run once per page that touches persistence: migrates any legacy

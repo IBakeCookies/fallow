@@ -1,7 +1,7 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect, fireEvent, fn } from 'storybook/test';
-	import TaskEditForm from '$lib/presentation/component/task-edit-form.svelte';
+	import TaskEditForm from '#lib/presentation/component/task-edit-form.svelte';
 
 	const { Story } = defineMeta({
 		title: 'Component/Task Edit Form',

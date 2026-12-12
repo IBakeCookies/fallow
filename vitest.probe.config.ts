@@ -1,5 +1,4 @@
 import { defineConfig } from 'vitest/config';
-import { fileURLToPath } from 'node:url';
 
 /**
  * Probes only (`npm run probe`), deliberately its own config so they can never
@@ -9,11 +8,6 @@ import { fileURLToPath } from 'node:url';
  * (docs/testing.md).
  */
 export default defineConfig({
-	resolve: {
-		alias: {
-			$lib: fileURLToPath(new URL('./src/lib', import.meta.url)),
-		},
-	},
 	test: {
 		name: 'probe',
 		environment: 'node',

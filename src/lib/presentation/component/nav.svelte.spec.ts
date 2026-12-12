@@ -1,8 +1,8 @@
 import { page } from 'vitest/browser';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import Nav from '$lib/presentation/component/nav.svelte';
-import { toISODate } from '$lib/business/utils/date';
+import Nav from '#lib/presentation/component/nav.svelte';
+import { toISODate } from '#lib/business/utils/date.ts';
 
 const mock = vi.hoisted(() => ({
 	url: new URL('http://localhost/'),

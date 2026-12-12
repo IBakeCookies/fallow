@@ -1,11 +1,11 @@
 <script lang="ts">
-	import * as m from '$lib/paraglide/messages.js';
-	import { cn } from '$lib/presentation/utils';
-	import MeasurementFormActions from '$lib/presentation/component/measurement-form-actions.svelte';
+	import * as m from '#lib/paraglide/messages.js';
+	import { cn } from '#lib/presentation/utils/index.ts';
+	import MeasurementFormActions from '#lib/presentation/component/measurement-form-actions.svelte';
 	import {
 		MEASUREMENT_FORM_CLASS,
 		MEASUREMENT_MINUTES_CLASS,
-	} from '$lib/presentation/utils/measurement-prompt';
+	} from '#lib/presentation/utils/measurement-prompt.ts';
 
 	interface Props {
 		seed?: number | null;

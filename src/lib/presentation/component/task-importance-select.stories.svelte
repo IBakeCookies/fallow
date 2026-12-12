@@ -1,7 +1,7 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect } from 'storybook/test';
-	import TaskImportanceSelect from '$lib/presentation/component/task-importance-select.svelte';
+	import TaskImportanceSelect from '#lib/presentation/component/task-importance-select.svelte';
 
 	const { Story } = defineMeta({
 		title: 'Component/Task Importance Select',

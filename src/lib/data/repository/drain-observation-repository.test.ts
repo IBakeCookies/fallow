@@ -7,8 +7,8 @@ import {
 	$deleteDrainObservation,
 	$deleteAllDrainObservations,
 	$restoreDrainObservation,
-} from '$lib/data/repository/drain-observation-repository';
-import type { DrainObservationRecord, Persisted } from '$lib/data/type';
+} from '#lib/data/repository/drain-observation-repository.ts';
+import type { DrainObservationRecord, Persisted } from '#lib/data/type/index.ts';
 
 /** What a correction may set: the three numbers the user rated, and nothing else. Not
  *  the day, not the stamp, and since 2026-08-10 not the task or its demands either — those

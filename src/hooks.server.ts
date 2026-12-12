@@ -1,26 +1,30 @@
-import type { Handle } from '@sveltejs/kit';
-import { getTextDirection } from '$lib/paraglide/runtime';
-import { paraglideMiddleware } from '$lib/paraglide/server';
+import type { Handle } from '@sveltejs/kit/hooks';
+import { getTextDirection } from '#lib/paraglide/runtime.js';
+import { paraglideMiddleware } from '#lib/paraglide/server.js';
 import { sequence } from '@sveltejs/kit/hooks';
-import { readRequestAppearance } from '$lib/business/appearance';
+import { readRequestAppearance } from '#lib/business/appearance.ts';
 import {
 	DEFAULT_DARK_THEME,
 	DEFAULT_THEME,
 	getClassesToAdd,
 	getSceneryMotionClasses,
-} from '$lib/business/model/theme';
+} from '#lib/business/model/theme.ts';
 
 const handleParaglide: Handle = ({ event, resolve }) =>
-	paraglideMiddleware(event.request, ({ request, locale }) => {
-		event.request = request;
-
-		return resolve(event, {
-			transformPageChunk: ({ html }) =>
-				html
-					.replace('%paraglide.lang%', locale)
-					.replace('%paraglide.dir%', getTextDirection(locale)),
-		});
-	});
+	paraglideMiddleware(event.request, ({ request, locale }) =>
+		resolve(
+			{
+				...event,
+				request,
+			},
+			{
+				transformPageChunk: ({ html }) =>
+					html
+						.replace('%paraglide.lang%', locale)
+						.replace('%paraglide.dir%', getTextDirection(locale)),
+			},
+		),
+	);
 
 // app.html's pre-paint script swaps the default theme's classes for the dark
 // default's; injecting them as JS array literals keeps the catalogue in

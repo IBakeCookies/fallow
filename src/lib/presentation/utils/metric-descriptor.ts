@@ -34,10 +34,10 @@
  * the red 0 these metrics were rescoped to remove.
  */
 
-import type { Metric, MetricTrack } from '$lib/presentation/type';
-import type { DailyMetrics } from '$lib/business/model/metric/daily-metrics';
-import type { RemainingDay } from '$lib/business/model/metric/remaining-day';
-import * as m from '$lib/paraglide/messages.js';
+import type { Metric, MetricTrack } from '#lib/presentation/type/index.ts';
+import type { DailyMetrics } from '#lib/business/model/metric/daily-metrics.ts';
+import type { RemainingDay } from '#lib/business/model/metric/remaining-day.ts';
+import * as m from '#lib/paraglide/messages.js';
 import {
 	AXIS_BAND,
 	energyBalanceReading,
@@ -49,12 +49,12 @@ import {
 	getBandRecoveryRatio,
 	getBandZenithGain,
 	type Band,
-} from '$lib/presentation/utils/band';
+} from '#lib/presentation/utils/band.ts';
 import {
 	formatDecimals,
 	formatHours,
 	formatSignedPercent,
-} from '$lib/presentation/utils/number-format';
+} from '#lib/presentation/utils/number-format.ts';
 
 type Reading = Pick<Metric, 'value' | 'band' | 'track'>;
 

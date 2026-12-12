@@ -78,7 +78,7 @@ import {
 	phiParameterStd,
 	type FitPosterior,
 	type UserConstants,
-} from '$lib/business/model/zenith';
+} from '#lib/business/model/zenith.ts';
 
 function mulberry32(seed: number): () => number {
 	let a = seed;

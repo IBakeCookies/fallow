@@ -1,8 +1,8 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect } from 'storybook/test';
-	import type { ChartPoint } from '$lib/presentation/utils/completion-chart-points';
-	import CompletionYieldChart from '$lib/presentation/component/completion-yield-chart.svelte';
+	import type { ChartPoint } from '#lib/presentation/utils/completion-chart-points.ts';
+	import CompletionYieldChart from '#lib/presentation/component/completion-yield-chart.svelte';
 
 	// The axis prints the date and the tooltip names the weekday, as
 	// `completionChartPoints` builds them.

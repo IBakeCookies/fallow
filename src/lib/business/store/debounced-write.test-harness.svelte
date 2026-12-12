@@ -5,7 +5,7 @@
 	import {
 		createDebouncedWrite,
 		type DebouncedWrite,
-	} from '$lib/business/store/debounced-write.svelte';
+	} from '#lib/business/store/debounced-write.svelte.ts';
 
 	let {
 		onwriter,

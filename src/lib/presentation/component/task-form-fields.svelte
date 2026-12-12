@@ -1,5 +1,5 @@
 <script module lang="ts">
-	import type { Task, TaskImportance } from '$lib/business/type';
+	import type { Task, TaskImportance } from '#lib/business/type/index.ts';
 
 	/** `mustDoToday`, `importance` and `tags` are required here though optional on a
 	 *  stored task: absence there means never flagged / normal / untagged, while a
@@ -23,10 +23,10 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import X from '@lucide/svelte/icons/x';
-	import * as m from '$lib/paraglide/messages.js';
-	import { normalizeTitle } from '$lib/business/utils/title';
-	import { cn } from '$lib/presentation/utils';
-	import TaskImportanceSelect from '$lib/presentation/component/task-importance-select.svelte';
+	import * as m from '#lib/paraglide/messages.js';
+	import { normalizeTitle } from '#lib/business/utils/title.ts';
+	import { cn } from '#lib/presentation/utils/index.ts';
+	import TaskImportanceSelect from '#lib/presentation/component/task-importance-select.svelte';
 
 	interface Props {
 		draft: TaskEdit;

@@ -1,7 +1,7 @@
 <script lang="ts">
-	import * as m from '$lib/paraglide/messages.js';
-	import { describeDrainPending } from '$lib/presentation/utils/calibration-descriptor';
-	import CalibrationCard from '$lib/presentation/component/calibration-card.svelte';
+	import * as m from '#lib/paraglide/messages.js';
+	import { describeDrainPending } from '#lib/presentation/utils/calibration-descriptor.ts';
+	import CalibrationCard from '#lib/presentation/component/calibration-card.svelte';
 
 	interface Props {
 		/** Every 🪫 rating, which is what the headline counts */

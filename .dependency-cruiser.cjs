@@ -2,7 +2,7 @@
 module.exports = {
 	forbidden: [
 		// ---- Layer boundaries (presentation → business → data, one direction) ----
-		// eslint's no-restricted-imports only matches the `$lib/...` specifier
+		// eslint's no-restricted-imports only matches the `#lib/...` specifier
 		// strings; these also catch relative imports and dynamic `import()`.
 		{
 			name: 'data-not-to-upper-layers',
@@ -33,7 +33,7 @@ module.exports = {
 			severity: 'error',
 			comment:
 				'Presentation code (and the app shell: routes, hooks, service worker) must go through ' +
-				'the business layer — stores in $lib/business/store, types via $lib/business/type ' +
+				'the business layer — stores in #lib/business/store, types via #lib/business/type ' +
 				'(AGENTS.md R1).',
 			from: {
 				path: '^src/(lib/presentation|routes|hooks|service-worker)',
@@ -46,10 +46,10 @@ module.exports = {
 			name: 'presentation-not-to-business-model',
 			severity: 'error',
 			comment:
-				'Reads end at a store. A route or component may use $lib/business/store and ' +
-				'$lib/business/state; calling a model directly puts orchestration in a file no ' +
+				'Reads end at a store. A route or component may use #lib/business/store and ' +
+				'#lib/business/state; calling a model directly puts orchestration in a file no ' +
 				'*.test.ts can reach (AGENTS.md R2). `import type` is fine — it is how a component ' +
-				'types its props — and so are the pure helpers in $lib/business/utils.',
+				'types its props — and so are the pure helpers in #lib/business/utils.',
 			from: {
 				// Server files are the composition root; specs and stories build their own
 				// fixtures and are not the drift this rule is about.
@@ -70,7 +70,7 @@ module.exports = {
 			name: 'logger-imports-nothing',
 			severity: 'error',
 			comment:
-				'$lib/logger sits below all three layers on purpose — every layer reports through it ' +
+				'#lib/logger sits below all three layers on purpose — every layer reports through it ' +
 				'(AGENTS.md R1). Importing app code from it would make it a member of whichever layer ' +
 				'it imported, and break the direction for the other two.',
 			from: {
@@ -187,7 +187,7 @@ module.exports = {
 			to: {
 				couldNotResolve: true,
 				// SvelteKit virtual modules and generated route types only exist at build time
-				pathNot: ['^\\$app/', '^\\$env/', '^\\$service-worker$', '(^|/)\\$types$'],
+				pathNot: ['^\\$app/', '(^|/)\\$types$'],
 			},
 		},
 		{

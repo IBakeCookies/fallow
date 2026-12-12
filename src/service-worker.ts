@@ -1,10 +1,6 @@
-/// <reference types="@sveltejs/kit" />
-/// <reference no-default-lib="true"/>
-/// <reference lib="esnext" />
-/// <reference lib="webworker" />
-
-import { build, files, version } from '$service-worker';
-import { baseLocale, locales } from '$lib/paraglide/runtime';
+import { version } from '$app/env';
+import { assets, immutable } from '$app/manifest';
+import { baseLocale, locales } from '#lib/paraglide/runtime.js';
 
 const sw = self as unknown as ServiceWorkerGlobalScope;
 const CACHE = `fallow-${version}`;
@@ -13,7 +9,9 @@ const CACHE = `fallow-${version}`;
 // single '/' shell would first-paint English copy and lang="en" on a German
 // route; the list comes from the paraglide runtime, never spelled here.
 const SHELLS = locales.map((locale) => (locale === baseLocale ? '/' : `/${locale}`));
-const ASSETS = [...build, ...files, ...SHELLS];
+// Manifest paths are relative to the base path, which is the domain root.
+const STATIC = [...immutable, ...assets].map((file) => `/${file.path}`);
+const ASSETS = [...STATIC, ...SHELLS];
 
 sw.addEventListener('install', (event) => {
 	event.waitUntil(
@@ -49,7 +47,7 @@ sw.addEventListener('fetch', (event) => {
 			// build/static assets are immutable per version — cache first.
 			// '/' is deliberately excluded: pages are network-first so SSR
 			// (theme cookie, lang) stays live; the cached shell is offline fallback only.
-			if (build.includes(url.pathname) || files.includes(url.pathname)) {
+			if (STATIC.includes(url.pathname)) {
 				const cached = await cache.match(url.pathname);
 
 				if (cached) return cached;

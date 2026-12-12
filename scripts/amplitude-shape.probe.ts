@@ -94,7 +94,7 @@ import {
 	calculateTaskPlan,
 	getEffectiveDifficulty,
 	toPooledInputs,
-} from '$lib/business/model/metric/calculation';
+} from '#lib/business/model/metric/calculation.ts';
 import {
 	BLOCK_HOURS,
 	DEFAULT_CAPACITY_POOLS,
@@ -108,8 +108,8 @@ import {
 	mapEffort,
 	phiParameterStd,
 	type FitPosterior,
-} from '$lib/business/model/zenith';
-import type { Task } from '$lib/data/type';
+} from '#lib/business/model/zenith.ts';
+import type { Task } from '#lib/data/type/index.ts';
 
 /** The defaults plus the zero-log prior every user starts on — the same for every arm and row. */
 const FIT = fitUserConstants([]);

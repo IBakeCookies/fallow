@@ -9,8 +9,8 @@
  * the plan the draft is in.
  */
 
-import type { CapacityPools } from '$lib/business/model/zenith';
-import type { Task } from '$lib/data/type';
+import type { CapacityPools } from '#lib/business/model/zenith.ts';
+import type { Task } from '#lib/data/type/index.ts';
 import {
 	calculateBurnoutRisk,
 	calculateInterleavedOrder,
@@ -18,12 +18,12 @@ import {
 	calculatePoolDraw,
 	calculatePoolSaturation,
 	calculateTaskPlan,
-} from '$lib/business/model/metric/calculation';
+} from '#lib/business/model/metric/calculation.ts';
 import {
 	calculateDailyMetrics,
 	type DailyMetrics,
 	type DailyMetricsInput,
-} from '$lib/business/model/metric/daily-metrics';
+} from '#lib/business/model/metric/daily-metrics.ts';
 
 /**
  * Everything about a draft the allocator reads. Not its title, its tags or its

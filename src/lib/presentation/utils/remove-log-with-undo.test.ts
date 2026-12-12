@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SessionStore } from '$lib/business/store/session-store.svelte';
-import type { EnergyObservationStore } from '$lib/business/store/energy-observation-store.svelte';
+import type { SessionStore } from '#lib/business/store/session-store.svelte.ts';
+import type { EnergyObservationStore } from '#lib/business/store/energy-observation-store.svelte.ts';
 import {
 	removeFlowLogWithUndo,
 	removeLogWithUndo,
-} from '$lib/presentation/utils/remove-log-with-undo';
-import { showUndoToast } from '$lib/presentation/utils/toast';
+} from '#lib/presentation/utils/remove-log-with-undo.ts';
+import { showUndoToast } from '#lib/presentation/utils/toast.ts';
 
-vi.mock('$lib/presentation/utils/toast', () => ({
+vi.mock('#lib/presentation/utils/toast.ts', () => ({
 	showUndoToast: vi.fn(),
 }));
 

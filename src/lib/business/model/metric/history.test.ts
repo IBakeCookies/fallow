@@ -4,7 +4,7 @@ import type {
 	DrainObservationRecord,
 	RestObservationRecord,
 	Task,
-} from '$lib/data/type';
+} from '#lib/data/type/index.ts';
 import {
 	averageCompletionRate,
 	calculateMetricTrend,
@@ -20,18 +20,18 @@ import {
 	weeklyRollups,
 	type DaySummary,
 	type MetricTrendPoint,
-} from '$lib/business/model/metric/history';
-import { DEFAULT_ENERGY_PARAMS } from '$lib/business/model/zenith-energy';
+} from '#lib/business/model/metric/history.ts';
+import { DEFAULT_ENERGY_PARAMS } from '#lib/business/model/zenith-energy.ts';
 import {
 	calculateCompletionRate,
 	calculateSuggestedTasks,
 	calculateYieldIndex,
-} from '$lib/business/model/metric/calculation';
+} from '#lib/business/model/metric/calculation.ts';
 import {
 	DEFAULT_CAPACITY_POOLS,
 	DEFAULT_USER_CONSTANTS,
 	type FitPosterior,
-} from '$lib/business/model/zenith';
+} from '#lib/business/model/zenith.ts';
 
 function makeTask(index: number, completed: boolean): Task {
 	return {

@@ -1,20 +1,20 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { flushSync } from 'svelte';
-import Harness from '$lib/business/store/analytics-store.test-harness.svelte';
-import * as sessionHistory from '$lib/business/session-history';
-import type { CalibrationSnapshot } from '$lib/business/session-history';
-import * as fitSnapshotRepository from '$lib/data/repository/fit-snapshot-repository';
-import type { AnalyticsStore } from '$lib/business/store/analytics-store.svelte';
-import type { DaySummary } from '$lib/business/model/metric/history';
-import { DEFAULT_ENERGY_PARAMS } from '$lib/business/model/zenith-energy';
-import type { PlanAudit } from '$lib/business/model/plan-audit';
+import Harness from '#lib/business/store/analytics-store.test-harness.svelte';
+import * as sessionHistory from '#lib/business/session-history.ts';
+import type { CalibrationSnapshot } from '#lib/business/session-history.ts';
+import * as fitSnapshotRepository from '#lib/data/repository/fit-snapshot-repository.ts';
+import type { AnalyticsStore } from '#lib/business/store/analytics-store.svelte.ts';
+import type { DaySummary } from '#lib/business/model/metric/history.ts';
+import { DEFAULT_ENERGY_PARAMS } from '#lib/business/model/zenith-energy.ts';
+import type { PlanAudit } from '#lib/business/model/plan-audit.ts';
 import type {
 	DrainObservationRecord,
 	FitSnapshotRecord,
 	RestObservationRecord,
 	Task,
-} from '$lib/data/type';
+} from '#lib/data/type/index.ts';
 
 const TODAY = '2026-07-20';
 
@@ -42,7 +42,7 @@ const CALIBRATION = {
 	},
 } as CalibrationSnapshot;
 
-vi.mock('$lib/business/state/today.svelte', () => ({
+vi.mock('#lib/business/state/today.svelte.ts', () => ({
 	liveToday: {
 		value: '2026-07-20',
 	},
@@ -66,7 +66,7 @@ const TODAYS_FIT: Omit<FitSnapshotRecord, 'createdAt'> = {
 	stoppingValue: 0.5,
 };
 
-vi.mock('$lib/business/session-history', () => ({
+vi.mock('#lib/business/session-history.ts', () => ({
 	initializeStorage: vi.fn(async () => {}),
 	readDaySummaries: vi.fn(async () => []),
 	readModelReport: vi.fn(async () => ({
@@ -78,7 +78,7 @@ vi.mock('$lib/business/session-history', () => ({
 	})),
 }));
 
-vi.mock('$lib/data/repository/fit-snapshot-repository', () => ({
+vi.mock('#lib/data/repository/fit-snapshot-repository.ts', () => ({
 	$updateFitSnapshot: vi.fn(async () => {}),
 }));
 

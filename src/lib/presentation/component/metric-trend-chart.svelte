@@ -6,9 +6,9 @@
 	   Fixed viewBox at `w-full`, like `completion-yield-chart` above it on the same
 	   page. Colours are utility classes, not raw `var()` (STYLE.md). */
 
-	import type { TrendSeries } from '$lib/presentation/utils/metric-trend-series';
-	import { runsOf } from '$lib/presentation/utils/series-runs';
-	import { cn } from '$lib/presentation/utils';
+	import type { TrendSeries } from '#lib/presentation/utils/metric-trend-series.ts';
+	import { runsOf } from '#lib/presentation/utils/series-runs.ts';
+	import { cn } from '#lib/presentation/utils/index.ts';
 
 	interface Props {
 		/** One per slot; `''` on the slots the axis does not print. The slot count every

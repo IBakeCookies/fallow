@@ -1,8 +1,8 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect, fn, userEvent } from 'storybook/test';
-	import BudgetCurveCard from '$lib/presentation/component/budget-curve-card.svelte';
-	import type { BudgetCurve, BudgetCurvePoint } from '$lib/business/model/zenith-energy';
+	import BudgetCurveCard from '#lib/presentation/component/budget-curve-card.svelte';
+	import type { BudgetCurve, BudgetCurvePoint } from '#lib/business/model/zenith-energy.ts';
 
 	const point = (
 		budgetHours: number,

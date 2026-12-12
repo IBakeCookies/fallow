@@ -3,7 +3,7 @@ import {
 	dataSceneryStyle,
 	nowInTimeZone,
 	type WallClock,
-} from '$lib/presentation/utils/scenery-time';
+} from '#lib/presentation/utils/scenery-time.ts';
 
 /** 2026-07-28 22:30 UTC — a Tuesday, and past midnight in Tokyo. */
 const INSTANT = Date.UTC(2026, 6, 28, 22, 30);

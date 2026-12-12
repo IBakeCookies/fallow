@@ -24,7 +24,7 @@
  * the break, over the observations the fit itself kept. That regression and
  * the ceiling (the max over 40 a = 0 seeds) are copied unchanged from
  * `circadian-residual.probe.ts`, so the two files read one quantity; a copy,
- * because `scripts/` imports nothing but `$lib`.
+ * because `scripts/` imports nothing but `#lib`.
  *
  * Three day structures. `fixed` and `jittered` are the 🪫 probe's — a 09:00
  * start or one drawn 06:00–12:00, 2–4 sessions on the 45-minute lattice,
@@ -165,7 +165,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { toRestObservations } from '$lib/business/model/energy-calibration';
+import { toRestObservations } from '#lib/business/model/energy-calibration.ts';
 import {
 	DEFAULT_ENERGY_PARAMS,
 	DRAIN_NOISE_PRIOR_STD,
@@ -174,8 +174,8 @@ import {
 	simulateReservoirs,
 	type ReservoirDemand,
 	type ScheduleBlock,
-} from '$lib/business/model/zenith-energy';
-import type { RestObservationRecord } from '$lib/data/type';
+} from '#lib/business/model/zenith-energy.ts';
+import type { RestObservationRecord } from '#lib/data/type/index.ts';
 
 const DAYS = 260;
 /** Logged days, read as prefixes of one seeded history: what a user holds after that long. */

@@ -1,8 +1,8 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect } from 'storybook/test';
-	import type { EnergyDraftImpact } from '$lib/business/model/metric/energy-draft-impact';
-	import TaskFormEnergyPreview from '$lib/presentation/component/task-form-energy-preview.svelte';
+	import type { EnergyDraftImpact } from '#lib/business/model/metric/energy-draft-impact.ts';
+	import TaskFormEnergyPreview from '#lib/presentation/component/task-form-energy-preview.svelte';
 
 	/* Shaped as `calculateEnergyDraftImpact` returns it: a draft the optimizer
 	   funds a block and a half of, three hours into the window. */

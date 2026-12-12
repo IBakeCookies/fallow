@@ -47,13 +47,13 @@ import {
 	calculateSuggestedTasks,
 	calculateYieldIndex,
 	getEffectiveDifficulty,
-} from '$lib/business/model/metric/calculation';
+} from '#lib/business/model/metric/calculation.ts';
 import {
 	calculateTaskAllocations,
 	calculateTaskParams,
 	mapEffort,
-} from '$lib/business/model/zenith';
-import type { Task } from '$lib/data/type';
+} from '#lib/business/model/zenith.ts';
+import type { Task } from '#lib/data/type/index.ts';
 
 /** 1 → 10 in 0.01 steps: fine enough to place the trough to the slider's own resolution. */
 const SWEEP_STEP = 0.01;

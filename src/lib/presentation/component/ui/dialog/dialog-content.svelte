@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { Dialog as DialogPrimitive } from 'bits-ui';
 	import type { ComponentProps } from 'svelte';
-	import * as m from '$lib/paraglide/messages.js';
-	import { cn, type WithoutChildrenOrChild } from '$lib/presentation/utils';
+	import * as m from '#lib/paraglide/messages.js';
+	import { cn, type WithoutChildrenOrChild } from '#lib/presentation/utils/index.ts';
 	import DialogOverlay from './dialog-overlay.svelte';
 	import DialogPortal from './dialog-portal.svelte';
 

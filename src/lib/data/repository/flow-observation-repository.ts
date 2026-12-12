@@ -3,8 +3,8 @@
  * time-to-flow data points that personalize the model's c₁,c₂,c₃ constants.
  */
 
-import type { FlowObservationRecord, Persisted } from '$lib/data/type';
-import { withStore } from '$lib/data/storage/indexed-db';
+import type { FlowObservationRecord, Persisted } from '#lib/data/type/index.ts';
+import { withStore } from '#lib/data/storage/indexed-db.ts';
 
 /**
  * Upsert: re-logging the same task on the same day REPLACES the earlier

@@ -7,16 +7,16 @@
  */
 
 import { SvelteMap } from 'svelte/reactivity';
-import type { Task } from '$lib/business/type';
-import type { TitleRating } from '$lib/business/model/title-memory';
-import type { DrainObservationRecord, RestObservationRecord } from '$lib/data/type';
-import type { DeferDestination } from '$lib/business/model/metric/defer-destination';
-import { addDays } from '$lib/business/utils/date';
+import type { Task } from '#lib/business/type/index.ts';
+import type { TitleRating } from '#lib/business/model/title-memory.ts';
+import type { DrainObservationRecord, RestObservationRecord } from '#lib/data/type/index.ts';
+import type { DeferDestination } from '#lib/business/model/metric/defer-destination.ts';
+import { addDays } from '#lib/business/utils/date.ts';
 import {
 	DEFAULT_CAPACITY_POOLS,
 	DEFAULT_SWITCH_COST,
 	fitUserConstants,
-} from '$lib/business/model/zenith';
+} from '#lib/business/model/zenith.ts';
 
 class MockSession {
 	tasks = $state<Task[]>([]);

@@ -7,8 +7,8 @@ import {
 	$deleteRestObservation,
 	$deleteAllRestObservations,
 	$restoreRestObservation,
-} from '$lib/data/repository/rest-observation-repository';
-import type { RestObservationRecord, Persisted } from '$lib/data/type';
+} from '#lib/data/repository/rest-observation-repository.ts';
+import type { RestObservationRecord, Persisted } from '#lib/data/type/index.ts';
 
 function observation(
 	overrides: Partial<RestObservationRecord> = {},

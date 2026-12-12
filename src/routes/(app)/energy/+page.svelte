@@ -1,43 +1,43 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { logError } from '$lib/logger';
-	import * as m from '$lib/paraglide/messages.js';
-	import { getDateLocale } from '$lib/presentation/utils/locale.svelte';
+	import { logError } from '#lib/logger.ts';
+	import * as m from '#lib/paraglide/messages.js';
+	import { getDateLocale } from '#lib/presentation/utils/locale.svelte.ts';
 	import {
 		buildLabFitLines,
 		describeDrainPending,
-	} from '$lib/presentation/utils/calibration-descriptor';
-	import { removeTaskWithUndo } from '$lib/presentation/utils/remove-task-with-undo';
-	import { MeasurementEditors } from '$lib/presentation/utils/measurement-editor.svelte';
-	import { formatDuration } from '$lib/presentation/utils/duration-format';
-	import { seriesColors } from '$lib/presentation/utils/series-color';
-	import SeoHead from '$lib/presentation/component/seo-head.svelte';
-	import SegmentedToggle from '$lib/presentation/component/segmented-toggle.svelte';
-	import { Button } from '$lib/presentation/component/ui/button';
-	import * as Tooltip from '$lib/presentation/component/ui/tooltip';
-	import { toTaskEdit } from '$lib/presentation/component/task-form-fields.svelte';
-	import TaskForm from '$lib/presentation/component/task-form.svelte';
-	import TaskFormEnergyPreview from '$lib/presentation/component/task-form-energy-preview.svelte';
-	import DayActions from '$lib/presentation/component/day-actions.svelte';
-	import TaskListCard from '$lib/presentation/component/task-list-card.svelte';
-	import EnergyChart from '$lib/presentation/component/energy-chart.svelte';
-	import EnergyTaskRow from '$lib/presentation/component/energy-task-row.svelte';
-	import PlanTimelineBar from '$lib/presentation/component/plan-timeline-bar.svelte';
-	import PlanScheduleList from '$lib/presentation/component/plan-schedule-list.svelte';
-	import PlanSummary from '$lib/presentation/component/plan-summary.svelte';
-	import BudgetCurveCard from '$lib/presentation/component/budget-curve-card.svelte';
-	import StopAdvisorCard from '$lib/presentation/component/stop-advisor-card.svelte';
-	import ParamRow from '$lib/presentation/component/param-row.svelte';
-	import { BUDGET_BOUNDS } from '$lib/presentation/utils/budget-bounds';
-	import CalibrationCard from '$lib/presentation/component/calibration-card.svelte';
-	import RestLogForm from '$lib/presentation/component/rest-log-form.svelte';
-	import FitLogSummary from '$lib/presentation/component/fit-log-summary.svelte';
-	import { getSessionStore } from '$lib/business/store/session-store.svelte';
-	import { getEnergyObservationStore } from '$lib/business/store/energy-observation-store.svelte';
-	import { getEnergyLabStore } from '$lib/business/store/energy-lab-store.svelte';
-	import { setEnergyPlanStore } from '$lib/business/store/energy-plan-store.svelte';
-	import { getSessionTimerStore } from '$lib/business/store/session-timer-store.svelte';
-	import { suggestTargetMinutes } from '$lib/business/utils/session-timer';
+	} from '#lib/presentation/utils/calibration-descriptor.ts';
+	import { removeTaskWithUndo } from '#lib/presentation/utils/remove-task-with-undo.ts';
+	import { MeasurementEditors } from '#lib/presentation/utils/measurement-editor.svelte.ts';
+	import { formatDuration } from '#lib/presentation/utils/duration-format.ts';
+	import { seriesColors } from '#lib/presentation/utils/series-color.ts';
+	import SeoHead from '#lib/presentation/component/seo-head.svelte';
+	import SegmentedToggle from '#lib/presentation/component/segmented-toggle.svelte';
+	import { Button } from '#lib/presentation/component/ui/button/index.ts';
+	import * as Tooltip from '#lib/presentation/component/ui/tooltip/index.ts';
+	import { toTaskEdit } from '#lib/presentation/component/task-form-fields.svelte';
+	import TaskForm from '#lib/presentation/component/task-form.svelte';
+	import TaskFormEnergyPreview from '#lib/presentation/component/task-form-energy-preview.svelte';
+	import DayActions from '#lib/presentation/component/day-actions.svelte';
+	import TaskListCard from '#lib/presentation/component/task-list-card.svelte';
+	import EnergyChart from '#lib/presentation/component/energy-chart.svelte';
+	import EnergyTaskRow from '#lib/presentation/component/energy-task-row.svelte';
+	import PlanTimelineBar from '#lib/presentation/component/plan-timeline-bar.svelte';
+	import PlanScheduleList from '#lib/presentation/component/plan-schedule-list.svelte';
+	import PlanSummary from '#lib/presentation/component/plan-summary.svelte';
+	import BudgetCurveCard from '#lib/presentation/component/budget-curve-card.svelte';
+	import StopAdvisorCard from '#lib/presentation/component/stop-advisor-card.svelte';
+	import ParamRow from '#lib/presentation/component/param-row.svelte';
+	import { BUDGET_BOUNDS } from '#lib/presentation/utils/budget-bounds.ts';
+	import CalibrationCard from '#lib/presentation/component/calibration-card.svelte';
+	import RestLogForm from '#lib/presentation/component/rest-log-form.svelte';
+	import FitLogSummary from '#lib/presentation/component/fit-log-summary.svelte';
+	import { getSessionStore } from '#lib/business/store/session-store.svelte.ts';
+	import { getEnergyObservationStore } from '#lib/business/store/energy-observation-store.svelte.ts';
+	import { getEnergyLabStore } from '#lib/business/store/energy-lab-store.svelte.ts';
+	import { setEnergyPlanStore } from '#lib/business/store/energy-plan-store.svelte.ts';
+	import { getSessionTimerStore } from '#lib/business/store/session-timer-store.svelte.ts';
+	import { suggestTargetMinutes } from '#lib/business/utils/session-timer.ts';
 	import {
 		ALPHA_FIT_MAX,
 		ALPHA_FIT_MIN,
@@ -45,7 +45,7 @@
 		RECOVERY_FIT_MIN,
 		STOP_FIT_MAX,
 		STOP_FIT_MIN,
-	} from '$lib/business/utils/energy-fit-bounds';
+	} from '#lib/business/utils/energy-fit-bounds.ts';
 
 	const VIEW_KEY = 'zenith-energy-view';
 

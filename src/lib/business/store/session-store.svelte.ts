@@ -7,66 +7,66 @@ import type {
 	DailySession,
 	SavedRoutine,
 	FlowObservationRecord,
-} from '$lib/data/type';
-import type { Undo } from '$lib/business/type';
-import { logError } from '$lib/logger';
+} from '#lib/data/type/index.ts';
+import type { Undo } from '#lib/business/type/index.ts';
+import { logError } from '#lib/logger.ts';
 // Namespace imports: the $-prefixed controller methods can't be imported by
 // name inside .svelte.ts files ($ is reserved for runes), but property access
 // on a namespace is fine.
-import * as sessionRepository from '$lib/data/repository/session-repository';
-import * as routineRepository from '$lib/data/repository/routine-repository';
-import * as flowObservationRepository from '$lib/data/repository/flow-observation-repository';
-import { liveToday } from '$lib/business/state/today.svelte';
-import { addDays, AFTER_ANY_DATE, BEFORE_ANY_DATE, isISODate } from '$lib/business/utils/date';
+import * as sessionRepository from '#lib/data/repository/session-repository.ts';
+import * as routineRepository from '#lib/data/repository/routine-repository.ts';
+import * as flowObservationRepository from '#lib/data/repository/flow-observation-repository.ts';
+import { liveToday } from '#lib/business/state/today.svelte.ts';
+import { addDays, AFTER_ANY_DATE, BEFORE_ANY_DATE, isISODate } from '#lib/business/utils/date.ts';
 import {
 	sanitizeFlowObservations,
 	sanitizeRoutines,
 	sanitizeSession,
-} from '$lib/business/model/persisted';
-import { initializeStorage, readHistoryPrefills } from '$lib/business/session-history';
+} from '#lib/business/model/persisted.ts';
+import { initializeStorage, readHistoryPrefills } from '#lib/business/session-history.ts';
 import {
 	DEMO_AVAILABLE_HOURS,
 	DEMO_POOLS,
 	DEMO_SWITCH_COST,
 	buildDemoTasks,
 	type DemoTaskTitles,
-} from '$lib/business/demo-day';
-import { suggestTitles, type TitleRating } from '$lib/business/model/title-memory';
+} from '#lib/business/demo-day.ts';
+import { suggestTitles, type TitleRating } from '#lib/business/model/title-memory.ts';
 import {
 	normalizeTag,
 	removeTagFromTasks,
 	renameTagInTasks,
 	toStoredTags,
-} from '$lib/business/model/tags';
+} from '#lib/business/model/tags.ts';
 import {
 	prefillBudgetFor,
 	summarizeBudgetHistory,
 	type BudgetHistory,
-} from '$lib/business/model/budget-memory';
+} from '#lib/business/model/budget-memory.ts';
 import {
 	summarizeDeclaredConstraints,
 	type DeclaredConstraints,
-} from '$lib/business/model/constraint-memory';
-import { getEffectiveDifficulty, isPinned } from '$lib/business/model/metric/calculation';
+} from '#lib/business/model/constraint-memory.ts';
+import { getEffectiveDifficulty, isPinned } from '#lib/business/model/metric/calculation.ts';
 import {
 	summarizeDeferDestination,
 	type DeferDestination,
-} from '$lib/business/model/metric/defer-destination';
-import { fitFrom } from '$lib/business/model/causal-window';
+} from '#lib/business/model/metric/defer-destination.ts';
+import { fitFrom } from '#lib/business/model/causal-window.ts';
 import {
 	type CapacityPools,
 	DEFAULT_CAPACITY_POOLS,
 	mapEffort,
 	mapEnjoyability,
-} from '$lib/business/model/zenith';
+} from '#lib/business/model/zenith.ts';
 import {
 	createDebouncedWrite,
 	type DebouncedWrite,
-} from '$lib/business/store/debounced-write.svelte';
+} from '#lib/business/store/debounced-write.svelte.ts';
 import type {
 	StorageReporter,
 	StorageStatusStore,
-} from '$lib/business/store/storage-status.svelte';
+} from '#lib/business/store/storage-status.svelte.ts';
 
 const CONTEXT_KEY = Symbol();
 

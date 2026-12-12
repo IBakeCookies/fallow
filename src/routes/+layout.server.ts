@@ -1,10 +1,10 @@
 import type { LayoutServerLoad } from './$types';
-import { env } from '$env/dynamic/private';
+import { VERCEL } from '$app/env/private';
 import {
 	readOrMintScenerySeed,
 	readRequestAppearance,
 	type AppearanceSnapshot,
-} from '$lib/business/appearance';
+} from '#lib/business/appearance.ts';
 
 export const load: LayoutServerLoad = async (event) => {
 	const appearance = readRequestAppearance(event.cookies);
@@ -34,6 +34,6 @@ export const load: LayoutServerLoad = async (event) => {
 		timezone: event.request.headers.get('x-vercel-ip-timezone') ?? undefined,
 		// the /_vercel/* analytics scripts only exist when hosted on Vercel;
 		// injecting them elsewhere (local preview, e2e) just 404s
-		isVercel: Boolean(env.VERCEL),
+		isVercel: Boolean(VERCEL),
 	};
 };

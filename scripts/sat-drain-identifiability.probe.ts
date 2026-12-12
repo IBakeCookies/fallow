@@ -32,7 +32,7 @@ import {
 	DRAIN_PRIOR_STRENGTH,
 	fitDrainRate,
 	type DrainObservation,
-} from '$lib/business/model/zenith-energy';
+} from '#lib/business/model/zenith-energy.ts';
 
 const P = DEFAULT_ENERGY_PARAMS;
 
