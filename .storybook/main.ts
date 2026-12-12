@@ -13,11 +13,18 @@ const config: StorybookConfig = {
 	],
 	framework: '@storybook/sveltekit',
 
-	// $app/env/public is filled in by the SvelteKit server, which Storybook
-	// has no equivalent of — its virtual module throws on import here. seo-head
-	// reads PUBLIC_SITE_URL through it, so point it at an empty stub instead.
+	// SvelteKit's client runtime reads `__SVELTEKIT_PAYLOAD__`, which only SvelteKit's
+	// own build and dev server define, so `storybook build` would ship a bare global
+	// that throws on load. Defined empty, as on a server with nothing set: `$app/paths`
+	// falls back to the configured base, and the build's `$app/env/public` reads
+	// PUBLIC_SITE_URL as unset. Under a dev server, the story tests included, that
+	// module reads a global only SvelteKit's server sets, so it is pointed at a stub.
 	viteFinal: (config) => ({
 		...config,
+		define: {
+			...config.define,
+			__SVELTEKIT_PAYLOAD__: '{"env":{}}',
+		},
 		resolve: {
 			...config.resolve,
 			alias: {
