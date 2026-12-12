@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { seriesColors } from '$lib/presentation/utils/series-color';
+import { seriesColors } from '#lib/presentation/utils/series-color.ts';
 
 describe('seriesColors', () => {
 	// Plan order, not task id: the bar, the schedule list and the task rows are three

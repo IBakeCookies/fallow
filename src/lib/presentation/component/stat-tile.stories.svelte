@@ -1,7 +1,7 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect } from 'storybook/test';
-	import StatTile from '$lib/presentation/component/stat-tile.svelte';
+	import StatTile from '#lib/presentation/component/stat-tile.svelte';
 
 	const { Story } = defineMeta({
 		title: 'Component/Stat Tile',

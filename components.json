@@ -5,11 +5,11 @@
 		"baseColor": "neutral"
 	},
 	"aliases": {
-		"components": "$lib/presentation/component",
-		"utils": "$lib/presentation/utils",
-		"ui": "$lib/presentation/component/ui",
-		"hooks": "$lib/presentation/hooks",
-		"lib": "$lib"
+		"components": "#lib/presentation/component",
+		"utils": "#lib/presentation/utils",
+		"ui": "#lib/presentation/component/ui",
+		"hooks": "#lib/presentation/hooks",
+		"lib": "#lib"
 	},
 	"typescript": true,
 	"registry": "https://shadcn-svelte.com/registry",

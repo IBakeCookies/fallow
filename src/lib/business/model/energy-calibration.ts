@@ -17,10 +17,10 @@ import {
 	type RecoveryRateFit,
 	type RestObservation,
 	type ScheduleBlock,
-} from '$lib/business/model/zenith-energy';
-import { applyCausalWindow } from '$lib/business/model/causal-window';
-import { CAPACITY_POOL_MAX_HOURS } from '$lib/business/utils/capacity-pool-bounds';
-import type { DrainObservationRecord, RestObservationRecord } from '$lib/data/type';
+} from '#lib/business/model/zenith-energy.ts';
+import { applyCausalWindow } from '#lib/business/model/causal-window.ts';
+import { CAPACITY_POOL_MAX_HOURS } from '#lib/business/utils/capacity-pool-bounds.ts';
+import type { DrainObservationRecord, RestObservationRecord } from '#lib/data/type/index.ts';
 
 // The stored 0–10 ratings → the fits' [0,1] fractions. Exported because the
 // Energy Lab runs the same records through the same fits itself, conditioned

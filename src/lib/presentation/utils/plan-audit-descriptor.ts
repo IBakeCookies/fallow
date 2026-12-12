@@ -5,8 +5,8 @@
    reach it: the tie band's two edges are the whole behaviour and neither had a
    test. */
 
-import * as m from '$lib/paraglide/messages.js';
-import type { PlanAudit } from '$lib/business/model/plan-audit';
+import * as m from '#lib/paraglide/messages.js';
+import type { PlanAudit } from '#lib/business/model/plan-audit.ts';
 
 /**
  * Overlap gap inside this band reads as a tie rather than a winner. The width is

@@ -1,8 +1,8 @@
 <script lang="ts">
-	import * as m from '$lib/paraglide/messages.js';
-	import SeoHead from '$lib/presentation/component/seo-head.svelte';
-	import { getDateLocale } from '$lib/presentation/utils/locale.svelte';
-	import { fromISO } from '$lib/business/utils/date';
+	import * as m from '#lib/paraglide/messages.js';
+	import SeoHead from '#lib/presentation/component/seo-head.svelte';
+	import { getDateLocale } from '#lib/presentation/utils/locale.svelte.ts';
+	import { fromISO } from '#lib/business/utils/date.ts';
 
 	// Bump this date whenever the policy's content changes.
 	const updated = fromISO('2026-09-11').toLocaleDateString(getDateLocale(), {

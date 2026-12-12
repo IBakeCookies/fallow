@@ -1,8 +1,8 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect } from 'storybook/test';
-	import type { DayBlock } from '$lib/presentation/utils/day-timeline';
-	import DayTimeline from '$lib/presentation/component/day-timeline.svelte';
+	import type { DayBlock } from '#lib/presentation/utils/day-timeline.ts';
+	import DayTimeline from '#lib/presentation/component/day-timeline.svelte';
 
 	const block: DayBlock = {
 		id: 1,

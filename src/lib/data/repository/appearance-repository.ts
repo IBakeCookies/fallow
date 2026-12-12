@@ -14,7 +14,7 @@ import {
 	documentCookies,
 	writeCookie,
 	type CookieSource,
-} from '$lib/data/storage/cookie';
+} from '#lib/data/storage/cookie.ts';
 
 const THEME_COOKIE = 'theme';
 const SCENERY_SEED_COOKIE = 'scenerySeed';

@@ -25,13 +25,20 @@ const serveNewerVersion = (page: Page) =>
 	);
 
 /** Come back to the tab. Playwright's page is already `visible`, so the event is
- *  the whole gesture. */
+ *  the whole gesture. It bubbles as a browser's own does: SvelteKit listens on
+ *  `window`, which a non-bubbling event dispatched on `document` never reaches. */
 const refocus = (page: Page) =>
-	page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+	page.evaluate(() =>
+		document.dispatchEvent(
+			new Event('visibilitychange', {
+				bubbles: true,
+			}),
+		),
+	);
 
 /** The first refocus of a test, retried until the check it must trigger lands.
- *  `page.goto` resolves on `load`, but the layout's `onMount` — and so the listener —
- *  runs a hydration turn later, and `visibilitychange` is one-shot: an event
+ *  `page.goto` resolves on `load`, but SvelteKit's listener can be added after it,
+ *  and `visibilitychange` is one-shot: an event
  *  dispatched before then is not replayed, and every assertion after it waits out
  *  its own timeout on a tab nothing ever checked. */
 const refocusUntilChecked = (page: Page) =>
@@ -117,14 +124,9 @@ test('refocusing twice does not stack two toasts', async ({ page }) => {
 	await refocusUntilChecked(page);
 	await expect(updateToast(page)).toBeVisible();
 
-	// `check()` re-reads the file every call, so this second refocus detects the same
-	// new build again — the toast's fixed id is what keeps it to one. Awaited through
-	// that second answer AND the render behind it: a plain count passes off the toast
-	// the first refocus already put there, whether or not the id does anything.
-	const checkedAgain = page.waitForResponse(VERSION_FILE);
-
+	// Once a new build is found, `check()` answers without fetching and
+	// `updated.current` stays true, so the offer is made once: a refocus adds none.
 	await refocus(page);
-	await checkedAgain;
 	await page.waitForTimeout(TOAST_RENDER_MS);
 
 	await expect(updateToast(page)).toHaveCount(1);

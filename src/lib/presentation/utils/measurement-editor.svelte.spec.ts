@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { SessionStore } from '$lib/business/store/session-store.svelte';
-import type { EnergyObservationStore } from '$lib/business/store/energy-observation-store.svelte';
-import type { SessionTimerStore } from '$lib/business/store/session-timer-store.svelte';
-import type { DrainObservationRecord, Persisted } from '$lib/business/type';
-import type { SessionTimer } from '$lib/business/utils/session-timer';
-import { MeasurementEditors } from '$lib/presentation/utils/measurement-editor.svelte';
+import type { SessionStore } from '#lib/business/store/session-store.svelte.ts';
+import type { EnergyObservationStore } from '#lib/business/store/energy-observation-store.svelte.ts';
+import type { SessionTimerStore } from '#lib/business/store/session-timer-store.svelte.ts';
+import type { DrainObservationRecord, Persisted } from '#lib/business/type/index.ts';
+import type { SessionTimer } from '#lib/business/utils/session-timer.ts';
+import { MeasurementEditors } from '#lib/presentation/utils/measurement-editor.svelte.ts';
 
 /* The ⚡/🪫 editor lifecycle both task screens run (presentation/AGENTS.md, "Each
    measurement is read, corrected and dropped on the row it belongs to"): its transitions,

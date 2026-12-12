@@ -5,7 +5,7 @@
  */
 
 import { describe, it, expect, vi } from 'vitest';
-import { StorageStatusStore } from '$lib/business/store/storage-status.svelte';
+import { StorageStatusStore } from '#lib/business/store/storage-status.svelte.ts';
 
 describe('StorageStatusStore', () => {
 	it('starts quiet', () => {

@@ -65,7 +65,7 @@ would wipe the server-stamped scenery-motion class). Pinned by the
 
 ## `sitemap.xml` and `robots.txt` prerender only when `PUBLIC_SITE_URL` is set
 
-`export const prerender = Boolean(env.PUBLIC_SITE_URL)`. Both must emit
+`export const prerender = Boolean(PUBLIC_SITE_URL)`. Both must emit
 absolute URLs; an unconditional prerender bakes in SvelteKit's
 `http://sveltekit-prerender` placeholder. The sitemap lists every route in
 **every** locale with `xhtml:link` alternates, `/imprint` and `/privacy`
@@ -73,7 +73,8 @@ included.
 
 ## `PUBLIC_SITE_URL` is set on Vercel in the Production scope only
 
-The one environment variable the app reads (see `.env.example`).
+The one environment variable the app needs set (see `.env.example`). Declare any
+in `src/env.ts`: SvelteKit reads an undeclared one as `undefined`, silently.
 Production-scoped on purpose: preview deploys fall back to their own request
 origin instead of claiming to be canonical. Consequences of the scope choice,
 both intended — previews serve dynamic (not prerendered) crawler files, and
@@ -108,17 +109,16 @@ container has no `x-vercel-ip-timezone` and no `/_vercel/*` scripts — the
 layout already re-derives the clock at mount and gates analytics on
 `isVercel`, so nothing else branches on the host.
 
-## A stale tab is offered the new build on refocus, never reloaded for it
+## A stale tab is offered the new build, never polled or reloaded for it
 
-2026-09-12. `presentation/utils/version-update.ts` listens for
-`visibilitychange` and `await`s `updated.check()` — one request to
-`_app/version.json` per refocus, made only when the user is looking at the tab.
-`kit.version.pollInterval` stays unset: a week-long tab would pay thousands of
-requests for a fact it needs once. The toast lives forever
-(`duration: Number.POSITIVE_INFINITY`) under a fixed sonner id, so a second
-detection replaces it rather than stacking; its action is the only thing that
-reloads, because a reload during an open task editor throws the draft away.
-`check()` resolves `false` in dev and on a failed fetch, so this is only
-verifiable against `npm run preview`. `_app/version.json` takes the worker's
-network-first page path, so offline it answers from the last copy fetched —
-this build's own until a newer one has. Pinned by `e2e/version-update.e2e.ts`.
+2026-09-12. SvelteKit checks `_app/version.json` on each refocus until it finds
+a newer build, and reads the build on every server-data response.
+`version.pollInterval: 0` in `vite.config.ts` turns its hourly poll off: a
+week-long tab would pay a request an hour for a fact it needs once.
+`presentation/utils/version-update.ts` reacts to `updated.current`; the toast
+lives forever (`duration: Number.POSITIVE_INFINITY`) under a fixed sonner id, so
+a second offer replaces it; its action is the only thing that reloads, because
+a reload during an open task editor throws the draft away. `check()` resolves
+`false` in dev and on a failed fetch, so this is only verifiable against
+`npm run preview`. Offline, `_app/version.json` answers from the worker's last
+copy, this build's own until a newer one. Pinned by `e2e/version-update.e2e.ts`.

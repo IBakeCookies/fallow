@@ -14,10 +14,10 @@
 	   Colours are utility classes, not raw `var()`: STYLE.md's normal path, and the
 	   same mechanism `energy-chart.svelte` uses. */
 
-	import type { ChartPoint } from '$lib/presentation/utils/completion-chart-points';
-	import { DASH, runsOf } from '$lib/presentation/utils/series-runs';
-	import { cn } from '$lib/presentation/utils';
-	import * as m from '$lib/paraglide/messages.js';
+	import type { ChartPoint } from '#lib/presentation/utils/completion-chart-points.ts';
+	import { DASH, runsOf } from '#lib/presentation/utils/series-runs.ts';
+	import { cn } from '#lib/presentation/utils/index.ts';
+	import * as m from '#lib/paraglide/messages.js';
 
 	interface Props {
 		points: ChartPoint[];

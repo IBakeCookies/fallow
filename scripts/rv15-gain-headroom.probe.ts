@@ -43,8 +43,8 @@ import {
 	phiParameterStd,
 	pooledProductivityGain,
 	type PooledTaskInput,
-} from '$lib/business/model/zenith';
-import { getEffectiveDifficulty } from '$lib/business/model/metric/calculation';
+} from '#lib/business/model/zenith.ts';
+import { getEffectiveDifficulty } from '#lib/business/model/metric/calculation.ts';
 
 /**
  * What the app actually runs with. `fitUserConstants([])` returns the DEFAULT

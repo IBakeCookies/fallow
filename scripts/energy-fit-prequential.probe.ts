@@ -182,7 +182,7 @@ import {
 	toCognitiveDrainObservations,
 	toPhysicalDrainObservations,
 	toRestObservations,
-} from '$lib/business/model/energy-calibration';
+} from '#lib/business/model/energy-calibration.ts';
 import {
 	DEFAULT_ENERGY_PARAMS,
 	DRAIN_NOISE_PRIOR_STD,
@@ -202,7 +202,7 @@ import {
 	type ReservoirDemand,
 	type ScheduleBlock,
 	type StopObservation,
-} from '$lib/business/model/zenith-energy';
+} from '#lib/business/model/zenith-energy.ts';
 import {
 	ALPHA_FIT_MAX,
 	ALPHA_FIT_MIN,
@@ -210,10 +210,10 @@ import {
 	RECOVERY_FIT_MIN,
 	STOP_FIT_MAX,
 	STOP_FIT_MIN,
-} from '$lib/business/utils/energy-fit-bounds';
-import { DEFAULT_USER_CONSTANTS, type UserConstants } from '$lib/business/model/zenith';
-import { toEnergyTask } from '$lib/business/model/metric/calculation';
-import type { DrainObservationRecord, RestObservationRecord, Task } from '$lib/data/type';
+} from '#lib/business/utils/energy-fit-bounds.ts';
+import { DEFAULT_USER_CONSTANTS, type UserConstants } from '#lib/business/model/zenith.ts';
+import { toEnergyTask } from '#lib/business/model/metric/calculation.ts';
+import type { DrainObservationRecord, RestObservationRecord, Task } from '#lib/data/type/index.ts';
 
 const CONSTANTS: UserConstants = DEFAULT_USER_CONSTANTS;
 const MILLISECONDS_PER_DAY = 86_400_000;

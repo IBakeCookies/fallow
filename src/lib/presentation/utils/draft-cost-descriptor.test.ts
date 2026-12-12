@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeDraftCost } from '$lib/presentation/utils/draft-cost-descriptor';
+import { describeDraftCost } from '#lib/presentation/utils/draft-cost-descriptor.ts';
 
 describe('describeDraftCost', () => {
 	/* A name beats a total: the task the day stops funding is the cost the user

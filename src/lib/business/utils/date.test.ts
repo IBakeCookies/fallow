@@ -7,7 +7,7 @@ import {
 	startOfWeek,
 	monthGrid,
 	isISODate,
-} from '$lib/business/utils/date';
+} from '#lib/business/utils/date.ts';
 
 describe('date utilities', () => {
 	it('isISODate accepts real days', () => {

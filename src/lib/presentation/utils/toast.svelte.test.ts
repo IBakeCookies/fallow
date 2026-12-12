@@ -11,7 +11,7 @@ import {
 	showToastAfterReload,
 	showUndoToast,
 	TOAST_SEVERITIES,
-} from '$lib/presentation/utils/toast';
+} from '#lib/presentation/utils/toast.ts';
 
 // Spelled out rather than imported, deliberately: an independent oracle for the
 // key, the way R8 step 4 keeps the store-name lists literal.

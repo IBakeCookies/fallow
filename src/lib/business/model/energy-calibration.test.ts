@@ -8,17 +8,17 @@ import {
 	toCognitiveDrainObservations,
 	toPhysicalDrainObservations,
 	toRestObservations,
-} from '$lib/business/model/energy-calibration';
+} from '#lib/business/model/energy-calibration.ts';
 import {
 	capacityFromDrainRate,
 	DEFAULT_ENERGY_PARAMS,
 	fitDrainRate,
 	fitRecoveryRate,
 	simulateReservoirs,
-} from '$lib/business/model/zenith-energy';
-import { ALPHA_FIT_MIN, RECOVERY_FIT_MIN } from '$lib/business/utils/energy-fit-bounds';
-import { CAPACITY_POOL_MAX_HOURS } from '$lib/business/utils/capacity-pool-bounds';
-import type { DrainObservationRecord, RestObservationRecord } from '$lib/data/type';
+} from '#lib/business/model/zenith-energy.ts';
+import { ALPHA_FIT_MIN, RECOVERY_FIT_MIN } from '#lib/business/utils/energy-fit-bounds.ts';
+import { CAPACITY_POOL_MAX_HOURS } from '#lib/business/utils/capacity-pool-bounds.ts';
+import type { DrainObservationRecord, RestObservationRecord } from '#lib/data/type/index.ts';
 
 const drainRecord = (over: Partial<DrainObservationRecord> = {}): DrainObservationRecord => ({
 	date: '2026-07-20',

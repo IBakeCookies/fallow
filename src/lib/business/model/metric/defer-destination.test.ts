@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { summarizeDeferDestination } from '$lib/business/model/metric/defer-destination';
-import { calculateSuggestedTasks } from '$lib/business/model/metric/calculation';
-import { DEFAULT_CAPACITY_POOLS, DEFAULT_USER_CONSTANTS } from '$lib/business/model/zenith';
-import type { Task } from '$lib/data/type';
+import { summarizeDeferDestination } from '#lib/business/model/metric/defer-destination.ts';
+import { calculateSuggestedTasks } from '#lib/business/model/metric/calculation.ts';
+import { DEFAULT_CAPACITY_POOLS, DEFAULT_USER_CONSTANTS } from '#lib/business/model/zenith.ts';
+import type { Task } from '#lib/data/type/index.ts';
 
 const task = (id: number, over: Partial<Task> = {}): Task => ({
 	id,

@@ -87,7 +87,7 @@ import {
 	mapEffort,
 	mapEnjoyability,
 	type UserConstants,
-} from '$lib/business/model/zenith';
+} from '#lib/business/model/zenith.ts';
 import {
 	adviseStop,
 	DEFAULT_ENERGY_PARAMS,
@@ -100,9 +100,9 @@ import {
 	type EnergyTaskInput,
 	type ScheduleBlock,
 	type StopObservation,
-} from '$lib/business/model/zenith-energy';
-import { toEnergyTask } from '$lib/business/model/metric/calculation';
-import type { Task } from '$lib/data/type';
+} from '#lib/business/model/zenith-energy.ts';
+import { toEnergyTask } from '#lib/business/model/metric/calculation.ts';
+import type { Task } from '#lib/data/type/index.ts';
 
 /** Seeded so a quoted number can be reproduced, not just re-rolled. */
 function mulberry32(seed: number): () => number {

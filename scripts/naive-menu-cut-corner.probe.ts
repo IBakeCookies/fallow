@@ -46,8 +46,8 @@ import {
 	type FitPosterior,
 	type FlowObservation,
 	type UserConstants,
-} from '$lib/business/model/zenith';
-import { getEffectiveDifficulty } from '$lib/business/model/metric/calculation';
+} from '#lib/business/model/zenith.ts';
+import { getEffectiveDifficulty } from '#lib/business/model/metric/calculation.ts';
 
 /** Seeded so a quoted number can be reproduced, not just re-rolled. */
 function mulberry32(seed: number): () => number {

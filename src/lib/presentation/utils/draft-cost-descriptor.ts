@@ -10,9 +10,9 @@
  * the plan funds, and each knows its own way of saying it funds none.
  */
 
-import type { DraftDisplacement } from '$lib/business/model/metric/draft-impact';
-import * as m from '$lib/paraglide/messages.js';
-import { formatDuration } from '$lib/presentation/utils/duration-format';
+import type { DraftDisplacement } from '#lib/business/model/metric/draft-impact.ts';
+import * as m from '#lib/paraglide/messages.js';
+import { formatDuration } from '#lib/presentation/utils/duration-format.ts';
 
 export function describeDraftCost({ hoursTaken, taskCount, unfunded }: DraftDisplacement): string {
 	if (unfunded.length > 0) {

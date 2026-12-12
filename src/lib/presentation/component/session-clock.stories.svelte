@@ -1,8 +1,8 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect, waitFor } from 'storybook/test';
-	import type { SessionTimer } from '$lib/business/utils/session-timer';
-	import SessionClock from '$lib/presentation/component/session-clock.svelte';
+	import type { SessionTimer } from '#lib/business/utils/session-timer.ts';
+	import SessionClock from '#lib/presentation/component/session-clock.svelte';
 
 	// Stopped with time on it, as the page reads it back after a reload: the reading
 	// is waiting for a 🪫 editor and nothing has been logged.

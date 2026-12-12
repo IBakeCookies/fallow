@@ -4,7 +4,7 @@ import {
 	getDateLocale,
 	getWeekStartsOn,
 	localeLabel,
-} from '$lib/presentation/utils/locale.svelte';
+} from '#lib/presentation/utils/locale.svelte.ts';
 
 const mock = vi.hoisted(() => ({
 	url: new URL('http://localhost/'),

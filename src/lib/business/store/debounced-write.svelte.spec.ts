@@ -8,11 +8,11 @@
 
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, cleanup } from 'vitest-browser-svelte';
-import Harness from '$lib/business/store/debounced-write.test-harness.svelte';
+import Harness from '#lib/business/store/debounced-write.test-harness.svelte';
 import {
 	AUTOSAVE_DEBOUNCE_MS,
 	type DebouncedWrite,
-} from '$lib/business/store/debounced-write.svelte';
+} from '#lib/business/store/debounced-write.svelte.ts';
 
 function setup(write: (payload: string) => Promise<void> = vi.fn(async () => {})) {
 	const errors: { error: unknown; payload: string }[] = [];

@@ -18,7 +18,7 @@ import {
 	calculateDailyMetrics,
 	type DailyMetrics,
 	type DailyMetricsInput,
-} from '$lib/business/model/metric/daily-metrics';
+} from '#lib/business/model/metric/daily-metrics.ts';
 import {
 	calculatePlanSwitchHours,
 	calculateQuadrantMargin,
@@ -27,9 +27,9 @@ import {
 	isPinned,
 	type DailyQuadrant,
 	type SuggestedTask,
-} from '$lib/business/model/metric/calculation';
-import { BLOCK_HOURS, importanceWeightOf } from '$lib/business/model/zenith';
-import { clampSwitchCost } from '$lib/business/utils/switch-cost';
+} from '#lib/business/model/metric/calculation.ts';
+import { BLOCK_HOURS, importanceWeightOf } from '#lib/business/model/zenith.ts';
+import { clampSwitchCost } from '#lib/business/utils/switch-cost.ts';
 
 /** One honest change to today's inputs (pools and switch cost are not levers). */
 export type AdviceLever =

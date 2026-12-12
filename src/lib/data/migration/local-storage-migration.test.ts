@@ -3,14 +3,14 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import {
 	migrateFromLocalStorageToIndexedDB,
 	migrateEnergyParamsFromLocalStorage,
-} from '$lib/data/migration/local-storage-migration';
-import { $readSessionByDate, $updateSession } from '$lib/data/repository/session-repository';
-import { $deleteAllStores } from '$lib/data/repository/backup-repository';
+} from '#lib/data/migration/local-storage-migration.ts';
+import { $readSessionByDate, $updateSession } from '#lib/data/repository/session-repository.ts';
+import { $deleteAllStores } from '#lib/data/repository/backup-repository.ts';
 import {
 	ENERGY_PARAMS_SETTING,
 	$readSetting,
 	$updateSetting,
-} from '$lib/data/repository/settings-repository';
+} from '#lib/data/repository/settings-repository.ts';
 
 const STORAGE_KEY = 'zenith-daily-tasks';
 const MIGRATION_KEY = 'zenith-migrated-to-idb';

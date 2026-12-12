@@ -38,7 +38,7 @@ import {
 	calculatePooledAllocations,
 	calculateTaskAllocations,
 	type PooledTaskInput,
-} from '$lib/business/model/zenith';
+} from '#lib/business/model/zenith.ts';
 
 /** Seeded so a quoted number can be reproduced, not just re-rolled. */
 function mulberry32(seed: number): () => number {

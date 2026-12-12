@@ -1,6 +1,6 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
-	import * as Tooltip from '$lib/presentation/component/ui/tooltip';
+	import * as Tooltip from '#lib/presentation/component/ui/tooltip/index.ts';
 	import TooltipRoot from './tooltip.svelte';
 
 	const { Story } = defineMeta({

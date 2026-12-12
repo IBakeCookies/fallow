@@ -1,7 +1,7 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect } from 'storybook/test';
-	import DrainCalibrationCard from '$lib/presentation/component/drain-calibration-card.svelte';
+	import DrainCalibrationCard from '#lib/presentation/component/drain-calibration-card.svelte';
 
 	const { Story } = defineMeta({
 		title: 'Component/Drain Calibration Card',

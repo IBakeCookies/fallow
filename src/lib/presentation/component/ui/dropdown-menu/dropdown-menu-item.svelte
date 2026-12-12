@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { cn } from '$lib/presentation/utils';
+	import { cn } from '#lib/presentation/utils/index.ts';
 	import { DropdownMenu as DropdownMenuPrimitive } from 'bits-ui';
 
 	let {

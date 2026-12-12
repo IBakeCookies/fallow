@@ -14,7 +14,7 @@
    A predicate is also the only way this gets a unit test; the drafts it opens and
    withdraws are `MeasurementEditors`' (measurement-editor.svelte.ts). */
 
-import type { Persisted, DrainObservationRecord } from '$lib/business/type';
+import type { Persisted, DrainObservationRecord } from '#lib/business/type/index.ts';
 
 /** How an editor was opened. The caret keys on it: a button press asked for the
  *  editor, so it gets focus; an editor that opened itself must not take it. */

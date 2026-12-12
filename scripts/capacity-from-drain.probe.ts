@@ -141,9 +141,9 @@ import {
 	offerFittedPools,
 	toCognitiveDrainObservations,
 	toPhysicalDrainObservations,
-} from '$lib/business/model/energy-calibration';
-import { auditPlanAdherence, type PlanAuditDay } from '$lib/business/model/plan-audit';
-import { toEnergyTask, toPooledInputs } from '$lib/business/model/metric/calculation';
+} from '#lib/business/model/energy-calibration.ts';
+import { auditPlanAdherence, type PlanAuditDay } from '#lib/business/model/plan-audit.ts';
+import { toEnergyTask, toPooledInputs } from '#lib/business/model/metric/calculation.ts';
 import {
 	BLOCK_HOURS,
 	calculatePooledAllocations,
@@ -151,7 +151,7 @@ import {
 	DEFAULT_CAPACITY_POOLS,
 	fitUserConstants,
 	type CapacityPools,
-} from '$lib/business/model/zenith';
+} from '#lib/business/model/zenith.ts';
 import {
 	CAPACITY_MAP_POLE_MARGIN,
 	capacityFromDrainRate,
@@ -159,8 +159,8 @@ import {
 	isInformativeDrainObservation,
 	type DrainRateFit,
 	type EnergyParams,
-} from '$lib/business/model/zenith-energy';
-import type { DrainObservationRecord, RestObservationRecord, Task } from '$lib/data/type';
+} from '#lib/business/model/zenith-energy.ts';
+import type { DrainObservationRecord, RestObservationRecord, Task } from '#lib/data/type/index.ts';
 
 /**
  * Days scored per grid point. `auditPlanAdherence` costs ~60 ms/day and says to

@@ -3,7 +3,7 @@
  *
  * These live at the bottom of the layer stack so both the repositories (data)
  * and the stores/models (business) can depend on them. Presentation code must
- * import them via `$lib/business/type`, never from here.
+ * import them via `#lib/business/type/index.ts`, never from here.
  */
 
 /**

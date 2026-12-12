@@ -46,8 +46,8 @@
 import { describe, it } from 'vitest';
 import { cpus, loadavg } from 'node:os';
 import { readFileSync, writeFileSync, rmSync } from 'node:fs';
-import type * as Zenith from '$lib/business/model/zenith';
-import type { PooledTaskInput } from '$lib/business/model/zenith';
+import type * as Zenith from '#lib/business/model/zenith.ts';
+import type { PooledTaskInput } from '#lib/business/model/zenith.ts';
 
 type Allocator = typeof Zenith;
 
@@ -218,7 +218,7 @@ describe('max-depth fold cost', () => {
 		writeFoldedVariant();
 
 		try {
-			const nested = await import('$lib/business/model/zenith');
+			const nested = await import('#lib/business/model/zenith.ts');
 			const folded = await import(`${process.cwd()}/${VARIANT}`);
 
 			console.log(`[box] ${cpus()[0].model}, ${cpus().length} cores, node ${process.version}`);

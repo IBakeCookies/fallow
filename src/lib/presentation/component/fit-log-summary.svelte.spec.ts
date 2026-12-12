@@ -1,7 +1,7 @@
 import { page } from 'vitest/browser';
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import FitLogSummary from '$lib/presentation/component/fit-log-summary.svelte';
+import FitLogSummary from '#lib/presentation/component/fit-log-summary.svelte';
 
 describe('fit-log-summary.svelte', () => {
 	const props = {

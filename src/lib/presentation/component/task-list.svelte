@@ -1,13 +1,13 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import * as m from '$lib/paraglide/messages.js';
-	import TaskItem from '$lib/presentation/component/task-item.svelte';
-	import TaskListCard from '$lib/presentation/component/task-list-card.svelte';
-	import { toTaskEdit, type TaskEdit } from '$lib/presentation/component/task-form-fields.svelte';
-	import type { RowMeasurements } from '$lib/presentation/utils/measurement-editor.svelte';
-	import type { SuggestedTask } from '$lib/business/model/metric/calculation';
-	import type { DayTimeline } from '$lib/presentation/utils/day-timeline';
-	import { getSlideDay } from '$lib/presentation/utils/slide-age';
+	import * as m from '#lib/paraglide/messages.js';
+	import TaskItem from '#lib/presentation/component/task-item.svelte';
+	import TaskListCard from '#lib/presentation/component/task-list-card.svelte';
+	import { toTaskEdit, type TaskEdit } from '#lib/presentation/component/task-form-fields.svelte';
+	import type { RowMeasurements } from '#lib/presentation/utils/measurement-editor.svelte.ts';
+	import type { SuggestedTask } from '#lib/business/model/metric/calculation.ts';
+	import type { DayTimeline } from '#lib/presentation/utils/day-timeline.ts';
+	import { getSlideDay } from '#lib/presentation/utils/slide-age.ts';
 
 	interface Props {
 		suggestedTasks: SuggestedTask[];

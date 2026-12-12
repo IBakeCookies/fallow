@@ -2,8 +2,8 @@
    `localStorage` because a running timer has no business in a backup — restoring a
    three-week-old one would resurrect it (data/AGENTS.md, R4's localStorage tier). */
 
-import { logError } from '$lib/logger';
-import { sanitizeSessionTimer, type SessionTimer } from '$lib/business/utils/session-timer';
+import { logError } from '#lib/logger.ts';
+import { sanitizeSessionTimer, type SessionTimer } from '#lib/business/utils/session-timer.ts';
 
 const STORAGE_KEY = 'fallow:session-timer';
 

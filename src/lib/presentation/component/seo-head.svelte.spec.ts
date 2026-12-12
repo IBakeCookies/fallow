@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import SeoHead from '$lib/presentation/component/seo-head.svelte';
+import SeoHead from '#lib/presentation/component/seo-head.svelte';
 
 vi.mock('$app/state', () => ({
 	page: {
@@ -9,9 +9,9 @@ vi.mock('$app/state', () => ({
 }));
 
 // The real virtual module reads a SvelteKit runtime global that doesn't
-// exist under vitest; empty env falls back to page.url.origin.
-vi.mock('$env/dynamic/public', () => ({
-	env: {},
+// exist under vitest; unset, the canonical falls back to page.url.origin.
+vi.mock('$app/env/public', () => ({
+	PUBLIC_SITE_URL: undefined,
 }));
 
 const meta = (selector: string) => document.head.querySelector(selector)?.getAttribute('content');

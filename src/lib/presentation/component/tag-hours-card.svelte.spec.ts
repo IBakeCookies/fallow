@@ -1,7 +1,7 @@
 import { page } from 'vitest/browser';
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import TagHoursCard from '$lib/presentation/component/tag-hours-card.svelte';
+import TagHoursCard from '#lib/presentation/component/tag-hours-card.svelte';
 
 /** A spec and not a story `play`: the range switch that drops a row is a rerender
  *  with different props, which a play function cannot drive (docs/testing.md). */

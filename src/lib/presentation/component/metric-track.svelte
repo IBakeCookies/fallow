@@ -7,9 +7,9 @@
 	   Where it sits is the caller's: a tile sets its distance from the note above
 	   it, a row the width it takes between the label and the hours. */
 
-	import type { MetricTrack } from '$lib/presentation/type';
-	import { cn } from '$lib/presentation/utils';
-	import { BAND_BAR_CLASS, type Band } from '$lib/presentation/utils/band';
+	import type { MetricTrack } from '#lib/presentation/type/index.ts';
+	import { cn } from '#lib/presentation/utils/index.ts';
+	import { BAND_BAR_CLASS, type Band } from '#lib/presentation/utils/band.ts';
 
 	interface Props {
 		track: MetricTrack;

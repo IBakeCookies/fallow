@@ -1,14 +1,14 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { flushSync } from 'svelte';
 import { render } from 'vitest-browser-svelte';
-import Harness from '$lib/business/store/theme-store.test-harness.svelte';
-import * as appearanceRepository from '$lib/data/repository/appearance-repository';
-import type { AppearanceSnapshot } from '$lib/business/appearance';
-import type { ThemeStore } from '$lib/business/store/theme-store.svelte';
+import Harness from '#lib/business/store/theme-store.test-harness.svelte';
+import * as appearanceRepository from '#lib/data/repository/appearance-repository.ts';
+import type { AppearanceSnapshot } from '#lib/business/appearance.ts';
+import type { ThemeStore } from '#lib/business/store/theme-store.svelte.ts';
 
 // Only the write side is mocked: the store no longer reads cookies at all — it
 // is handed both snapshots — but its writes still go through the repository.
-vi.mock('$lib/data/repository/appearance-repository', () => ({
+vi.mock('#lib/data/repository/appearance-repository.ts', () => ({
 	$updateTheme: vi.fn(),
 	$updateScenerySeed: vi.fn(),
 	$updateSceneryMotion: vi.fn(),

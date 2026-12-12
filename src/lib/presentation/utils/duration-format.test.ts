@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDuration, formatOffset } from '$lib/presentation/utils/duration-format';
+import { formatDuration, formatOffset } from '#lib/presentation/utils/duration-format.ts';
 
 describe('formatDuration', () => {
 	it.each([

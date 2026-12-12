@@ -1,7 +1,7 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect, fn, waitFor, within } from 'storybook/test';
-	import RestLogForm from '$lib/presentation/component/rest-log-form.svelte';
+	import RestLogForm from '#lib/presentation/component/rest-log-form.svelte';
 
 	const { Story } = defineMeta({
 		title: 'Component/Rest Log Form',

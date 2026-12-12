@@ -1,10 +1,10 @@
-import type { FlowObservationRecord } from '$lib/data/type';
-import { daysBetween } from '$lib/business/utils/date';
+import type { FlowObservationRecord } from '#lib/data/type/index.ts';
+import { daysBetween } from '#lib/business/utils/date.ts';
 import {
 	fitUserConstants,
 	type FitPosterior,
 	type UserConstants,
-} from '$lib/business/model/zenith';
+} from '#lib/business/model/zenith.ts';
 
 /** business/model/AGENTS.md, "A plan for day D is fitted from logs dated strictly BEFORE D". */
 export function applyCausalWindow<T extends { date: string }>(

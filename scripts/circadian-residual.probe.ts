@@ -320,7 +320,7 @@ import { describe, expect, it } from 'vitest';
 import {
 	toCognitiveDrainObservations,
 	toPhysicalDrainObservations,
-} from '$lib/business/model/energy-calibration';
+} from '#lib/business/model/energy-calibration.ts';
 import {
 	capacityFromDrainRate,
 	DEFAULT_ENERGY_PARAMS,
@@ -330,9 +330,9 @@ import {
 	simulateReservoirs,
 	type ReservoirDemand,
 	type ScheduleBlock,
-} from '$lib/business/model/zenith-energy';
-import { ALPHA_FIT_MAX, ALPHA_FIT_MIN } from '$lib/business/utils/energy-fit-bounds';
-import type { DrainObservationRecord } from '$lib/data/type';
+} from '#lib/business/model/zenith-energy.ts';
+import { ALPHA_FIT_MAX, ALPHA_FIT_MIN } from '#lib/business/utils/energy-fit-bounds.ts';
+import type { DrainObservationRecord } from '#lib/data/type/index.ts';
 
 const DAYS = 260;
 const SEEDS = 40;

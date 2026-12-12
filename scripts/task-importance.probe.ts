@@ -77,7 +77,7 @@
  */
 import { writeFileSync } from 'node:fs';
 import { describe, it } from 'vitest';
-import { toPooledInputs } from '$lib/business/model/metric/calculation';
+import { toPooledInputs } from '#lib/business/model/metric/calculation.ts';
 import {
 	DEFAULT_CAPACITY_POOLS,
 	DEFAULT_SWITCH_COST,
@@ -86,8 +86,8 @@ import {
 	calculatePooledAllocations,
 	calculateTotalProductivity,
 	type PooledTaskInput,
-} from '$lib/business/model/zenith';
-import type { Task, TaskImportance } from '$lib/data/type';
+} from '#lib/business/model/zenith.ts';
+import type { Task, TaskImportance } from '#lib/data/type/index.ts';
 
 const BUDGETS = [1, 1.5, 2, 3, 4, 5, 6, 7, 8, 10, 12];
 const PER_TASK = [0.25, 0.4, 0.5, 0.6, 0.75, 0.9, 1, 1.25, 1.5, 2];

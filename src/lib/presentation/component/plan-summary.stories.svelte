@@ -1,7 +1,7 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect } from 'storybook/test';
-	import PlanSummary from '$lib/presentation/component/plan-summary.svelte';
+	import PlanSummary from '#lib/presentation/component/plan-summary.svelte';
 
 	const { Story } = defineMeta({
 		title: 'Component/Plan Summary',

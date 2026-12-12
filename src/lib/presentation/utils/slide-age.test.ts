@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { addDays } from '$lib/business/utils/date';
-import { CHRONIC_SLIDE_MIN_DAYS, getSlideDay } from '$lib/presentation/utils/slide-age';
+import { addDays } from '#lib/business/utils/date.ts';
+import { CHRONIC_SLIDE_MIN_DAYS, getSlideDay } from '#lib/presentation/utils/slide-age.ts';
 
 const VIEWED = '2026-07-23';
 

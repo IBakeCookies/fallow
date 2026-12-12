@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { runsOf } from '$lib/presentation/utils/series-runs';
+import { runsOf } from '#lib/presentation/utils/series-runs.ts';
 
 const xPos = (index: number) => index * 10;
 const yPos = (value: number) => value;

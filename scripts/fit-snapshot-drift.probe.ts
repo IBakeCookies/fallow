@@ -47,8 +47,8 @@
  */
 
 import { describe, it } from 'vitest';
-import { calibrateEnergyParams } from '$lib/business/model/energy-calibration';
-import type { DrainObservationRecord, RestObservationRecord } from '$lib/data/type';
+import { calibrateEnergyParams } from '#lib/business/model/energy-calibration.ts';
+import type { DrainObservationRecord, RestObservationRecord } from '#lib/data/type/index.ts';
 
 function mulberry32(seed: number): () => number {
 	let a = seed;

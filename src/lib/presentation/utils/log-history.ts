@@ -18,7 +18,7 @@ import type {
 	FlowObservationRecord,
 	Persisted,
 	RestObservationRecord,
-} from '$lib/business/type';
+} from '#lib/business/type/index.ts';
 
 /** ⚡ time to flow, 🪫 end-of-session rating, ☕ a break rated on both sides. */
 export type LogKind = 'flow' | 'drain' | 'rest';

@@ -3,16 +3,16 @@ import {
 	NEXT_TASK_CANDIDATE_LIMIT,
 	NEXT_TASK_COUNT,
 	suggestNextTasks,
-} from '$lib/business/model/metric/next-task-suggestion';
+} from '#lib/business/model/metric/next-task-suggestion.ts';
 import {
 	calculateDailyMetrics,
 	type DailyMetricsInput,
-} from '$lib/business/model/metric/daily-metrics';
-import type { TitleRating } from '$lib/business/model/title-memory';
-import { normalizeTitle } from '$lib/business/utils/title';
-import { DEFAULT_USER_CONSTANTS } from '$lib/business/model/zenith';
-import { DEFAULT_ENERGY_PARAMS } from '$lib/business/model/zenith-energy';
-import type { Task } from '$lib/data/type';
+} from '#lib/business/model/metric/daily-metrics.ts';
+import type { TitleRating } from '#lib/business/model/title-memory.ts';
+import { normalizeTitle } from '#lib/business/utils/title.ts';
+import { DEFAULT_USER_CONSTANTS } from '#lib/business/model/zenith.ts';
+import { DEFAULT_ENERGY_PARAMS } from '#lib/business/model/zenith-energy.ts';
+import type { Task } from '#lib/data/type/index.ts';
 
 const task = (id: number, title: string, physical: number, mental: number): Task => ({
 	id,

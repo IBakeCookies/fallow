@@ -56,15 +56,15 @@ import {
 	DEFAULT_ENERGY_PARAMS,
 	evaluateSchedule,
 	type EnergyTaskInput,
-} from '$lib/business/model/zenith-energy';
+} from '#lib/business/model/zenith-energy.ts';
 import {
 	calculateFlowStateTime,
 	mapEffort,
 	mapEnjoyability,
 	type UserConstants,
-} from '$lib/business/model/zenith';
-import { toEnergyTask } from '$lib/business/model/metric/calculation';
-import type { Task } from '$lib/data/type';
+} from '#lib/business/model/zenith.ts';
+import { toEnergyTask } from '#lib/business/model/metric/calculation.ts';
+import type { Task } from '#lib/data/type/index.ts';
 
 const p = DEFAULT_ENERGY_PARAMS;
 

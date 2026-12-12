@@ -3,7 +3,7 @@
  * persistence.
  */
 
-import type { Band } from '$lib/presentation/utils/band';
+import type { Band } from '#lib/presentation/utils/band.ts';
 
 /**
  * Which of the fold's four questions a reading answers. Every reading has one,

@@ -59,8 +59,8 @@ import {
 	RECOVERY_NOISE_PRIOR_STD,
 	RECOVERY_PRIOR_STRENGTH,
 	type RestObservation,
-} from '$lib/business/model/zenith-energy';
-import { RECOVERY_FIT_MAX, RECOVERY_FIT_MIN } from '$lib/business/utils/energy-fit-bounds';
+} from '#lib/business/model/zenith-energy.ts';
+import { RECOVERY_FIT_MAX, RECOVERY_FIT_MIN } from '#lib/business/utils/energy-fit-bounds.ts';
 
 /** Seeded so a quoted number can be reproduced, not just re-rolled. */
 function mulberry32(seed: number): () => number {

@@ -8,12 +8,12 @@
  * that choice is load-bearing math: a page that wires up twenty-five calls by
  * hand can silently mix them, and nothing can unit-test it there.
  * Numbers only: labels, thresholds and colors are presentation policy and live
- * in `$lib/presentation/utils/metric-descriptor`.
+ * in `#lib/presentation/utils/metric-descriptor.ts`.
  */
 
-import type { CapacityPools, FitPosterior, UserConstants } from '$lib/business/model/zenith';
-import type { EnergyParams } from '$lib/business/model/zenith-energy';
-import type { Task } from '$lib/data/type';
+import type { CapacityPools, FitPosterior, UserConstants } from '#lib/business/model/zenith.ts';
+import type { EnergyParams } from '#lib/business/model/zenith-energy.ts';
+import type { Task } from '#lib/data/type/index.ts';
 import {
 	calculateAverageEnjoyment,
 	calculateAverageMentalDifficulty,
@@ -46,7 +46,7 @@ import {
 	type DailyQuadrant,
 	type SuggestedTask,
 	type ZenithGain,
-} from '$lib/business/model/metric/calculation';
+} from '#lib/business/model/metric/calculation.ts';
 
 export interface DailyMetricsInput {
 	tasks: Task[];

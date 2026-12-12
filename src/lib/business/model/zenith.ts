@@ -52,9 +52,9 @@
  *    which remains the exact σ = 0 special case.
  */
 
-import type { TaskImportance } from '$lib/data/type';
-import { solve3x3, invert3x3 } from '$lib/business/model/linalg';
-import { clampSwitchCost } from '$lib/business/utils/switch-cost';
+import type { TaskImportance } from '#lib/data/type/index.ts';
+import { solve3x3, invert3x3 } from '#lib/business/model/linalg.ts';
+import { clampSwitchCost } from '#lib/business/utils/switch-cost.ts';
 
 /** MATH.md §0: the objective is Σᵢ vᵢ·P̄ᵢ(tᵢ). `normal` is exactly 1, so an
  *  undeclared level leaves every plan bit-identical. */

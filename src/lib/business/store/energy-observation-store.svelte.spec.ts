@@ -1,19 +1,19 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import Harness from '$lib/business/store/energy-observation-store.test-harness.svelte';
-import * as drainObservationRepository from '$lib/data/repository/drain-observation-repository';
-import * as restObservationRepository from '$lib/data/repository/rest-observation-repository';
-import { addDays, toISODate } from '$lib/business/utils/date';
-import type { EnergyObservationStore } from '$lib/business/store/energy-observation-store.svelte';
-import { StorageStatusStore } from '$lib/business/store/storage-status.svelte';
+import Harness from '#lib/business/store/energy-observation-store.test-harness.svelte';
+import * as drainObservationRepository from '#lib/data/repository/drain-observation-repository.ts';
+import * as restObservationRepository from '#lib/data/repository/rest-observation-repository.ts';
+import { addDays, toISODate } from '#lib/business/utils/date.ts';
+import type { EnergyObservationStore } from '#lib/business/store/energy-observation-store.svelte.ts';
+import { StorageStatusStore } from '#lib/business/store/storage-status.svelte.ts';
 import type {
 	Persisted,
 	Task,
 	DrainObservationRecord,
 	RestObservationRecord,
-} from '$lib/data/type';
+} from '#lib/data/type/index.ts';
 
-vi.mock('$lib/data/repository/drain-observation-repository', () => ({
+vi.mock('#lib/data/repository/drain-observation-repository.ts', () => ({
 	$createDrainObservation: vi.fn(async () => {}),
 	$updateDrainObservation: vi.fn(async () => {}),
 	$deleteDrainObservation: vi.fn(async () => {}),
@@ -22,7 +22,7 @@ vi.mock('$lib/data/repository/drain-observation-repository', () => ({
 	$readAllDrainObservations: vi.fn(async () => []),
 }));
 
-vi.mock('$lib/data/repository/rest-observation-repository', () => ({
+vi.mock('#lib/data/repository/rest-observation-repository.ts', () => ({
 	$createRestObservation: vi.fn(async () => {}),
 	$updateRestObservation: vi.fn(async () => {}),
 	$deleteRestObservation: vi.fn(async () => {}),

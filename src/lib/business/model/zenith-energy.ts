@@ -55,7 +55,7 @@
  * untouched by anything here.
  */
 
-import type { TaskImportance } from '$lib/data/type';
+import type { TaskImportance } from '#lib/data/type/index.ts';
 import {
 	calculateTaskParams,
 	findOptimalSingleTaskTime,
@@ -64,7 +64,7 @@ import {
 	productivity,
 	DEFAULT_USER_CONSTANTS,
 	type UserConstants,
-} from '$lib/business/model/zenith';
+} from '#lib/business/model/zenith.ts';
 import {
 	ALPHA_FIT_MAX,
 	ALPHA_FIT_MIN,
@@ -72,7 +72,7 @@ import {
 	RECOVERY_FIT_MIN,
 	STOP_FIT_MAX,
 	STOP_FIT_MIN,
-} from '$lib/business/utils/energy-fit-bounds';
+} from '#lib/business/utils/energy-fit-bounds.ts';
 
 // ================== Types & defaults ==================
 

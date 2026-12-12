@@ -1,6 +1,6 @@
 <script lang="ts">
-	import * as m from '$lib/paraglide/messages.js';
-	import CalibrationCard from '$lib/presentation/component/calibration-card.svelte';
+	import * as m from '#lib/paraglide/messages.js';
+	import CalibrationCard from '#lib/presentation/component/calibration-card.svelte';
 
 	interface Props {
 		constantsFitted: boolean;

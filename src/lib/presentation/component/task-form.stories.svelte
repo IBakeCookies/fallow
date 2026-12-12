@@ -1,11 +1,11 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect, fireEvent, fn, within } from 'storybook/test';
-	import type { DraftImpact } from '$lib/business/model/metric/draft-impact';
-	import type { TitleRating } from '$lib/business/model/title-memory';
-	import TaskForm from '$lib/presentation/component/task-form.svelte';
-	import TaskFormPreview from '$lib/presentation/component/task-form-preview.svelte';
-	import { latestRatingsByTitle, suggestTitles } from '$lib/business/model/title-memory';
+	import type { DraftImpact } from '#lib/business/model/metric/draft-impact.ts';
+	import type { TitleRating } from '#lib/business/model/title-memory.ts';
+	import TaskForm from '#lib/presentation/component/task-form.svelte';
+	import TaskFormPreview from '#lib/presentation/component/task-form-preview.svelte';
+	import { latestRatingsByTitle, suggestTitles } from '#lib/business/model/title-memory.ts';
 
 	const READING: DraftImpact = {
 		suggestedHours: 1.25,

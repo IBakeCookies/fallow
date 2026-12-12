@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import type { DailyMetrics } from '$lib/business/model/metric/daily-metrics';
-import type { RemainingDay } from '$lib/business/model/metric/remaining-day';
-import * as m from '$lib/paraglide/messages.js';
-import { AXIS_BAND, type Band } from '$lib/presentation/utils/band';
-import { buildMetrics, buildMetricTrack } from '$lib/presentation/utils/metric-descriptor';
+import type { DailyMetrics } from '#lib/business/model/metric/daily-metrics.ts';
+import type { RemainingDay } from '#lib/business/model/metric/remaining-day.ts';
+import * as m from '#lib/paraglide/messages.js';
+import { AXIS_BAND, type Band } from '#lib/presentation/utils/band.ts';
+import { buildMetrics, buildMetricTrack } from '#lib/presentation/utils/metric-descriptor.ts';
 
 /** Group sizes, so the pin names the shape and not twenty-four expectations. */
 const countBy = <T, K extends string>(items: T[], key: (item: T) => K) =>

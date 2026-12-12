@@ -8,10 +8,10 @@ import {
 	sanitizeSession,
 	sanitizeSessions,
 	sanitizeTask,
-} from '$lib/business/model/persisted';
-import { DEFAULT_SWITCH_COST, mapEffort, mapEnjoyability } from '$lib/business/model/zenith';
-import { DEFAULT_ENERGY_PARAMS } from '$lib/business/model/zenith-energy';
-import { getEffectiveDifficulty } from '$lib/business/model/metric/calculation';
+} from '#lib/business/model/persisted.ts';
+import { DEFAULT_SWITCH_COST, mapEffort, mapEnjoyability } from '#lib/business/model/zenith.ts';
+import { DEFAULT_ENERGY_PARAMS } from '#lib/business/model/zenith-energy.ts';
+import { getEffectiveDifficulty } from '#lib/business/model/metric/calculation.ts';
 
 const flow = (over: Record<string, unknown> = {}) => ({
 	id: 1,

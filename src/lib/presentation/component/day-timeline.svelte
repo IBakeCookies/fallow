@@ -1,8 +1,8 @@
 <script lang="ts">
-	import * as m from '$lib/paraglide/messages.js';
-	import { cn } from '$lib/presentation/utils';
-	import type { DayTimeline } from '$lib/presentation/utils/day-timeline';
-	import { formatOffset } from '$lib/presentation/utils/duration-format';
+	import * as m from '#lib/paraglide/messages.js';
+	import { cn } from '#lib/presentation/utils/index.ts';
+	import type { DayTimeline } from '#lib/presentation/utils/day-timeline.ts';
+	import { formatOffset } from '#lib/presentation/utils/duration-format.ts';
 
 	let { totalHours, blocks, class: className }: DayTimeline & { class?: string } = $props();
 

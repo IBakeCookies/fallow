@@ -2,14 +2,14 @@
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import X from '@lucide/svelte/icons/x';
 	import { resolve } from '$app/paths';
-	import * as m from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
-	import { cn } from '$lib/presentation/utils';
-	import { formatDuration } from '$lib/presentation/utils/duration-format';
-	import type { LogHistoryRow, LogKind } from '$lib/presentation/utils/log-history';
-	import FlowLogForm from '$lib/presentation/component/flow-log-form.svelte';
-	import DrainLogForm from '$lib/presentation/component/drain-log-form.svelte';
-	import RestLogForm from '$lib/presentation/component/rest-log-form.svelte';
+	import * as m from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
+	import { cn } from '#lib/presentation/utils/index.ts';
+	import { formatDuration } from '#lib/presentation/utils/duration-format.ts';
+	import type { LogHistoryRow, LogKind } from '#lib/presentation/utils/log-history.ts';
+	import FlowLogForm from '#lib/presentation/component/flow-log-form.svelte';
+	import DrainLogForm from '#lib/presentation/component/drain-log-form.svelte';
+	import RestLogForm from '#lib/presentation/component/rest-log-form.svelte';
 
 	interface Props {
 		/** Already folded, filtered and ordered newest-first by `logHistory`. */
@@ -110,7 +110,7 @@
 							<!-- Labelled as well as titled: the visible text is a bare date, which
 							     says nothing to a screen reader out of the row's context. -->
 							<a
-								href={localizeHref(`${resolve('/')}?date=${row.date}`)}
+								href={localizeHref(`${resolve('')}?date=${row.date}`)}
 								aria-label={dayLabel}
 								title={dayLabel}
 								class="hint-underline text-ty-silent transition hover:text-ty-secondary"

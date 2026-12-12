@@ -1,7 +1,7 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect } from 'storybook/test';
-	import StopAdvisorCard from '$lib/presentation/component/stop-advisor-card.svelte';
+	import StopAdvisorCard from '#lib/presentation/component/stop-advisor-card.svelte';
 
 	const { Story } = defineMeta({
 		title: 'Component/Stop Advisor Card',

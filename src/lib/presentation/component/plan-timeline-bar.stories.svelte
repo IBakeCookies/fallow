@@ -1,9 +1,9 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect } from 'storybook/test';
-	import type { EvaluatedBlock } from '$lib/business/model/zenith-energy';
-	import PlanTimelineBar from '$lib/presentation/component/plan-timeline-bar.svelte';
-	import { seriesColors } from '$lib/presentation/utils/series-color';
+	import type { EvaluatedBlock } from '#lib/business/model/zenith-energy.ts';
+	import PlanTimelineBar from '#lib/presentation/component/plan-timeline-bar.svelte';
+	import { seriesColors } from '#lib/presentation/utils/series-color.ts';
 
 	const block = (
 		taskId: number | null,

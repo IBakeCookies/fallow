@@ -2,8 +2,8 @@
 	import Check from '@lucide/svelte/icons/check';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import X from '@lucide/svelte/icons/x';
-	import * as m from '$lib/paraglide/messages.js';
-	import { cn } from '$lib/presentation/utils';
+	import * as m from '#lib/paraglide/messages.js';
+	import { cn } from '#lib/presentation/utils/index.ts';
 
 	type Props = {
 		/** Paints the ✓ button alone; `class` paints the row. */

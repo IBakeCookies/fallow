@@ -2,10 +2,10 @@
 	import Check from '@lucide/svelte/icons/check';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import X from '@lucide/svelte/icons/x';
-	import type { TagHoursBreakdown } from '$lib/business/model/tags';
-	import * as m from '$lib/paraglide/messages.js';
-	import MetricTrack from '$lib/presentation/component/metric-track.svelte';
-	import { cn } from '$lib/presentation/utils';
+	import type { TagHoursBreakdown } from '#lib/business/model/tags.ts';
+	import * as m from '#lib/paraglide/messages.js';
+	import MetricTrack from '#lib/presentation/component/metric-track.svelte';
+	import { cn } from '#lib/presentation/utils/index.ts';
 
 	interface Props {
 		breakdown: TagHoursBreakdown | null;

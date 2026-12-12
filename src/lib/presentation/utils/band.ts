@@ -13,8 +13,8 @@
  * failing.
  */
 
-import type { AdviceAxis } from '$lib/business/model/metric/plan-advice';
-import * as m from '$lib/paraglide/messages.js';
+import type { AdviceAxis } from '#lib/business/model/metric/plan-advice.ts';
+import * as m from '#lib/paraglide/messages.js';
 
 export const BANDS = ['success', 'neutral', 'warning', 'critical'] as const;
 

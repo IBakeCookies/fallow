@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
 	buildAdviceDisplay,
 	describeDeferDestination,
-} from '$lib/presentation/utils/plan-advice-descriptor';
+} from '#lib/presentation/utils/plan-advice-descriptor.ts';
 import type {
 	AdviceLever,
 	AdviceOption,
@@ -11,7 +11,7 @@ import type {
 	SwitchCostPrice,
 	UnfundedReason,
 	UnfundedTask,
-} from '$lib/business/model/metric/plan-advice';
+} from '#lib/business/model/metric/plan-advice.ts';
 
 /** One entry of the unfunded read, as `suggestPlanAdjustments` returns it. */
 function unfundedTask(

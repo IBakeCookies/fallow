@@ -1,11 +1,11 @@
 <script lang="ts">
-	import * as m from '$lib/paraglide/messages.js';
-	import * as Tooltip from '$lib/presentation/component/ui/tooltip';
-	import type { TaskEdit } from '$lib/presentation/component/task-form-fields.svelte';
-	import TaskRowShell from '$lib/presentation/component/task-row-shell.svelte';
-	import { formatDuration } from '$lib/presentation/utils/duration-format';
-	import { formatDecimals } from '$lib/presentation/utils/number-format';
-	import type { RowMeasurements } from '$lib/presentation/utils/measurement-editor.svelte';
+	import * as m from '#lib/paraglide/messages.js';
+	import * as Tooltip from '#lib/presentation/component/ui/tooltip/index.ts';
+	import type { TaskEdit } from '#lib/presentation/component/task-form-fields.svelte';
+	import TaskRowShell from '#lib/presentation/component/task-row-shell.svelte';
+	import { formatDuration } from '#lib/presentation/utils/duration-format.ts';
+	import { formatDecimals } from '#lib/presentation/utils/number-format.ts';
+	import type { RowMeasurements } from '#lib/presentation/utils/measurement-editor.svelte.ts';
 
 	// Why: presentation/AGENTS.md, "R3 in the UI — the two task screens are one definition"
 

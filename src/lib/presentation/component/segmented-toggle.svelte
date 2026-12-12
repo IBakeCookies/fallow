@@ -2,12 +2,12 @@
 	/* `onchange` rather than `bind:value`: a caller may persist its choice on the
 	   way through, so the write is not always a plain assignment. */
 
-	import { cn } from '$lib/presentation/utils';
+	import { cn } from '#lib/presentation/utils/index.ts';
 	import {
 		segmentedToggleGroupVariants,
 		segmentedToggleVariants,
 		type SegmentedToggleTone,
-	} from '$lib/presentation/component/segmented-toggle-variants';
+	} from '#lib/presentation/component/segmented-toggle-variants.ts';
 
 	interface Props {
 		items: { value: T; label: string }[];

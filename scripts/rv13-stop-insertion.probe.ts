@@ -48,7 +48,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { DEFAULT_USER_CONSTANTS, mapEffort, mapEnjoyability } from '$lib/business/model/zenith';
+import { DEFAULT_USER_CONSTANTS, mapEffort, mapEnjoyability } from '#lib/business/model/zenith.ts';
 import {
 	DEFAULT_ENERGY_PARAMS,
 	DEFAULT_STEP_HOURS,
@@ -62,7 +62,7 @@ import {
 	type EnergyTaskInput,
 	type ScheduleBlock,
 	type StopObservation,
-} from '$lib/business/model/zenith-energy';
+} from '#lib/business/model/zenith-energy.ts';
 
 /** Seeded so a quoted number can be reproduced, not just re-rolled. */
 function mulberry32(seed: number): () => number {

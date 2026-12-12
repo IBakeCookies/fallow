@@ -1,7 +1,7 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect, waitFor, within } from 'storybook/test';
-	import TaskListCard from '$lib/presentation/component/task-list-card.svelte';
+	import TaskListCard from '#lib/presentation/component/task-list-card.svelte';
 
 	const { Story } = defineMeta({
 		title: 'Component/Task List Card',

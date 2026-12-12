@@ -223,7 +223,7 @@ import {
 	toCognitiveDrainObservations,
 	toPhysicalDrainObservations,
 	type EnergyCalibration,
-} from '$lib/business/model/energy-calibration';
+} from '#lib/business/model/energy-calibration.ts';
 import {
 	capacityFromDrainRate,
 	DEFAULT_ENERGY_PARAMS,
@@ -239,10 +239,10 @@ import {
 	type ReservoirDemand,
 	type ScheduleBlock,
 	type StopObservation,
-} from '$lib/business/model/zenith-energy';
-import { DEFAULT_USER_CONSTANTS, type UserConstants } from '$lib/business/model/zenith';
-import { toEnergyTask } from '$lib/business/model/metric/calculation';
-import type { DrainObservationRecord, Task } from '$lib/data/type';
+} from '#lib/business/model/zenith-energy.ts';
+import { DEFAULT_USER_CONSTANTS, type UserConstants } from '#lib/business/model/zenith.ts';
+import { toEnergyTask } from '#lib/business/model/metric/calculation.ts';
+import type { DrainObservationRecord, Task } from '#lib/data/type/index.ts';
 
 const SEEDS = 40;
 const BASE_SEED = 0xd1f157;

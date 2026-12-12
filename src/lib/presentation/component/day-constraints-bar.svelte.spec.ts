@@ -1,7 +1,7 @@
 import { page } from 'vitest/browser';
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import DayConstraintsBar from '$lib/presentation/component/day-constraints-bar.svelte';
+import DayConstraintsBar from '#lib/presentation/component/day-constraints-bar.svelte';
 
 // Everything else lives in day-constraints-bar.stories.svelte as play functions;
 // this rerender-with-unchanged-props sequence cannot be expressed in a story.

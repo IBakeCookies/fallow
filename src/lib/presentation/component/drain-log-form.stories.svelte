@@ -1,7 +1,7 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect, fn } from 'storybook/test';
-	import DrainLogForm from '$lib/presentation/component/drain-log-form.svelte';
+	import DrainLogForm from '#lib/presentation/component/drain-log-form.svelte';
 
 	const { Story } = defineMeta({
 		title: 'Component/Drain Log Form',

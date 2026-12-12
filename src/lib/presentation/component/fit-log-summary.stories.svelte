@@ -1,7 +1,7 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect, fn } from 'storybook/test';
-	import FitLogSummary from '$lib/presentation/component/fit-log-summary.svelte';
+	import FitLogSummary from '#lib/presentation/component/fit-log-summary.svelte';
 
 	const onreset = fn();
 

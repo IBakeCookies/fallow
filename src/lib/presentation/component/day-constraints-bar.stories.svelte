@@ -1,7 +1,7 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect, fireEvent, within } from 'storybook/test';
-	import DayConstraintsBar from '$lib/presentation/component/day-constraints-bar.svelte';
+	import DayConstraintsBar from '#lib/presentation/component/day-constraints-bar.svelte';
 
 	const { Story } = defineMeta({
 		title: 'Component/Day Constraints Bar',

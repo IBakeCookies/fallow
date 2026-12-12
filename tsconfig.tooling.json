@@ -1,10 +1,10 @@
 {
-	// SvelteKit's generated tsconfig includes `src`, `test`, `tests`, the vite
-	// config and its own generated `.d.ts` files — never `scripts/` or `e2e/`, so
-	// `npm run check` did not see the probes that produce every measured number in
-	// these docs, nor the specs that drive the app. A probe importing a name its
-	// module does not export reads `undefined` under Vite's SSR transform rather
-	// than throwing, so nothing else was going to catch it either.
+	// `tsconfig.json` includes `src` and the vite config — never `scripts/` or
+	// `e2e/`, so `npm run check` did not see the probes that produce every
+	// measured number in these docs, nor the specs that drive the app. A probe
+	// importing a name its module does not export reads `undefined` under Vite's
+	// SSR transform rather than throwing, so nothing else was going to catch it
+	// either.
 	"extends": "./tsconfig.json",
 	"compilerOptions": {
 		// `@types/node` is not in the app's ambient set; probes and Playwright specs

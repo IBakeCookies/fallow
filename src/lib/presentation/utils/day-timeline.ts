@@ -3,9 +3,9 @@
    the precedent. Blocks carry a `Band`, never a class string (presentation/AGENTS.md,
    "Metric color-band thresholds"). */
 
-import type { SuggestedTask } from '$lib/business/model/metric/calculation';
-import { clampSwitchCost } from '$lib/business/utils/switch-cost';
-import { BAND_BAR_CLASS, type Band, getBandFlowReached } from '$lib/presentation/utils/band';
+import type { SuggestedTask } from '#lib/business/model/metric/calculation.ts';
+import { clampSwitchCost } from '#lib/business/utils/switch-cost.ts';
+import { BAND_BAR_CLASS, type Band, getBandFlowReached } from '#lib/presentation/utils/band.ts';
 
 export type DayBlock = {
 	id: number;

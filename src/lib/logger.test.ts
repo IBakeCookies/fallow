@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { consoleSink, logError, logWarning, setLogSink, type LogEvent } from '$lib/logger';
+import { consoleSink, logError, logWarning, setLogSink, type LogEvent } from '#lib/logger.ts';
 
 describe('logger', () => {
 	afterEach(() => {

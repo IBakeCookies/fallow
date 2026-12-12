@@ -1,9 +1,9 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import Harness from '$lib/business/store/session-timer-store.test-harness.svelte';
-import { toISODate } from '$lib/business/utils/date';
-import type { SessionTimer } from '$lib/business/utils/session-timer';
-import type { SessionTimerStore } from '$lib/business/store/session-timer-store.svelte';
+import Harness from '#lib/business/store/session-timer-store.test-harness.svelte';
+import { toISODate } from '#lib/business/utils/date.ts';
+import type { SessionTimer } from '#lib/business/utils/session-timer.ts';
+import type { SessionTimerStore } from '#lib/business/store/session-timer-store.svelte.ts';
 
 const running = (startedOn: string): SessionTimer => ({
 	phase: 'running',

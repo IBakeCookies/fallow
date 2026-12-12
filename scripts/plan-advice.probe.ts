@@ -13,23 +13,23 @@
 
 import { cpus } from 'node:os';
 import { describe, it } from 'vitest';
-import { calculateZenithGain } from '$lib/business/model/metric/calculation';
+import { calculateZenithGain } from '#lib/business/model/metric/calculation.ts';
 import {
 	calculateDailyMetrics,
 	type DailyMetrics,
 	type DailyMetricsInput,
-} from '$lib/business/model/metric/daily-metrics';
+} from '#lib/business/model/metric/daily-metrics.ts';
 import {
 	suggestPlanAdjustments,
 	type UnfundedReason,
-} from '$lib/business/model/metric/plan-advice';
+} from '#lib/business/model/metric/plan-advice.ts';
 import {
 	DEFAULT_CAPACITY_POOLS,
 	DEFAULT_SWITCH_COST,
 	DEFAULT_USER_CONSTANTS,
-} from '$lib/business/model/zenith';
-import { DEFAULT_ENERGY_PARAMS } from '$lib/business/model/zenith-energy';
-import type { Task } from '$lib/data/type';
+} from '#lib/business/model/zenith.ts';
+import { DEFAULT_ENERGY_PARAMS } from '#lib/business/model/zenith-energy.ts';
+import type { Task } from '#lib/data/type/index.ts';
 
 /** Seeded so a quoted number can be reproduced, not just re-rolled. */
 function mulberry32(seed: number): () => number {

@@ -6,10 +6,10 @@
 	   comparison the card exists for. The head has nothing to sit over there, so
 	   the default cell says its own name instead. */
 
-	import type { ModelRow } from '$lib/presentation/utils/calibration-descriptor';
-	import * as m from '$lib/paraglide/messages.js';
-	import { cn } from '$lib/presentation/utils';
-	import ParamTrend from '$lib/presentation/component/param-trend.svelte';
+	import type { ModelRow } from '#lib/presentation/utils/calibration-descriptor.ts';
+	import * as m from '#lib/paraglide/messages.js';
+	import { cn } from '#lib/presentation/utils/index.ts';
+	import ParamTrend from '#lib/presentation/component/param-trend.svelte';
 
 	interface Props {
 		rows: ModelRow[];

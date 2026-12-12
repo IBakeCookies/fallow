@@ -1,11 +1,11 @@
 <script lang="ts">
-	import * as m from '$lib/paraglide/messages.js';
-	import type { BudgetCurve } from '$lib/business/model/zenith-energy';
-	import { formatDuration } from '$lib/presentation/utils/duration-format';
-	import { formatDecimals } from '$lib/presentation/utils/number-format';
-	import BudgetCurveChart from '$lib/presentation/component/budget-curve-chart.svelte';
-	import { Button } from '$lib/presentation/component/ui/button';
-	import { cn } from '$lib/presentation/utils';
+	import * as m from '#lib/paraglide/messages.js';
+	import type { BudgetCurve } from '#lib/business/model/zenith-energy.ts';
+	import { formatDuration } from '#lib/presentation/utils/duration-format.ts';
+	import { formatDecimals } from '#lib/presentation/utils/number-format.ts';
+	import BudgetCurveChart from '#lib/presentation/component/budget-curve-chart.svelte';
+	import { Button } from '#lib/presentation/component/ui/button/index.ts';
+	import { cn } from '#lib/presentation/utils/index.ts';
 
 	interface Props {
 		/** Null until the user asks: the sweep costs a full solve per candidate window. */

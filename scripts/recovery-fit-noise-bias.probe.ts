@@ -88,8 +88,8 @@ import {
 	type RecoveryRateFit,
 	type ReservoirDemand,
 	type RestObservation,
-} from '$lib/business/model/zenith-energy';
-import { RECOVERY_FIT_MAX, RECOVERY_FIT_MIN } from '$lib/business/utils/energy-fit-bounds';
+} from '#lib/business/model/zenith-energy.ts';
+import { RECOVERY_FIT_MAX, RECOVERY_FIT_MIN } from '#lib/business/utils/energy-fit-bounds.ts';
 
 const DAYS = 260;
 const VOLUMES = [40, 120, DAYS];

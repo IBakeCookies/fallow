@@ -13,8 +13,8 @@
  * slider that resets on every task (ROADMAP items 15 and 24).
  */
 
-import type { DailySession } from '$lib/data/type';
-import { normalizeTitle } from '$lib/business/utils/title';
+import type { DailySession } from '#lib/data/type/index.ts';
+import { normalizeTitle } from '#lib/business/utils/title.ts';
 
 export interface TitleRating {
 	/**

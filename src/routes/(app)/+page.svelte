@@ -1,44 +1,44 @@
 <script lang="ts">
-	import type { TitleRating } from '$lib/business/model/title-memory';
-	import { browser } from '$app/environment';
+	import type { TitleRating } from '#lib/business/model/title-memory.ts';
+	import { browser } from '$app/env';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { locales, localizeHref } from '$lib/paraglide/runtime';
-	import * as m from '$lib/paraglide/messages.js';
-	import { getDateLocale } from '$lib/presentation/utils/locale.svelte';
-	import { buildDayTimeline } from '$lib/presentation/utils/day-timeline';
-	import { buildMetrics } from '$lib/presentation/utils/metric-descriptor';
+	import { locales, localizeHref } from '#lib/paraglide/runtime.js';
+	import * as m from '#lib/paraglide/messages.js';
+	import { getDateLocale } from '#lib/presentation/utils/locale.svelte.ts';
+	import { buildDayTimeline } from '#lib/presentation/utils/day-timeline.ts';
+	import { buildMetrics } from '#lib/presentation/utils/metric-descriptor.ts';
 	import {
 		buildAdviceDisplay,
 		describeDeferDestination,
-	} from '$lib/presentation/utils/plan-advice-descriptor';
-	import { removeTaskWithUndo } from '$lib/presentation/utils/remove-task-with-undo';
+	} from '#lib/presentation/utils/plan-advice-descriptor.ts';
+	import { removeTaskWithUndo } from '#lib/presentation/utils/remove-task-with-undo.ts';
 	import {
 		carryUnfinishedWithUndo,
 		moveTaskToTomorrowWithUndo,
-	} from '$lib/presentation/utils/carry-with-undo';
-	import { getDemoHref } from '$lib/presentation/utils/demo-link';
-	import { MeasurementEditors } from '$lib/presentation/utils/measurement-editor.svelte';
-	import SeoHead from '$lib/presentation/component/seo-head.svelte';
-	import TaskForm from '$lib/presentation/component/task-form.svelte';
-	import TaskFormPreview from '$lib/presentation/component/task-form-preview.svelte';
-	import DayActions from '$lib/presentation/component/day-actions.svelte';
-	import TaskList from '$lib/presentation/component/task-list.svelte';
-	import DayConstraintsBar from '$lib/presentation/component/day-constraints-bar.svelte';
-	import DayLegend from '$lib/presentation/component/day-legend.svelte';
-	import DayTimeline from '$lib/presentation/component/day-timeline.svelte';
-	import MetricHeadlineStrip from '$lib/presentation/component/metric-headline-strip.svelte';
-	import MetricsDashboard from '$lib/presentation/component/metrics-dashboard.svelte';
-	import PlanAdviceCard from '$lib/presentation/component/plan-advice-card.svelte';
-	import FallowExplainer from '$lib/presentation/component/fallow-explainer.svelte';
-	import { setDailyPlanStore } from '$lib/business/store/daily-plan-store.svelte';
-	import { getSessionStore } from '$lib/business/store/session-store.svelte';
-	import { getEnergyObservationStore } from '$lib/business/store/energy-observation-store.svelte';
-	import { getEnergyLabStore } from '$lib/business/store/energy-lab-store.svelte';
-	import { getSessionTimerStore } from '$lib/business/store/session-timer-store.svelte';
-	import { fromISO } from '$lib/business/utils/date';
-	import { suggestTargetMinutes } from '$lib/business/utils/session-timer';
+	} from '#lib/presentation/utils/carry-with-undo.ts';
+	import { getDemoHref } from '#lib/presentation/utils/demo-link.ts';
+	import { MeasurementEditors } from '#lib/presentation/utils/measurement-editor.svelte.ts';
+	import SeoHead from '#lib/presentation/component/seo-head.svelte';
+	import TaskForm from '#lib/presentation/component/task-form.svelte';
+	import TaskFormPreview from '#lib/presentation/component/task-form-preview.svelte';
+	import DayActions from '#lib/presentation/component/day-actions.svelte';
+	import TaskList from '#lib/presentation/component/task-list.svelte';
+	import DayConstraintsBar from '#lib/presentation/component/day-constraints-bar.svelte';
+	import DayLegend from '#lib/presentation/component/day-legend.svelte';
+	import DayTimeline from '#lib/presentation/component/day-timeline.svelte';
+	import MetricHeadlineStrip from '#lib/presentation/component/metric-headline-strip.svelte';
+	import MetricsDashboard from '#lib/presentation/component/metrics-dashboard.svelte';
+	import PlanAdviceCard from '#lib/presentation/component/plan-advice-card.svelte';
+	import FallowExplainer from '#lib/presentation/component/fallow-explainer.svelte';
+	import { setDailyPlanStore } from '#lib/business/store/daily-plan-store.svelte.ts';
+	import { getSessionStore } from '#lib/business/store/session-store.svelte.ts';
+	import { getEnergyObservationStore } from '#lib/business/store/energy-observation-store.svelte.ts';
+	import { getEnergyLabStore } from '#lib/business/store/energy-lab-store.svelte.ts';
+	import { getSessionTimerStore } from '#lib/business/store/session-timer-store.svelte.ts';
+	import { fromISO } from '#lib/business/utils/date.ts';
+	import { suggestTargetMinutes } from '#lib/business/utils/session-timer.ts';
 
 	const session = getSessionStore();
 	const observations = getEnergyObservationStore();
@@ -93,10 +93,9 @@
 	const dateParam = $derived(page.url.searchParams.get('date'));
 	$effect(() => {
 		if (browser && dateParam === today) {
-			goto(localizeHref(resolve('/')), {
-				replaceState: true,
-				noScroll: true,
-				keepFocus: true,
+			goto(localizeHref(resolve('')), {
+				replace: true,
+				reset: false,
 			});
 		}
 	});

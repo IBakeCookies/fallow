@@ -2,8 +2,8 @@
  * CRUD access to the `sessions` object store (one record per calendar day).
  */
 
-import type { DailySession } from '$lib/data/type';
-import { withStore } from '$lib/data/storage/indexed-db';
+import type { DailySession } from '#lib/data/type/index.ts';
+import { withStore } from '#lib/data/storage/indexed-db.ts';
 
 /** Upsert: put() replaces the record for the same date, creating it if absent. */
 export async function $updateSession(session: DailySession): Promise<void> {

@@ -56,16 +56,16 @@ import {
 	type ScheduleBlock,
 	type StopBracket,
 	type StopObservation,
-} from '$lib/business/model/zenith-energy';
-import { STOP_FIT_MAX, STOP_FIT_MIN } from '$lib/business/utils/energy-fit-bounds';
+} from '#lib/business/model/zenith-energy.ts';
+import { STOP_FIT_MAX, STOP_FIT_MIN } from '#lib/business/utils/energy-fit-bounds.ts';
 import {
 	DEFAULT_USER_CONSTANTS,
 	mapEffort,
 	mapEnjoyability,
 	type UserConstants,
-} from '$lib/business/model/zenith';
-import { toEnergyTask } from '$lib/business/model/metric/calculation';
-import type { Task } from '$lib/data/type';
+} from '#lib/business/model/zenith.ts';
+import { toEnergyTask } from '#lib/business/model/metric/calculation.ts';
+import type { Task } from '#lib/data/type/index.ts';
 
 function mulberry32(seed: number): () => number {
 	let a = seed;

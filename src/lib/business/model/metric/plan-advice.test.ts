@@ -3,7 +3,7 @@ import {
 	calculateDailyMetrics,
 	type DailyMetrics,
 	type DailyMetricsInput,
-} from '$lib/business/model/metric/daily-metrics';
+} from '#lib/business/model/metric/daily-metrics.ts';
 import {
 	ADVICE_AXES,
 	suggestPlanAdjustments,
@@ -11,15 +11,15 @@ import {
 	type AdviceLever,
 	type AdviceOption,
 	type PlanAdvice,
-} from '$lib/business/model/metric/plan-advice';
-import { calculateQuadrantMargin } from '$lib/business/model/metric/calculation';
+} from '#lib/business/model/metric/plan-advice.ts';
+import { calculateQuadrantMargin } from '#lib/business/model/metric/calculation.ts';
 import {
 	DEFAULT_CAPACITY_POOLS,
 	DEFAULT_USER_CONSTANTS,
 	type CapacityPools,
-} from '$lib/business/model/zenith';
-import { DEFAULT_ENERGY_PARAMS } from '$lib/business/model/zenith-energy';
-import type { Task } from '$lib/data/type';
+} from '#lib/business/model/zenith.ts';
+import { DEFAULT_ENERGY_PARAMS } from '#lib/business/model/zenith-energy.ts';
+import type { Task } from '#lib/data/type/index.ts';
 
 function makeTask(overrides: Partial<Task> & { id: number; title: string }): Task {
 	return {

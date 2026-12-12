@@ -9,4 +9,4 @@ export {
 	$importAllStores,
 	$deleteAllStores,
 	type BackupFile,
-} from '$lib/data/repository/backup-repository';
+} from '#lib/data/repository/backup-repository.ts';

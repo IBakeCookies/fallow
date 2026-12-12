@@ -6,7 +6,7 @@
 
 	import { Toaster as Sonner, type ToasterProps as SonnerProps } from 'svelte-sonner';
 
-	import { cn } from '$lib/presentation/utils';
+	import { cn } from '#lib/presentation/utils/index.ts';
 
 	let { class: className, ...restProps }: SonnerProps = $props();
 </script>

@@ -3,8 +3,8 @@
 	import {
 		EnergyObservationStore,
 		type ReadLoadedDay,
-	} from '$lib/business/store/energy-observation-store.svelte';
-	import type { StorageStatusStore } from '$lib/business/store/storage-status.svelte';
+	} from '#lib/business/store/energy-observation-store.svelte.ts';
+	import type { StorageStatusStore } from '#lib/business/store/storage-status.svelte.ts';
 
 	let {
 		onstore,

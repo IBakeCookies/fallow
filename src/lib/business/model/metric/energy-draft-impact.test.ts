@@ -2,16 +2,16 @@ import { describe, expect, it } from 'vitest';
 import {
 	calculateEnergyDraftImpact,
 	type EnergyDraftImpactInput,
-} from '$lib/business/model/metric/energy-draft-impact';
-import type { DraftTask } from '$lib/business/model/metric/draft-impact';
-import { toEnergyTask } from '$lib/business/model/metric/calculation';
-import { DEFAULT_USER_CONSTANTS } from '$lib/business/model/zenith';
+} from '#lib/business/model/metric/energy-draft-impact.ts';
+import type { DraftTask } from '#lib/business/model/metric/draft-impact.ts';
+import { toEnergyTask } from '#lib/business/model/metric/calculation.ts';
+import { DEFAULT_USER_CONSTANTS } from '#lib/business/model/zenith.ts';
 import {
 	DEFAULT_ENERGY_PARAMS,
 	optimizeSchedule,
 	type ScheduleEvaluation,
-} from '$lib/business/model/zenith-energy';
-import type { Task } from '$lib/data/type';
+} from '#lib/business/model/zenith-energy.ts';
+import type { Task } from '#lib/data/type/index.ts';
 
 function makeTask(overrides: Partial<Task> & { id: number; title: string }): Task {
 	return {

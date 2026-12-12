@@ -2,9 +2,9 @@
 	import type { ComponentProps } from 'svelte';
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect, fn } from 'storybook/test';
-	import type { Persisted, DrainObservationRecord } from '$lib/business/type';
-	import EnergyTaskRow from '$lib/presentation/component/energy-task-row.svelte';
-	import TaskListCard from '$lib/presentation/component/task-list-card.svelte';
+	import type { Persisted, DrainObservationRecord } from '#lib/business/type/index.ts';
+	import EnergyTaskRow from '#lib/presentation/component/energy-task-row.svelte';
+	import TaskListCard from '#lib/presentation/component/task-list-card.svelte';
 
 	const task = {
 		title: 'write the calibration section',

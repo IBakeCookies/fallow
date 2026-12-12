@@ -1,8 +1,8 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect, waitFor } from 'storybook/test';
-	import type { TrajectoryPoint } from '$lib/business/model/zenith-energy';
-	import EnergyChart from '$lib/presentation/component/energy-chart.svelte';
+	import type { TrajectoryPoint } from '#lib/business/model/zenith-energy.ts';
+	import EnergyChart from '#lib/presentation/component/energy-chart.svelte';
 
 	/* A plausible reservoir trace rather than a real solve: work, one rest
 	   block that lets both reservoirs recover, then work again. */

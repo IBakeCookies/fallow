@@ -28,8 +28,8 @@ import {
 	calculateTaskPlan,
 	calculateZenithGain,
 	getEffectiveDifficulty,
-} from '$lib/business/model/metric/calculation';
-import { suggestPlanAdjustments } from '$lib/business/model/metric/plan-advice';
+} from '#lib/business/model/metric/calculation.ts';
+import { suggestPlanAdjustments } from '#lib/business/model/metric/plan-advice.ts';
 import {
 	BLOCK_HOURS,
 	DEFAULT_CAPACITY_POOLS,
@@ -38,9 +38,9 @@ import {
 	type CapacityPools,
 	type PooledTaskInput,
 	type UserConstants,
-} from '$lib/business/model/zenith';
-import { DEFAULT_ENERGY_PARAMS } from '$lib/business/model/zenith-energy';
-import type { Task } from '$lib/data/type';
+} from '#lib/business/model/zenith.ts';
+import { DEFAULT_ENERGY_PARAMS } from '#lib/business/model/zenith-energy.ts';
+import type { Task } from '#lib/data/type/index.ts';
 
 /** The fixture's own ground truth (`generate-fixture.mjs` TRUTH). */
 const TRUTH_CONSTANTS: UserConstants = {

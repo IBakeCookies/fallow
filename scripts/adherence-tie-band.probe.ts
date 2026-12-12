@@ -69,16 +69,16 @@
  */
 
 import { describe, it } from 'vitest';
-import type { Task } from '$lib/data/type';
-import { auditPlanAdherence, type PlanAuditDay } from '$lib/business/model/plan-audit';
+import type { Task } from '#lib/data/type/index.ts';
+import { auditPlanAdherence, type PlanAuditDay } from '#lib/business/model/plan-audit.ts';
 import {
 	calculatePooledAllocations,
 	DEFAULT_USER_CONSTANTS,
 	importanceWeightOf,
 	type CapacityPools,
-} from '$lib/business/model/zenith';
-import { DEFAULT_ENERGY_PARAMS, optimizeSchedule } from '$lib/business/model/zenith-energy';
-import { toEnergyTask } from '$lib/business/model/metric/calculation';
+} from '#lib/business/model/zenith.ts';
+import { DEFAULT_ENERGY_PARAMS, optimizeSchedule } from '#lib/business/model/zenith-energy.ts';
+import { toEnergyTask } from '#lib/business/model/metric/calculation.ts';
 
 function mulberry32(seed: number): () => number {
 	let a = seed;

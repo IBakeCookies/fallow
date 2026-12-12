@@ -4,7 +4,7 @@
  * (AGENTS.md R2).
  */
 
-import { daysBetween } from '$lib/business/utils/date';
+import { daysBetween } from '#lib/business/utils/date.ts';
 
 export const CHRONIC_SLIDE_MIN_DAYS = 3;
 

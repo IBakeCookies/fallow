@@ -3,7 +3,7 @@
    pages' (`measurement-prompt.ts`), not this file's — all it knows is whether there is a
    reading to hand out. */
 
-import { DEFAULT_STEP_HOURS, type StopAdvice } from '$lib/business/model/zenith-energy';
+import { DEFAULT_STEP_HOURS, type StopAdvice } from '#lib/business/model/zenith-energy.ts';
 
 export type SessionTimer = {
 	phase: 'running' | 'paused' | 'stopped';

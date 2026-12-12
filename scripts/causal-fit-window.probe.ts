@@ -31,7 +31,7 @@ import {
 	mapEffort,
 	mapEnjoyability,
 	type FlowObservation,
-} from '$lib/business/model/zenith';
+} from '#lib/business/model/zenith.ts';
 
 const minutes = (hours: number) => hours * 60;
 

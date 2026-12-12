@@ -1,17 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { auditPlanAdherence, type PlanAuditDay } from '$lib/business/model/plan-audit';
+import { auditPlanAdherence, type PlanAuditDay } from '#lib/business/model/plan-audit.ts';
 import {
 	calculatePooledAllocations,
 	DEFAULT_CAPACITY_POOLS,
 	DEFAULT_USER_CONSTANTS,
 	type UserConstants,
-} from '$lib/business/model/zenith';
+} from '#lib/business/model/zenith.ts';
 import {
 	DEFAULT_ENERGY_PARAMS,
 	optimizeSchedule,
 	type EnergyParams,
 	type EnergyTaskInput,
-} from '$lib/business/model/zenith-energy';
+} from '#lib/business/model/zenith-energy.ts';
 
 /**
  * The 2026-07-14 probe day (boxing / guitar / reading), as in the suite: the

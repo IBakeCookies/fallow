@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildDayTimeline, type DayTimelineInput } from '$lib/presentation/utils/day-timeline';
+import { buildDayTimeline, type DayTimelineInput } from '#lib/presentation/utils/day-timeline.ts';
 
 const task = (id: number, suggestedHours: number, flowStateTime = 1) => ({
 	id,

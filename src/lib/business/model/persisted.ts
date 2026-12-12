@@ -29,7 +29,7 @@ import type {
 	SavedRoutine,
 	Task,
 	TaskImportance,
-} from '$lib/data/type';
+} from '#lib/data/type/index.ts';
 import {
 	DEFAULT_SWITCH_COST,
 	IMPORTANCE_WEIGHT,
@@ -37,10 +37,10 @@ import {
 	mapEnjoyability,
 	type FitPosterior,
 	type UserConstants,
-} from '$lib/business/model/zenith';
-import { DEFAULT_ENERGY_PARAMS, type EnergyParams } from '$lib/business/model/zenith-energy';
-import { toStoredTags } from '$lib/business/model/tags';
-import { isISODate } from '$lib/business/utils/date';
+} from '#lib/business/model/zenith.ts';
+import { DEFAULT_ENERGY_PARAMS, type EnergyParams } from '#lib/business/model/zenith-energy.ts';
+import { toStoredTags } from '#lib/business/model/tags.ts';
+import { isISODate } from '#lib/business/utils/date.ts';
 
 /** The sliders' ranges (`task-form.svelte`): difficulties from 0, enjoyment from 1. */
 const DIFFICULTY_MIN = 0;

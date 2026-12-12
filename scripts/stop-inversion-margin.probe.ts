@@ -105,15 +105,15 @@ import {
 	type EnergyTaskInput,
 	type ScheduleBlock,
 	type StopObservation,
-} from '$lib/business/model/zenith-energy';
+} from '#lib/business/model/zenith-energy.ts';
 import {
 	DEFAULT_USER_CONSTANTS,
 	mapEffort,
 	mapEnjoyability,
 	type UserConstants,
-} from '$lib/business/model/zenith';
-import { toEnergyTask } from '$lib/business/model/metric/calculation';
-import type { Task } from '$lib/data/type';
+} from '#lib/business/model/zenith.ts';
+import { toEnergyTask } from '#lib/business/model/metric/calculation.ts';
+import type { Task } from '#lib/data/type/index.ts';
 
 function mulberry32(seed: number): () => number {
 	let a = seed;

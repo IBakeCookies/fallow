@@ -1,9 +1,9 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect } from 'storybook/test';
-	import type { Metric } from '$lib/presentation/type';
-	import MetricHeadlineStrip from '$lib/presentation/component/metric-headline-strip.svelte';
-	import { BAND_BAR_CLASS } from '$lib/presentation/utils/band';
+	import type { Metric } from '#lib/presentation/type/index.ts';
+	import MetricHeadlineStrip from '#lib/presentation/component/metric-headline-strip.svelte';
+	import { BAND_BAR_CLASS } from '#lib/presentation/utils/band.ts';
 
 	/* The tile is the div holding the value `<p>` — the same shape `time-budget.e2e.ts`
 	   picks a tile by. `.band-track` is a bar, `span.band-fill` a pip. */

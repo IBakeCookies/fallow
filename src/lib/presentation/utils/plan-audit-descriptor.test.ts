@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { PlanAudit } from '$lib/business/model/plan-audit';
-import { adherenceVerdict } from '$lib/presentation/utils/plan-audit-descriptor';
+import type { PlanAudit } from '#lib/business/model/plan-audit.ts';
+import { adherenceVerdict } from '#lib/presentation/utils/plan-audit-descriptor.ts';
 
 /** An audit whose only interesting fields are the two overlaps and the day count. */
 const audit = (classicOverlap: number, energyOverlap: number, usedCount = 4): PlanAudit => ({

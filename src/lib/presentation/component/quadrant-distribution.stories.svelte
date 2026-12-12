@@ -1,7 +1,7 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect } from 'storybook/test';
-	import QuadrantDistribution from '$lib/presentation/component/quadrant-distribution.svelte';
+	import QuadrantDistribution from '#lib/presentation/component/quadrant-distribution.svelte';
 
 	const { Story } = defineMeta({
 		title: 'Component/Quadrant Distribution',

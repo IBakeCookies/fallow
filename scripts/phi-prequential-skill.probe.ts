@@ -144,7 +144,7 @@ import {
 	mapEffort,
 	mapEnjoyability,
 	phiPredictionStd,
-} from '$lib/business/model/zenith';
+} from '#lib/business/model/zenith.ts';
 
 /** The stopwatch noise floor the synthetic users log at (MATH.md §5). */
 const SIGMA_0 = 0.25;

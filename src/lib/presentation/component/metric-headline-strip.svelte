@@ -1,13 +1,17 @@
 <script lang="ts">
-	import type { Metric } from '$lib/presentation/type';
-	import * as m from '$lib/paraglide/messages.js';
-	import { cn } from '$lib/presentation/utils';
-	import * as Tooltip from '$lib/presentation/component/ui/tooltip';
-	import { Badge } from '$lib/presentation/component/ui/badge';
-	import MetricBandText from '$lib/presentation/component/metric-band-text.svelte';
-	import MetricLabel from '$lib/presentation/component/metric-label.svelte';
-	import MetricTrack from '$lib/presentation/component/metric-track.svelte';
-	import { BAND_BADGE_CLASS, BAND_TEXT_CLASS, getBandMomentum } from '$lib/presentation/utils/band';
+	import type { Metric } from '#lib/presentation/type/index.ts';
+	import * as m from '#lib/paraglide/messages.js';
+	import { cn } from '#lib/presentation/utils/index.ts';
+	import * as Tooltip from '#lib/presentation/component/ui/tooltip/index.ts';
+	import { Badge } from '#lib/presentation/component/ui/badge/index.ts';
+	import MetricBandText from '#lib/presentation/component/metric-band-text.svelte';
+	import MetricLabel from '#lib/presentation/component/metric-label.svelte';
+	import MetricTrack from '#lib/presentation/component/metric-track.svelte';
+	import {
+		BAND_BADGE_CLASS,
+		BAND_TEXT_CLASS,
+		getBandMomentum,
+	} from '#lib/presentation/utils/band.ts';
 
 	interface Props {
 		metrics: Metric[];

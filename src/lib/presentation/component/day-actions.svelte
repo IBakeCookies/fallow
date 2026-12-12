@@ -5,13 +5,13 @@
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import Upload from '@lucide/svelte/icons/upload';
 	import X from '@lucide/svelte/icons/x';
-	import * as m from '$lib/paraglide/messages.js';
-	import { cn } from '$lib/presentation/utils';
-	import type { SessionTimer } from '$lib/business/utils/session-timer';
-	import { Button } from '$lib/presentation/component/ui/button';
-	import SessionClock from '$lib/presentation/component/session-clock.svelte';
-	import * as DropdownMenu from '$lib/presentation/component/ui/dropdown-menu';
-	import type { Task, DailySession, SavedRoutine } from '$lib/business/type';
+	import * as m from '#lib/paraglide/messages.js';
+	import { cn } from '#lib/presentation/utils/index.ts';
+	import type { SessionTimer } from '#lib/business/utils/session-timer.ts';
+	import { Button } from '#lib/presentation/component/ui/button/index.ts';
+	import SessionClock from '#lib/presentation/component/session-clock.svelte';
+	import * as DropdownMenu from '#lib/presentation/component/ui/dropdown-menu/index.ts';
+	import type { Task, DailySession, SavedRoutine } from '#lib/business/type/index.ts';
 
 	interface Props {
 		selectedDate: string;

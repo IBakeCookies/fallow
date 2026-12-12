@@ -1,7 +1,7 @@
 <script lang="ts">
 	// Test-only host: the store needs a component context (onMount, $effect).
-	import { ThemeStore } from '$lib/business/store/theme-store.svelte';
-	import type { AppearanceSnapshot } from '$lib/business/appearance';
+	import { ThemeStore } from '#lib/business/store/theme-store.svelte.ts';
+	import type { AppearanceSnapshot } from '#lib/business/appearance.ts';
 
 	let {
 		onstore,

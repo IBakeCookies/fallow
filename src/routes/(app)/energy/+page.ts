@@ -20,7 +20,7 @@ export const load: PageLoad = ({ url }) => {
 	const canonical = new URL(url);
 	canonical.searchParams.delete('date');
 
-	// `url.pathname` and not `resolve('/energy')`: the locale prefix (`/de/energy`)
+	// `url.pathname` and not `resolve('energy')`: the locale prefix (`/de/energy`)
 	// is part of it, and `reroute` already stripped it from the route id.
 	redirect(307, `${canonical.pathname}${canonical.search}`);
 };

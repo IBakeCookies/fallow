@@ -30,7 +30,7 @@ import {
 	type PooledTaskInput,
 	type FlowObservation,
 	type UserConstants,
-} from '$lib/business/model/zenith';
+} from '#lib/business/model/zenith.ts';
 
 // A representative grid over the whole user-input domain, used by the tests
 // that verify preconditions the allocator's exactness rests on (see MATH.md).

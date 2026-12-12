@@ -3,7 +3,7 @@
 	   The DEFAULT is part of the drawn range: scaling to the data alone turns a fit
 	   that has barely moved into a dramatic climb, and there is no axis to say so. */
 
-	import { cn } from '$lib/presentation/utils';
+	import { cn } from '#lib/presentation/utils/index.ts';
 
 	interface Props {
 		/** Ascending by recorded day; at least two, or the caller renders nothing */

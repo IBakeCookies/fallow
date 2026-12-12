@@ -1,10 +1,10 @@
 <script lang="ts">
-	import * as m from '$lib/paraglide/messages.js';
-	import { cn } from '$lib/presentation/utils';
-	import { CAPACITY_POOL_MAX_HOURS } from '$lib/business/utils/capacity-pool-bounds';
-	import { BUDGET_BOUNDS } from '$lib/presentation/utils/budget-bounds';
-	import { formatDecimals, formatHours } from '$lib/presentation/utils/number-format';
-	import { NumberInput } from '$lib/presentation/component/ui/number-input';
+	import * as m from '#lib/paraglide/messages.js';
+	import { cn } from '#lib/presentation/utils/index.ts';
+	import { CAPACITY_POOL_MAX_HOURS } from '#lib/business/utils/capacity-pool-bounds.ts';
+	import { BUDGET_BOUNDS } from '#lib/presentation/utils/budget-bounds.ts';
+	import { formatDecimals, formatHours } from '#lib/presentation/utils/number-format.ts';
+	import { NumberInput } from '#lib/presentation/component/ui/number-input/index.ts';
 
 	interface Props {
 		availableHours: number;

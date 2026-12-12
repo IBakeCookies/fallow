@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 import {
 	calculateDailyMetrics,
 	type DailyMetricsInput,
-} from '$lib/business/model/metric/daily-metrics';
-import { calculateZenithGain } from '$lib/business/model/metric/calculation';
-import { DEFAULT_CAPACITY_POOLS, DEFAULT_USER_CONSTANTS } from '$lib/business/model/zenith';
-import { DEFAULT_ENERGY_PARAMS } from '$lib/business/model/zenith-energy';
-import type { Task } from '$lib/data/type';
+} from '#lib/business/model/metric/daily-metrics.ts';
+import { calculateZenithGain } from '#lib/business/model/metric/calculation.ts';
+import { DEFAULT_CAPACITY_POOLS, DEFAULT_USER_CONSTANTS } from '#lib/business/model/zenith.ts';
+import { DEFAULT_ENERGY_PARAMS } from '#lib/business/model/zenith-energy.ts';
+import type { Task } from '#lib/data/type/index.ts';
 
 function makeTask(overrides: Partial<Task> & { id: number; title: string }): Task {
 	return {

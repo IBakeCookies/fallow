@@ -1,7 +1,7 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect, waitFor, within } from 'storybook/test';
-	import * as Dialog from '$lib/presentation/component/ui/dialog';
+	import * as Dialog from '#lib/presentation/component/ui/dialog/index.ts';
 	import DialogRoot from './dialog.svelte';
 
 	const { Story } = defineMeta({

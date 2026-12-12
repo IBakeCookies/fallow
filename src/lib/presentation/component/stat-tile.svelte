@@ -8,9 +8,9 @@
 	   would have forced either `{@html}` or a second "note colour" prop. */
 
 	import type { Snippet } from 'svelte';
-	import type { MetricTrack as Track } from '$lib/presentation/type';
-	import MetricTrack from '$lib/presentation/component/metric-track.svelte';
-	import { cn } from '$lib/presentation/utils';
+	import type { MetricTrack as Track } from '#lib/presentation/type/index.ts';
+	import MetricTrack from '#lib/presentation/component/metric-track.svelte';
+	import { cn } from '#lib/presentation/utils/index.ts';
 
 	interface Props {
 		label: string;

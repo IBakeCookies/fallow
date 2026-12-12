@@ -20,15 +20,15 @@ import {
 	type CapacityPools,
 	type FitPosterior,
 	type UserConstants,
-} from '$lib/business/model/zenith';
+} from '#lib/business/model/zenith.ts';
 import {
 	calculateInterleavedOrder,
 	calculatePoolSaturation,
 	getTaskNature,
 	toPooledInputs,
-} from '$lib/business/model/metric/calculation';
-import { clampSwitchCost } from '$lib/business/utils/switch-cost';
-import type { Task } from '$lib/data/type';
+} from '#lib/business/model/metric/calculation.ts';
+import { clampSwitchCost } from '#lib/business/utils/switch-cost.ts';
+import type { Task } from '#lib/data/type/index.ts';
 
 export interface RemainingDayInput {
 	tasks: Task[];

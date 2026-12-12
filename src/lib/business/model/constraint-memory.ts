@@ -14,12 +14,12 @@
  * day ran with, which is the only declaration that exists.
  */
 
-import type { DailySession } from '$lib/data/type';
+import type { DailySession } from '#lib/data/type/index.ts';
 import {
 	DEFAULT_SWITCH_COST,
 	DEFAULT_CAPACITY_POOLS,
 	type CapacityPools,
-} from '$lib/business/model/zenith';
+} from '#lib/business/model/zenith.ts';
 
 export interface DeclaredConstraints {
 	switchCost: number;

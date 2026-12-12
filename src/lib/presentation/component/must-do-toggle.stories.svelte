@@ -1,7 +1,7 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect } from 'storybook/test';
-	import MustDoToggle from '$lib/presentation/component/must-do-toggle.svelte';
+	import MustDoToggle from '#lib/presentation/component/must-do-toggle.svelte';
 
 	const { Story } = defineMeta({
 		title: 'Component/Must Do Toggle',

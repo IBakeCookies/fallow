@@ -2,11 +2,11 @@
 	import type { ComponentProps } from 'svelte';
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect, fn, waitFor, within } from 'storybook/test';
-	import type { Persisted, DrainObservationRecord } from '$lib/business/type';
-	import TaskItem from '$lib/presentation/component/task-item.svelte';
-	import { BAND_TEXT_CLASS } from '$lib/presentation/utils/band';
-	import type { DayBlock } from '$lib/presentation/utils/day-timeline';
-	import { newDrainDraft } from '$lib/presentation/utils/measurement-prompt';
+	import type { Persisted, DrainObservationRecord } from '#lib/business/type/index.ts';
+	import TaskItem from '#lib/presentation/component/task-item.svelte';
+	import { BAND_TEXT_CLASS } from '#lib/presentation/utils/band.ts';
+	import type { DayBlock } from '#lib/presentation/utils/day-timeline.ts';
+	import { newDrainDraft } from '#lib/presentation/utils/measurement-prompt.ts';
 
 	const task = {
 		title: 'write the calibration section',

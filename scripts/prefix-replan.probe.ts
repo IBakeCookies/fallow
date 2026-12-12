@@ -34,11 +34,11 @@ import { describe, it } from 'vitest';
 import {
 	calculateRemainingDay,
 	type RemainingDayInput,
-} from '$lib/business/model/metric/remaining-day';
+} from '#lib/business/model/metric/remaining-day.ts';
 import {
 	calculateSuggestedTasks,
 	getEffectiveDifficulty,
-} from '$lib/business/model/metric/calculation';
+} from '#lib/business/model/metric/calculation.ts';
 import {
 	BLOCK_HOURS,
 	DEFAULT_CAPACITY_POOLS,
@@ -46,8 +46,8 @@ import {
 	DEFAULT_USER_CONSTANTS,
 	calculateTaskParams,
 	expectedAverageProductivity,
-} from '$lib/business/model/zenith';
-import type { Task } from '$lib/data/type';
+} from '#lib/business/model/zenith.ts';
+import type { Task } from '#lib/data/type/index.ts';
 
 /** Seeded so a quoted number can be reproduced, not just re-rolled. */
 function mulberry32(seed: number): () => number {

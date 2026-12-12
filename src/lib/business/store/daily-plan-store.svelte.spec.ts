@@ -1,23 +1,23 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { flushSync } from 'svelte';
-import { suggestPlanAdjustments } from '$lib/business/model/metric/plan-advice';
-import type * as PlanAdvice from '$lib/business/model/metric/plan-advice';
-import { suggestNextTasks } from '$lib/business/model/metric/next-task-suggestion';
-import type * as NextTaskSuggestion from '$lib/business/model/metric/next-task-suggestion';
-import Harness from '$lib/business/store/daily-plan-store.test-harness.svelte';
+import { suggestPlanAdjustments } from '#lib/business/model/metric/plan-advice.ts';
+import type * as PlanAdvice from '#lib/business/model/metric/plan-advice.ts';
+import { suggestNextTasks } from '#lib/business/model/metric/next-task-suggestion.ts';
+import type * as NextTaskSuggestion from '#lib/business/model/metric/next-task-suggestion.ts';
+import Harness from '#lib/business/store/daily-plan-store.test-harness.svelte';
 import {
 	drainRecord,
 	mockObservations,
 	mockSession,
 	restRecord,
-} from '$lib/business/store/layout-store-mock.test-utils.svelte';
-import type { DailyPlanStore } from '$lib/business/store/daily-plan-store.svelte';
-import type { DailyMetrics } from '$lib/business/model/metric/daily-metrics';
-import type { Task } from '$lib/business/type';
+} from '#lib/business/store/layout-store-mock.test-utils.svelte.ts';
+import type { DailyPlanStore } from '#lib/business/store/daily-plan-store.svelte.ts';
+import type { DailyMetrics } from '#lib/business/model/metric/daily-metrics.ts';
+import type { Task } from '#lib/business/type/index.ts';
 
 // Passthrough by default; the error-path test overrides one call to throw.
-vi.mock('$lib/business/model/metric/plan-advice', async (importOriginal) => {
+vi.mock('#lib/business/model/metric/plan-advice.ts', async (importOriginal) => {
 	const mod = await importOriginal<typeof PlanAdvice>();
 
 	return {
@@ -27,7 +27,7 @@ vi.mock('$lib/business/model/metric/plan-advice', async (importOriginal) => {
 });
 
 // Passthrough by default; the re-entrancy test only counts the calls.
-vi.mock('$lib/business/model/metric/next-task-suggestion', async (importOriginal) => {
+vi.mock('#lib/business/model/metric/next-task-suggestion.ts', async (importOriginal) => {
 	const mod = await importOriginal<typeof NextTaskSuggestion>();
 
 	return {

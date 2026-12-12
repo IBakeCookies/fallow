@@ -1,7 +1,7 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect } from 'storybook/test';
-	import FlowCalibrationCard from '$lib/presentation/component/flow-calibration-card.svelte';
+	import FlowCalibrationCard from '#lib/presentation/component/flow-calibration-card.svelte';
 
 	const { Story } = defineMeta({
 		title: 'Component/Flow Calibration Card',

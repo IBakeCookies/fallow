@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { bandLabel, type Band } from '$lib/presentation/utils/band';
+	import { bandLabel, type Band } from '#lib/presentation/utils/band.ts';
 
 	interface Props {
 		band: Band;

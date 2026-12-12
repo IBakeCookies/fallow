@@ -1,8 +1,8 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect, waitFor, within } from 'storybook/test';
-	import { Button } from '$lib/presentation/component/ui/button';
-	import Nav from '$lib/presentation/component/nav.svelte';
+	import { Button } from '#lib/presentation/component/ui/button/index.ts';
+	import Nav from '#lib/presentation/component/nav.svelte';
 
 	/* Nav reads the current route from $app/state; @storybook/sveltekit's mock
 	   takes it from this parameter. */

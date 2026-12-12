@@ -7,10 +7,10 @@
 
    The locale tag is a parameter for the reason `number-format.ts` gives. */
 
-import * as m from '$lib/paraglide/messages.js';
-import { addDays, fromISO } from '$lib/business/utils/date';
-import type { DaySummary, WeeklyRollup } from '$lib/business/model/metric/history';
-import type { AnalyticsRange } from '$lib/business/store/analytics-store.svelte';
+import * as m from '#lib/paraglide/messages.js';
+import { addDays, fromISO } from '#lib/business/utils/date.ts';
+import type { DaySummary, WeeklyRollup } from '#lib/business/model/metric/history.ts';
+import type { AnalyticsRange } from '#lib/business/store/analytics-store.svelte.ts';
 
 export type ChartPoint = {
 	/** Short x-axis label */

@@ -1,8 +1,8 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect } from 'storybook/test';
-	import type { Metric } from '$lib/presentation/type';
-	import MetricsDashboard from '$lib/presentation/component/metrics-dashboard.svelte';
+	import type { Metric } from '#lib/presentation/type/index.ts';
+	import MetricsDashboard from '#lib/presentation/component/metrics-dashboard.svelte';
 
 	/* The band is the banding policy's output (utils/band.ts) — the component owns
 	   the colour and the screen-reader wording it renders from it. */

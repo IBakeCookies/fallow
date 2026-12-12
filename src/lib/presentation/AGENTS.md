@@ -1,7 +1,7 @@
 # Presentation layer — rules
 
-UI only (this directory and `src/routes`). **Never** imports `$lib/data/*`.
-Persisted types come from `$lib/business/type` — the one place; never re-export
+UI only (this directory and `src/routes`). **Never** imports `#lib/data/*`.
+Persisted types come from `#lib/business/type` — the one place; never re-export
 an entity type from a model as a convenience (`Task` was reachable from
 `metric/calculation.ts` too, and a route used that path). Read with the root
 [AGENTS.md](../../../AGENTS.md).
@@ -33,7 +33,7 @@ it: `calendar/+page.svelte` was the one hit, and its read went to
 
 Reads end at a store: `presentation-not-to-business-model` in
 `.dependency-cruiser.cjs` is an **error** when a route or component
-value-imports `$lib/business/model/*` (stores, state, `utils`, and
+value-imports `#lib/business/model/*` (stores, state, `utils`, and
 `import type` are fine). Not a judgement call: put the orchestration in a store
 and give the page the result. Four kinds of file are outside the rule and may
 import a model directly: `.server.ts` and `+server.ts` are the composition

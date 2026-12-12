@@ -1,9 +1,9 @@
 import { getContext, setContext } from 'svelte';
-import type { DraftTask } from '$lib/business/model/metric/draft-impact';
-import { logError } from '$lib/logger';
-import type { SessionStore } from '$lib/business/store/session-store.svelte';
-import type { EnergyObservationStore } from '$lib/business/store/energy-observation-store.svelte';
-import type { EnergyLabStore } from '$lib/business/store/energy-lab-store.svelte';
+import type { DraftTask } from '#lib/business/model/metric/draft-impact.ts';
+import { logError } from '#lib/logger.ts';
+import type { SessionStore } from '#lib/business/store/session-store.svelte.ts';
+import type { EnergyObservationStore } from '#lib/business/store/energy-observation-store.svelte.ts';
+import type { EnergyLabStore } from '#lib/business/store/energy-lab-store.svelte.ts';
 import {
 	DEFAULT_ENERGY_PARAMS,
 	evaluateSchedule,
@@ -14,27 +14,27 @@ import {
 	sampleTrajectory,
 	suggestBudgetCurve,
 	type BudgetCurve,
-} from '$lib/business/model/zenith-energy';
+} from '#lib/business/model/zenith-energy.ts';
 import {
 	calculateInterleavedOrder,
 	calculateSuggestedTasks,
 	getEffectiveDifficulty,
 	toEnergyTask,
 	toScheduleBlocks,
-} from '$lib/business/model/metric/calculation';
+} from '#lib/business/model/metric/calculation.ts';
 import {
 	calculateEnergyDraftImpact,
 	type EnergyDraftImpact,
-} from '$lib/business/model/metric/energy-draft-impact';
-import { mapEffort } from '$lib/business/model/zenith';
-import { applyCausalWindow } from '$lib/business/model/causal-window';
+} from '#lib/business/model/metric/energy-draft-impact.ts';
+import { mapEffort } from '#lib/business/model/zenith.ts';
+import { applyCausalWindow } from '#lib/business/model/causal-window.ts';
 import {
 	keepDayFirstDrainRows,
 	toCognitiveDrainObservations,
 	toPhysicalDrainObservations,
 	toRestObservations,
-} from '$lib/business/model/energy-calibration';
-import { FIT_DECIMALS } from '$lib/business/utils/energy-fit-bounds';
+} from '#lib/business/model/energy-calibration.ts';
+import { FIT_DECIMALS } from '#lib/business/utils/energy-fit-bounds.ts';
 
 const CONTEXT_KEY = Symbol();
 const roundFit = (x: number) => Math.round(x * 10 ** FIT_DECIMALS) / 10 ** FIT_DECIMALS;

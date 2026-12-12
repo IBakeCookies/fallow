@@ -6,11 +6,11 @@
 	   act on it is the form beside it. */
 
 	import { onMount } from 'svelte';
-	import * as m from '$lib/paraglide/messages.js';
-	import type { DraftChange, DraftImpact } from '$lib/business/model/metric/draft-impact';
-	import type { NextTaskSuggestion } from '$lib/business/model/metric/next-task-suggestion';
-	import type { TitleRating } from '$lib/business/model/title-memory';
-	import { cn } from '$lib/presentation/utils';
+	import * as m from '#lib/paraglide/messages.js';
+	import type { DraftChange, DraftImpact } from '#lib/business/model/metric/draft-impact.ts';
+	import type { NextTaskSuggestion } from '#lib/business/model/metric/next-task-suggestion.ts';
+	import type { TitleRating } from '#lib/business/model/title-memory.ts';
+	import { cn } from '#lib/presentation/utils/index.ts';
 	import {
 		AXIS_BAND,
 		BAND_BAR_CLASS,
@@ -18,11 +18,11 @@
 		type Band,
 		bandLabel,
 		getBandFlowReached,
-	} from '$lib/presentation/utils/band';
-	import { formatDuration } from '$lib/presentation/utils/duration-format';
-	import { formatDecimals } from '$lib/presentation/utils/number-format';
-	import { describeDraftCost } from '$lib/presentation/utils/draft-cost-descriptor';
-	import StatTile from '$lib/presentation/component/stat-tile.svelte';
+	} from '#lib/presentation/utils/band.ts';
+	import { formatDuration } from '#lib/presentation/utils/duration-format.ts';
+	import { formatDecimals } from '#lib/presentation/utils/number-format.ts';
+	import { describeDraftCost } from '#lib/presentation/utils/draft-cost-descriptor.ts';
+	import StatTile from '#lib/presentation/component/stat-tile.svelte';
 
 	interface Props {
 		/** `null` while the draft is unnamed — an unnamed task is not priced. */

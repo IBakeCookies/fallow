@@ -97,8 +97,8 @@ Each exists because it was broken before. The statement is here; the argument
 is in the layer that owns it.
 
 **R1 — Layers point one way: presentation → business → data.** `presentation`
-(and `src/routes`) never imports `$lib/data/*`; persisted types come from
-`$lib/business/type`. `business` never imports `$lib/presentation/*` —
+(and `src/routes`) never imports `#lib/data/*`; persisted types come from
+`#lib/business/type`. `business` never imports `#lib/presentation/*` —
 including the toast API, which a store takes as an injected thunk. `data` never
 imports upward; model defaults a migration needs are passed in as parameters.
 `src/lib/logger.ts` sits below all three and is the only file allowed to touch
@@ -155,7 +155,7 @@ directly. Tiers, validators and the two repairs:
 
 **R5 — Business code does not import SvelteKit routing.** Stores take what they
 need as arguments — the viewed day, both appearance snapshots — so they stay
-testable without module mocks. `$app/environment`'s `browser` is fine where a
+testable without module mocks. `$app/env`'s `browser` is fine where a
 module really runs in both places, but **never inside an `$effect`**.
 [business/AGENTS.md](src/lib/business/AGENTS.md).
 
@@ -219,12 +219,11 @@ abbreviations, boolean prefixes and import order:
 - Named exports only; default exports are for Svelte components. Enforced by
   `no-restricted-syntax` on `ExportDefaultDeclaration`; root `*.config.{js,ts}`
   and `.storybook/` are exempt because their tool dictates the default export.
-- Import through `$lib`, never a relative path — including a sibling. Four
-  exemptions, each because the alias genuinely does not resolve: `./$types`
-  (generated per route by `svelte-kit sync`), `e2e/` (Playwright has no Vite
-  aliases), `.storybook/` and `eval/` (outside `src`, and `eval/` is a Node CLI
-  Vite never loads). `component/ui/` is exempt too, for a different reason:
-  `shadcn add` rewrites those barrels relative.
+- Import through `#lib` (a `package.json` `imports` entry, so with the file
+  extension), never a relative path — including a sibling. Four exemptions:
+  `./$types` (generated per route by `svelte-kit sync`, no alias), `e2e/`,
+  `.storybook/` and `eval/`. `component/ui/` is exempt
+  too, for a different reason: `shadcn add` rewrites those barrels relative.
 - `const` over `let`. Early returns over nested `if`.
 - One responsibility per function. A function that _does_ something is an
   **action**; one that _reacts_ is a **handler**, named `onClick`,

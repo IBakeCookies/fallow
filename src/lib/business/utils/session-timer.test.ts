@@ -9,7 +9,7 @@ import {
 	sanitizeSessionTimer,
 	stopTimer,
 	suggestTargetMinutes,
-} from '$lib/business/utils/session-timer';
+} from '#lib/business/utils/session-timer.ts';
 
 const TODAY = '2026-08-22';
 const START = 1_800_000_000_000;

@@ -38,10 +38,10 @@ import {
 	DEFAULT_ENERGY_PARAMS,
 	evaluateSchedule,
 	optimizeSchedule,
-} from '$lib/business/model/zenith-energy';
-import { toEnergyTask } from '$lib/business/model/metric/calculation';
-import type { EnergyParams, EnergyTaskInput } from '$lib/business/model/zenith-energy';
-import type { Task } from '$lib/data/type';
+} from '#lib/business/model/zenith-energy.ts';
+import { toEnergyTask } from '#lib/business/model/metric/calculation.ts';
+import type { EnergyParams, EnergyTaskInput } from '#lib/business/model/zenith-energy.ts';
+import type { Task } from '#lib/data/type/index.ts';
 
 function mulberry32(seed: number): () => number {
 	let a = seed;

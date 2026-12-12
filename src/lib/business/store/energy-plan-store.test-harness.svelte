@@ -1,14 +1,14 @@
 <script lang="ts">
 	// Test-only host: the store needs a component context ($effect), and unmounting
 	// this host is leaving `/energy`.
-	import { EnergyPlanStore } from '$lib/business/store/energy-plan-store.svelte';
+	import { EnergyPlanStore } from '#lib/business/store/energy-plan-store.svelte.ts';
 	import {
 		mockObservations,
 		mockSession,
-	} from '$lib/business/store/layout-store-mock.test-utils.svelte';
-	import type { EnergyLabStore } from '$lib/business/store/energy-lab-store.svelte';
-	import type { SessionStore } from '$lib/business/store/session-store.svelte';
-	import type { EnergyObservationStore } from '$lib/business/store/energy-observation-store.svelte';
+	} from '#lib/business/store/layout-store-mock.test-utils.svelte.ts';
+	import type { EnergyLabStore } from '#lib/business/store/energy-lab-store.svelte.ts';
+	import type { SessionStore } from '#lib/business/store/session-store.svelte.ts';
+	import type { EnergyObservationStore } from '#lib/business/store/energy-observation-store.svelte.ts';
 
 	let {
 		lab,

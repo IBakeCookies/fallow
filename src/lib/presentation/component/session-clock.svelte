@@ -3,11 +3,11 @@
 	import Play from '@lucide/svelte/icons/play';
 	import Square from '@lucide/svelte/icons/square';
 	import X from '@lucide/svelte/icons/x';
-	import * as m from '$lib/paraglide/messages.js';
-	import { formatDuration } from '$lib/presentation/utils/duration-format';
-	import { playAlarmSound } from '$lib/presentation/utils/alarm-sound';
-	import { showToast, showUndoToast } from '$lib/presentation/utils/toast';
-	import { cn } from '$lib/presentation/utils';
+	import * as m from '#lib/paraglide/messages.js';
+	import { formatDuration } from '#lib/presentation/utils/duration-format.ts';
+	import { playAlarmSound } from '#lib/presentation/utils/alarm-sound.ts';
+	import { showToast, showUndoToast } from '#lib/presentation/utils/toast.ts';
+	import { cn } from '#lib/presentation/utils/index.ts';
 	import {
 		getElapsedMinutes,
 		getRemainingMinutes,
@@ -17,9 +17,9 @@
 		setTarget,
 		stopTimer,
 		type SessionTimer,
-	} from '$lib/business/utils/session-timer';
-	import { Button } from '$lib/presentation/component/ui/button';
-	import { NumberInput } from '$lib/presentation/component/ui/number-input';
+	} from '#lib/business/utils/session-timer.ts';
+	import { Button } from '#lib/presentation/component/ui/button/index.ts';
+	import { NumberInput } from '#lib/presentation/component/ui/number-input/index.ts';
 
 	interface Props {
 		today: string;

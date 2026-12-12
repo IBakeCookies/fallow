@@ -36,7 +36,7 @@ import {
 	mapEffort,
 	optimalStoppingX,
 	productivity,
-} from '$lib/business/model/zenith';
+} from '#lib/business/model/zenith.ts';
 
 /** The r-cap (AMPLITUDE_RATIO_CAP is module-private in zenith.ts). */
 const AMPLITUDE_RATIO_CAP = 0.9;

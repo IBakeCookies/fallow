@@ -6,48 +6,48 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { flushSync } from 'svelte';
-import LabHarness from '$lib/business/store/energy-lab-store.test-harness.svelte';
-import Harness from '$lib/business/store/energy-plan-store.test-harness.svelte';
+import LabHarness from '#lib/business/store/energy-lab-store.test-harness.svelte';
+import Harness from '#lib/business/store/energy-plan-store.test-harness.svelte';
 import {
 	drainRecord,
 	mockClock,
 	mockObservations,
 	mockSession,
 	restRecord,
-} from '$lib/business/store/layout-store-mock.test-utils.svelte';
-import * as settingsRepository from '$lib/data/repository/settings-repository';
-import * as sessionHistory from '$lib/business/session-history';
-import type { EnergyLabStore } from '$lib/business/store/energy-lab-store.svelte';
-import type { EnergyPlanStore } from '$lib/business/store/energy-plan-store.svelte';
-import type { Task } from '$lib/business/type';
+} from '#lib/business/store/layout-store-mock.test-utils.svelte.ts';
+import * as settingsRepository from '#lib/data/repository/settings-repository.ts';
+import * as sessionHistory from '#lib/business/session-history.ts';
+import type { EnergyLabStore } from '#lib/business/store/energy-lab-store.svelte.ts';
+import type { EnergyPlanStore } from '#lib/business/store/energy-plan-store.svelte.ts';
+import type { Task } from '#lib/business/type/index.ts';
 import {
 	DEFAULT_ENERGY_PARAMS,
 	fitDrainRate,
 	optimizeSchedule,
-} from '$lib/business/model/zenith-energy';
-import type * as ZenithEnergy from '$lib/business/model/zenith-energy';
+} from '#lib/business/model/zenith-energy.ts';
+import type * as ZenithEnergy from '#lib/business/model/zenith-energy.ts';
 import {
 	calculateSuggestedTasks,
 	getEffectiveDifficulty,
 	toEnergyTask,
-} from '$lib/business/model/metric/calculation';
-import type { DraftTask } from '$lib/business/model/metric/draft-impact';
-import { calculateEnergyDraftImpact } from '$lib/business/model/metric/energy-draft-impact';
-import { mapEffort } from '$lib/business/model/zenith';
-import { toCognitiveDrainObservations } from '$lib/business/model/energy-calibration';
+} from '#lib/business/model/metric/calculation.ts';
+import type { DraftTask } from '#lib/business/model/metric/draft-impact.ts';
+import { calculateEnergyDraftImpact } from '#lib/business/model/metric/energy-draft-impact.ts';
+import { mapEffort } from '#lib/business/model/zenith.ts';
+import { toCognitiveDrainObservations } from '#lib/business/model/energy-calibration.ts';
 
-vi.mock('$lib/data/repository/settings-repository', () => ({
+vi.mock('#lib/data/repository/settings-repository.ts', () => ({
 	ENERGY_PARAMS_SETTING: 'energyParams',
 	$readSetting: vi.fn(async () => undefined),
 	$updateSetting: vi.fn(async () => {}),
 }));
 
-vi.mock('$lib/business/session-history', () => ({
+vi.mock('#lib/business/session-history.ts', () => ({
 	readStopObservations: vi.fn(async () => []),
 }));
 
 // Passthrough; the off-page tests only count the solves.
-vi.mock('$lib/business/model/zenith-energy', async (importOriginal) => {
+vi.mock('#lib/business/model/zenith-energy.ts', async (importOriginal) => {
 	const mod = await importOriginal<typeof ZenithEnergy>();
 
 	return {
@@ -58,8 +58,8 @@ vi.mock('$lib/business/model/zenith-energy', async (importOriginal) => {
 
 // The Lab reads the wall clock through `liveNow` (beside `liveToday`), so the
 // spec owns it: `mockClock.now` is what the store sees, reactive, resting at 0.
-vi.mock('$lib/business/state/today.svelte', async () => {
-	const { mockClock } = await import('$lib/business/store/layout-store-mock.test-utils.svelte');
+vi.mock('#lib/business/state/today.svelte.ts', async () => {
+	const { mockClock } = await import('#lib/business/store/layout-store-mock.test-utils.svelte.ts');
 
 	return {
 		liveToday: {

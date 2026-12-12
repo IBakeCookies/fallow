@@ -4,12 +4,12 @@
 	   four-point gap as a landslide. Both fills are neutral: a low match says the
 	   planner was wrong as readily as that the user strayed. */
 
-	import type { PlanAudit } from '$lib/business/model/plan-audit';
-	import type { MetricTrack as Track } from '$lib/presentation/type';
-	import * as m from '$lib/paraglide/messages.js';
-	import MetricTrack from '$lib/presentation/component/metric-track.svelte';
-	import { formatDecimals } from '$lib/presentation/utils/number-format';
-	import { adherenceVerdict } from '$lib/presentation/utils/plan-audit-descriptor';
+	import type { PlanAudit } from '#lib/business/model/plan-audit.ts';
+	import type { MetricTrack as Track } from '#lib/presentation/type/index.ts';
+	import * as m from '#lib/paraglide/messages.js';
+	import MetricTrack from '#lib/presentation/component/metric-track.svelte';
+	import { formatDecimals } from '#lib/presentation/utils/number-format.ts';
+	import { adherenceVerdict } from '#lib/presentation/utils/plan-audit-descriptor.ts';
 
 	interface Props {
 		audit: PlanAudit;

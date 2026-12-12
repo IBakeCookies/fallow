@@ -15,22 +15,22 @@ import type {
 	PlanAdvice,
 	SwitchCostPrice,
 	UnfundedTask,
-} from '$lib/business/model/metric/plan-advice';
-import type { DeferDestination } from '$lib/business/model/metric/defer-destination';
-import * as m from '$lib/paraglide/messages.js';
-import type { DailyQuadrant } from '$lib/business/model/metric/calculation';
+} from '#lib/business/model/metric/plan-advice.ts';
+import type { DeferDestination } from '#lib/business/model/metric/defer-destination.ts';
+import * as m from '#lib/paraglide/messages.js';
+import type { DailyQuadrant } from '#lib/business/model/metric/calculation.ts';
 import {
 	AXIS_BAND,
 	energyBalanceReading,
 	isOutOfBand,
 	type Band,
-} from '$lib/presentation/utils/band';
-import { formatDuration } from '$lib/presentation/utils/duration-format';
+} from '#lib/presentation/utils/band.ts';
+import { formatDuration } from '#lib/presentation/utils/duration-format.ts';
 import {
 	formatDecimals,
 	formatHours,
 	formatSignedPercent,
-} from '$lib/presentation/utils/number-format';
+} from '#lib/presentation/utils/number-format.ts';
 
 /**
  * How many frontier options a row shows. A constant and not a parameter: the one

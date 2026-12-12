@@ -1,8 +1,8 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect, within } from 'storybook/test';
-	import type { ModelRow } from '$lib/presentation/utils/calibration-descriptor';
-	import ModelParameterTable from '$lib/presentation/component/model-parameter-table.svelte';
+	import type { ModelRow } from '#lib/presentation/utils/calibration-descriptor.ts';
+	import ModelParameterTable from '#lib/presentation/component/model-parameter-table.svelte';
 
 	/* Shaped as `calibrationRows` returns it: every row fitted and off its default,
 	   with a three-day history — so a cell printing the wrong one of the two

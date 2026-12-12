@@ -23,15 +23,15 @@ import {
 	calculateBottleneckTask,
 	calculateHumanCapacity,
 	calculateSuggestedTasks,
-} from '$lib/business/model/metric/calculation';
+} from '#lib/business/model/metric/calculation.ts';
 import {
 	averageProductivity,
 	calculateTaskParams,
 	optimalStoppingX,
 	DEFAULT_CAPACITY_POOLS,
 	DEFAULT_USER_CONSTANTS,
-} from '$lib/business/model/zenith';
-import type { Task } from '$lib/data/type';
+} from '#lib/business/model/zenith.ts';
+import type { Task } from '#lib/data/type/index.ts';
 
 /** Seeded so a quoted number can be reproduced, not just re-rolled. */
 function mulberry32(seed: number): () => number {

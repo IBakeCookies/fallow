@@ -5,7 +5,10 @@
 	"license": "AGPL-3.0-only",
 	"type": "module",
 	"engines": {
-		"node": ">=22 <25"
+		"node": ">=22.17 <25"
+	},
+	"imports": {
+		"#lib/*": "./src/lib/*"
 	},
 	"scripts": {
 		"dev": "vite dev",
@@ -44,9 +47,9 @@
 		"@storybook/addon-svelte-csf": "^5.1.2",
 		"@storybook/addon-vitest": "^10.6.10",
 		"@storybook/sveltekit": "^10.6.10",
-		"@sveltejs/adapter-node": "^5.5.8",
-		"@sveltejs/adapter-vercel": "^6.3.5",
-		"@sveltejs/kit": "^2.70.4",
+		"@sveltejs/adapter-node": "^6.0.0",
+		"@sveltejs/adapter-vercel": "^7.0.0",
+		"@sveltejs/kit": "^3.1.1",
 		"@sveltejs/vite-plugin-svelte": "^7.1.2",
 		"@tailwindcss/forms": "^0.5.11",
 		"@tailwindcss/typography": "^0.5.19",
@@ -70,7 +73,7 @@
 		"prettier-plugin-tailwindcss": "^0.8.0",
 		"shadcn-svelte": "^1.4.1",
 		"storybook": "^10.6.10",
-		"svelte": "^5.56.1",
+		"svelte": "^5.57.1",
 		"svelte-check": "^4.6.0",
 		"svelte-sonner": "^1.1.1",
 		"tailwind-merge": "^3.6.0",
@@ -94,8 +97,8 @@
 		"@tailwindcss/typography": {
 			"postcss-selector-parser": "^6.1.5"
 		},
-		"@sveltejs/kit": {
-			"cookie": "^0.7.2"
+		"@vercel/analytics": {
+			"@sveltejs/kit": "$@sveltejs/kit"
 		}
 	}
 }

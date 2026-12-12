@@ -1,11 +1,11 @@
 <script lang="ts">
-	import * as m from '$lib/paraglide/messages.js';
-	import { cn } from '$lib/presentation/utils';
-	import { Button } from '$lib/presentation/component/ui/button';
-	import MustDoToggle from '$lib/presentation/component/must-do-toggle.svelte';
+	import * as m from '#lib/paraglide/messages.js';
+	import { cn } from '#lib/presentation/utils/index.ts';
+	import { Button } from '#lib/presentation/component/ui/button/index.ts';
+	import MustDoToggle from '#lib/presentation/component/must-do-toggle.svelte';
 	import TaskFormFields, {
 		type TaskEdit,
-	} from '$lib/presentation/component/task-form-fields.svelte';
+	} from '#lib/presentation/component/task-form-fields.svelte';
 
 	interface Props {
 		seed: TaskEdit;

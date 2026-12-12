@@ -10,8 +10,11 @@ const { env } = vi.hoisted(() => ({
 	env: {} as Record<string, string | undefined>,
 }));
 
-vi.mock('$env/dynamic/public', () => ({
-	env,
+// A getter, so each test's assignment below reaches the endpoint's import.
+vi.mock('$app/env/public', () => ({
+	get PUBLIC_SITE_URL() {
+		return env.PUBLIC_SITE_URL;
+	},
 }));
 
 const { GET: robots } = await import('./robots.txt/+server');

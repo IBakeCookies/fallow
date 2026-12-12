@@ -12,15 +12,20 @@
  * here — R5 forbids routing imports in `business`, not in `presentation`.
  */
 
-import type { WeekStart } from '$lib/business/utils/date';
+import type { WeekStart } from '#lib/business/utils/date.ts';
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
-import { extractLocaleFromUrl, getLocale, localizeHref, type Locale } from '$lib/paraglide/runtime';
+import {
+	extractLocaleFromUrl,
+	getLocale,
+	localizeHref,
+	type Locale,
+} from '#lib/paraglide/runtime.js';
 
 /** The active locale as a reactive source (read `.value` in $derived/$effect). */
 export const activeLocale = {
 	get value(): Locale {
-		return extractLocaleFromUrl(page.url) ?? getLocale();
+		return extractLocaleFromUrl(page.url.href) ?? getLocale();
 	},
 };
 

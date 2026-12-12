@@ -1,11 +1,14 @@
 <script lang="ts">
-	import * as m from '$lib/paraglide/messages.js';
+	import * as m from '#lib/paraglide/messages.js';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
-	import type { AdviceDisplay, AdviceFact } from '$lib/presentation/utils/plan-advice-descriptor';
-	import { BAND_TEXT_CLASS, bandLabel, type Band } from '$lib/presentation/utils/band';
-	import { Button } from '$lib/presentation/component/ui/button';
-	import MetricLabel from '$lib/presentation/component/metric-label.svelte';
-	import { cn } from '$lib/presentation/utils';
+	import type {
+		AdviceDisplay,
+		AdviceFact,
+	} from '#lib/presentation/utils/plan-advice-descriptor.ts';
+	import { BAND_TEXT_CLASS, bandLabel, type Band } from '#lib/presentation/utils/band.ts';
+	import { Button } from '#lib/presentation/component/ui/button/index.ts';
+	import MetricLabel from '#lib/presentation/component/metric-label.svelte';
+	import { cn } from '#lib/presentation/utils/index.ts';
 
 	interface Props {
 		/** Null until the user asks: the search costs a full solve per candidate. */

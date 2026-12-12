@@ -38,11 +38,11 @@ import {
 	calculateTaskPlan,
 	calculateZenithGain,
 	type SuggestedTask,
-} from '$lib/business/model/metric/calculation';
-import { AXIS_BAND } from '$lib/presentation/utils/band';
-import { DEFAULT_CAPACITY_POOLS, DEFAULT_USER_CONSTANTS } from '$lib/business/model/zenith';
-import { DEFAULT_ENERGY_PARAMS } from '$lib/business/model/zenith-energy';
-import type { Task } from '$lib/data/type';
+} from '#lib/business/model/metric/calculation.ts';
+import { AXIS_BAND } from '#lib/presentation/utils/band.ts';
+import { DEFAULT_CAPACITY_POOLS, DEFAULT_USER_CONSTANTS } from '#lib/business/model/zenith.ts';
+import { DEFAULT_ENERGY_PARAMS } from '#lib/business/model/zenith-energy.ts';
+import type { Task } from '#lib/data/type/index.ts';
 
 function mulberry32(seed: number): () => number {
 	let a = seed;

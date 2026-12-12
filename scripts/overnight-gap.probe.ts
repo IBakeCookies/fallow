@@ -178,27 +178,30 @@ import { describe, expect, it } from 'vitest';
 import {
 	RESERVOIR_CYCLE_HOURS,
 	seedMorningReservoirs,
-} from '$lib/business/model/energy-calibration';
+} from '#lib/business/model/energy-calibration.ts';
 import {
 	DEFAULT_ENERGY_PARAMS,
 	simulateReservoirs,
 	type EnergyParams,
 	type ScheduleBlock,
-} from '$lib/business/model/zenith-energy';
-import { RECOVERY_FIT_MIN } from '$lib/business/utils/energy-fit-bounds';
+} from '#lib/business/model/zenith-energy.ts';
+import { RECOVERY_FIT_MIN } from '#lib/business/utils/energy-fit-bounds.ts';
 import {
 	DEFAULT_CAPACITY_POOLS,
 	DEFAULT_SWITCH_COST,
 	DEFAULT_USER_CONSTANTS,
-} from '$lib/business/model/zenith';
+} from '#lib/business/model/zenith.ts';
 import {
 	calculateDailyMetrics,
 	type DailyMetricsInput,
-} from '$lib/business/model/metric/daily-metrics';
-import { calculateDraftImpact } from '$lib/business/model/metric/draft-impact';
-import { suggestPlanAdjustments, type AdviceLever } from '$lib/business/model/metric/plan-advice';
-import { buildAdviceDisplay } from '$lib/presentation/utils/plan-advice-descriptor';
-import type { DrainObservationRecord, Task } from '$lib/data/type';
+} from '#lib/business/model/metric/daily-metrics.ts';
+import { calculateDraftImpact } from '#lib/business/model/metric/draft-impact.ts';
+import {
+	suggestPlanAdjustments,
+	type AdviceLever,
+} from '#lib/business/model/metric/plan-advice.ts';
+import { buildAdviceDisplay } from '#lib/presentation/utils/plan-advice-descriptor.ts';
+import type { DrainObservationRecord, Task } from '#lib/data/type/index.ts';
 
 const MS_PER_HOUR = 3_600_000;
 const BASE_SEED = 0x41_9a_c3;

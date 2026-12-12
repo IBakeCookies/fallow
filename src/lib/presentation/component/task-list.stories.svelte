@@ -1,10 +1,10 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect, fn, within } from 'storybook/test';
-	import { getTaskNature, type SuggestedTask } from '$lib/business/model/metric/calculation';
-	import TaskList from '$lib/presentation/component/task-list.svelte';
-	import { buildDayTimeline } from '$lib/presentation/utils/day-timeline';
-	import type { RowMeasurements } from '$lib/presentation/utils/measurement-editor.svelte';
+	import { getTaskNature, type SuggestedTask } from '#lib/business/model/metric/calculation.ts';
+	import TaskList from '#lib/presentation/component/task-list.svelte';
+	import { buildDayTimeline } from '#lib/presentation/utils/day-timeline.ts';
+	import type { RowMeasurements } from '#lib/presentation/utils/measurement-editor.svelte.ts';
 
 	const task = (id: number, title: string, overrides: Partial<SuggestedTask> = {}) => {
 		const base = {

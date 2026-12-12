@@ -1,13 +1,13 @@
 <script lang="ts">
-	import * as m from '$lib/paraglide/messages.js';
-	import { cn } from '$lib/presentation/utils';
-	import * as Tooltip from '$lib/presentation/component/ui/tooltip';
-	import MeasurementFormActions from '$lib/presentation/component/measurement-form-actions.svelte';
+	import * as m from '#lib/paraglide/messages.js';
+	import { cn } from '#lib/presentation/utils/index.ts';
+	import * as Tooltip from '#lib/presentation/component/ui/tooltip/index.ts';
+	import MeasurementFormActions from '#lib/presentation/component/measurement-form-actions.svelte';
 	import {
 		MEASUREMENT_FORM_CLASS,
 		MEASUREMENT_MINUTES_CLASS,
 		RATING_INPUT_CLASS,
-	} from '$lib/presentation/utils/measurement-prompt';
+	} from '#lib/presentation/utils/measurement-prompt.ts';
 
 	/** The five numbers a break is, as this form holds them — minutes on the way in,
 	 *  hours on the way out, since MATH.md §8.9 fits r in hours. */

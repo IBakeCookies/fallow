@@ -1,10 +1,10 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect, within } from 'storybook/test';
-	import type { DraftImpact } from '$lib/business/model/metric/draft-impact';
-	import type { NextTaskSuggestion } from '$lib/business/model/metric/next-task-suggestion';
-	import { BAND_BAR_CLASS } from '$lib/presentation/utils/band';
-	import TaskFormPreview from '$lib/presentation/component/task-form-preview.svelte';
+	import type { DraftImpact } from '#lib/business/model/metric/draft-impact.ts';
+	import type { NextTaskSuggestion } from '#lib/business/model/metric/next-task-suggestion.ts';
+	import { BAND_BAR_CLASS } from '#lib/presentation/utils/band.ts';
+	import TaskFormPreview from '#lib/presentation/component/task-form-preview.svelte';
 
 	/* Shaped as `calculateDraftImpact` returns it: a physical draft joining a day
 	   that already leans on its cognitive pool. */

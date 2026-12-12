@@ -8,8 +8,8 @@
  * badge follows a locale switch.
  */
 
-import * as m from '$lib/paraglide/messages.js';
-import type { SuggestedTask } from '$lib/business/model/metric/calculation';
+import * as m from '#lib/paraglide/messages.js';
+import type { SuggestedTask } from '#lib/business/model/metric/calculation.ts';
 
 export type TaskNature = SuggestedTask['nature'];
 

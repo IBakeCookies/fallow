@@ -32,7 +32,7 @@ import {
 	fitUserConstants,
 	phiParameterStd,
 	type FlowObservation,
-} from '$lib/business/model/zenith';
+} from '#lib/business/model/zenith.ts';
 
 /** Wide enough that no allocation is budget-limited: the stop time is the point. */
 const UNCONSTRAINED_BUDGET = 8;

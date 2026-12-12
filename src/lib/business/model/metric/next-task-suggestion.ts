@@ -10,13 +10,13 @@
  * reads the objective the plan is actually sorted by.
  */
 
-import type { TitleRating } from '$lib/business/model/title-memory';
-import { normalizeTitle } from '$lib/business/utils/title';
-import { prependDraft } from '$lib/business/model/metric/draft-impact';
+import type { TitleRating } from '#lib/business/model/title-memory.ts';
+import { normalizeTitle } from '#lib/business/utils/title.ts';
+import { prependDraft } from '#lib/business/model/metric/draft-impact.ts';
 import {
 	calculateDailyMetrics,
 	type DailyMetricsInput,
-} from '$lib/business/model/metric/daily-metrics';
+} from '#lib/business/model/metric/daily-metrics.ts';
 
 export interface NextTaskSuggestion {
 	rating: TitleRating;

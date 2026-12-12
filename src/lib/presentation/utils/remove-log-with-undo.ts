@@ -1,9 +1,9 @@
-import type { Undo } from '$lib/business/type';
-import type { SessionStore } from '$lib/business/store/session-store.svelte';
-import type { EnergyObservationStore } from '$lib/business/store/energy-observation-store.svelte';
-import type { LogKind } from '$lib/presentation/utils/log-history';
-import { showUndoToast } from '$lib/presentation/utils/toast';
-import * as m from '$lib/paraglide/messages.js';
+import type { Undo } from '#lib/business/type/index.ts';
+import type { SessionStore } from '#lib/business/store/session-store.svelte.ts';
+import type { EnergyObservationStore } from '#lib/business/store/energy-observation-store.svelte.ts';
+import type { LogKind } from '#lib/presentation/utils/log-history.ts';
+import { showUndoToast } from '#lib/presentation/utils/toast.ts';
+import * as m from '#lib/paraglide/messages.js';
 
 /**
  * Drop one measurement now and offer it back while the toast lives — the ✕ on the

@@ -15,9 +15,9 @@ import type {
 	DrainObservationRecord,
 	RestObservationRecord,
 	Task,
-} from '$lib/data/type';
-import { addDays } from '$lib/business/utils/date';
-import { seedMorningReservoirs } from '$lib/business/model/energy-calibration';
+} from '#lib/data/type/index.ts';
+import { addDays } from '#lib/business/utils/date.ts';
+import { seedMorningReservoirs } from '#lib/business/model/energy-calibration.ts';
 import {
 	type DailyQuadrant,
 	type SuggestedTask,
@@ -28,15 +28,15 @@ import {
 	calculateCompletionRate,
 	calculateDailyQuadrant,
 	calculateYieldIndex,
-} from '$lib/business/model/metric/calculation';
-import type { EnergyParams } from '$lib/business/model/zenith-energy';
+} from '#lib/business/model/metric/calculation.ts';
+import type { EnergyParams } from '#lib/business/model/zenith-energy.ts';
 import {
 	DEFAULT_CAPACITY_POOLS,
 	DEFAULT_USER_CONSTANTS,
 	type CapacityPools,
 	type FitPosterior,
 	type UserConstants,
-} from '$lib/business/model/zenith';
+} from '#lib/business/model/zenith.ts';
 
 export type DaySummary = {
 	date: string;

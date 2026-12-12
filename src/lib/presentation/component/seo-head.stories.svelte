@@ -1,6 +1,6 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
-	import SeoHead from '$lib/presentation/component/seo-head.svelte';
+	import SeoHead from '#lib/presentation/component/seo-head.svelte';
 
 	const { Story } = defineMeta({
 		title: 'Component/SEO Head',

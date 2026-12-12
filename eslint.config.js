@@ -9,7 +9,7 @@ import ts from 'typescript-eslint';
 
 const gitignorePath = path.resolve(import.meta.dirname, '.gitignore');
 
-// Relative imports are banned everywhere in favour of the `$lib` alias, but
+// Relative imports are banned everywhere in favour of the `#lib` alias, but
 // `no-restricted-imports` is not additive across flat-config blocks: the last
 // block that matches a file wins the whole rule. The layer-boundary blocks
 // below therefore have to re-state this alongside their own patterns.
@@ -31,7 +31,7 @@ const restrictedSyntax = [
 
 const noRelativeImports = {
 	group: ['./*', '../*', '!./$types'],
-	message: 'Import through the $lib alias, not a relative path.',
+	message: 'Import through the #lib alias, not a relative path.',
 };
 
 export default defineConfig(
@@ -75,7 +75,7 @@ export default defineConfig(
 				},
 			],
 
-			// `$lib/logger` is the only console caller; everything else goes through
+			// `#lib/logger.ts` is the only console caller; everything else goes through
 			// it, so a reporting service is one `setLogSink` call away.
 			'no-console': 'error',
 			'no-debugger': 'error',
@@ -213,9 +213,7 @@ export default defineConfig(
 		},
 	},
 	{
-		// None of these resolves `$lib`: Playwright runs the e2e specs through its
-		// own loader with no Vite aliases, .storybook sits outside `src`, and
-		// `eval/` is a Node CLI that Vite never loads at all.
+		// Exempt from the `#lib` import rule (AGENTS.md §2).
 		files: ['e2e/**', '.storybook/**', 'eval/**'],
 		rules: {
 			'no-restricted-imports': 'off',
@@ -228,6 +226,13 @@ export default defineConfig(
 				projectService: true,
 				extraFileExtensions: ['.svelte'],
 				parser: ts.parser,
+				// The parser reads runes mode from a svelte.config.js SvelteKit 3 no
+				// longer has; the build forces it in vite.config.ts.
+				svelteConfig: {
+					compilerOptions: {
+						runes: true,
+					},
+				},
 			},
 		},
 	},
@@ -255,12 +260,7 @@ export default defineConfig(
 					patterns: [
 						noRelativeImports,
 						{
-							group: [
-								'$lib/business/*',
-								'$lib/business/**',
-								'$lib/presentation/*',
-								'$lib/presentation/**',
-							],
+							regex: '^#lib/(business|presentation)/',
 							message: 'The data layer must not import from the business or presentation layers.',
 						},
 					],
@@ -277,14 +277,14 @@ export default defineConfig(
 					patterns: [
 						noRelativeImports,
 						{
-							group: ['$lib/presentation/*', '$lib/presentation/**'],
+							regex: '^#lib/presentation/',
 							message: 'The business layer must not import from the presentation layer.',
 						},
 						{
-							// R5. `$app/environment` is exempt: a module that genuinely runs
+							// R5. `$app/env` is exempt: a module that genuinely runs
 							// in both places may read `browser` — but never in an `$effect`,
 							// which no selector can see.
-							group: ['$app/*', '$app/**', '!$app/environment'],
+							group: ['$app/*', '$app/**', '!$app/env'],
 							message:
 								'Business code does not import SvelteKit routing; take what you need as an argument.',
 						},
@@ -305,9 +305,9 @@ export default defineConfig(
 					patterns: [
 						noRelativeImports,
 						{
-							group: ['$lib/data/*', '$lib/data/**'],
+							regex: '^#lib/data/',
 							message:
-								'Presentation code must go through the business layer (stores in $lib/business/store, types via $lib/business/type).',
+								'Presentation code must go through the business layer (stores in #lib/business/store, types via #lib/business/type).',
 						},
 					],
 				},
@@ -316,7 +316,7 @@ export default defineConfig(
 	},
 	{
 		// R2's other half. dependency-cruiser enforces direction — a route may not
-		// value-import `$lib/business/model/*` — but importing a store is legal, so
+		// value-import `#lib/business/model/*` — but importing a store is legal, so
 		// the logic drifts into the `$effect` rather than into the import list, and
 		// that is the half no checker was watching. An `await` or a `.then()` inside
 		// a route or component effect is that drift in its commonest form: the file
@@ -347,9 +347,9 @@ export default defineConfig(
 				{
 					patterns: [
 						{
-							group: ['$lib/data/*', '$lib/data/**'],
+							regex: '^#lib/data/',
 							message:
-								'Presentation code must go through the business layer (stores in $lib/business/store, types via $lib/business/type).',
+								'Presentation code must go through the business layer (stores in #lib/business/store, types via #lib/business/type).',
 						},
 					],
 				},

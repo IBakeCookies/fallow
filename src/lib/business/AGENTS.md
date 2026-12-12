@@ -12,7 +12,7 @@ callers. Not `utils/`: `utils/` is pure — which is what lets a route
 value-import from it (see `presentation-not-to-business-model`) and what
 nothing touching IndexedDB may claim.
 
-## R1 — never imports `$lib/presentation/*`
+## R1 — never imports `#lib/presentation/*`
 
 ### `src/lib/logger.ts` sits below all three layers
 
@@ -94,7 +94,7 @@ snapshots — the SSR payload (`data.appearance`) and `appearance.ts`'s
 that genuinely runs in both places; a store handed two snapshots reconciles
 them by precedence alone, and its spec needs no module mock to do it.
 
-`$app/environment`'s `browser` is still fine where a module really does run in
+`$app/env`'s `browser` is still fine where a module really does run in
 both (`state/today.svelte.ts`, whose getter SSR reaches). **Never inside an
 `$effect`**: effects do not run during SSR, so a `browser` guard in one is dead
 code — six were, across `SessionStore`, `EnergyLabStore` and
@@ -297,7 +297,7 @@ example day carries their own logged hours in its mid-day re-plan. The demo's
 audience has no logs.
 
 Copy comes from the caller, and the param name plus the localized href are
-`presentation/utils/demo-link.ts` (R3). Not R1 — `$lib/paraglide` sits beside the
+`presentation/utils/demo-link.ts` (R3). Not R1 — `#lib/paraglide` sits beside the
 three layers and no rule bars it here. It is the convention above: copy belongs
 to presentation, and this layer has no locale in it at all.
 

@@ -15,9 +15,9 @@
  * so `calculateDailyMetrics` would have to invent one for another day.
  */
 
-import { calculateSuggestedTasks } from '$lib/business/model/metric/calculation';
-import type { CapacityPools, FitPosterior, UserConstants } from '$lib/business/model/zenith';
-import type { Task } from '$lib/data/type';
+import { calculateSuggestedTasks } from '#lib/business/model/metric/calculation.ts';
+import type { CapacityPools, FitPosterior, UserConstants } from '#lib/business/model/zenith.ts';
+import type { Task } from '#lib/data/type/index.ts';
 
 export interface DeferDestinationInput {
 	tasks: Task[];

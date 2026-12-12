@@ -1,18 +1,18 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, cleanup } from 'vitest-browser-svelte';
 import { flushSync } from 'svelte';
-import Harness from '$lib/business/store/energy-lab-store.test-harness.svelte';
+import Harness from '#lib/business/store/energy-lab-store.test-harness.svelte';
 import {
 	drainRecord,
 	mockObservations,
 	mockSession,
 	mockClock,
-} from '$lib/business/store/layout-store-mock.test-utils.svelte';
-import * as settingsRepository from '$lib/data/repository/settings-repository';
-import * as sessionHistory from '$lib/business/session-history';
-import type { EnergyLabStore } from '$lib/business/store/energy-lab-store.svelte';
-import { AUTOSAVE_DEBOUNCE_MS } from '$lib/business/store/debounced-write.svelte';
-import { StorageStatusStore } from '$lib/business/store/storage-status.svelte';
+} from '#lib/business/store/layout-store-mock.test-utils.svelte.ts';
+import * as settingsRepository from '#lib/data/repository/settings-repository.ts';
+import * as sessionHistory from '#lib/business/session-history.ts';
+import type { EnergyLabStore } from '#lib/business/store/energy-lab-store.svelte.ts';
+import { AUTOSAVE_DEBOUNCE_MS } from '#lib/business/store/debounced-write.svelte.ts';
+import { StorageStatusStore } from '#lib/business/store/storage-status.svelte.ts';
 import {
 	adviseStop,
 	DEFAULT_ENERGY_PARAMS,
@@ -22,22 +22,22 @@ import {
 	type ScheduleBlock,
 	type StopAdvice,
 	type StopObservation,
-} from '$lib/business/model/zenith-energy';
-import type * as ZenithEnergy from '$lib/business/model/zenith-energy';
-import { toEnergyTask } from '$lib/business/model/metric/calculation';
+} from '#lib/business/model/zenith-energy.ts';
+import type * as ZenithEnergy from '#lib/business/model/zenith-energy.ts';
+import { toEnergyTask } from '#lib/business/model/metric/calculation.ts';
 
-vi.mock('$lib/data/repository/settings-repository', () => ({
+vi.mock('#lib/data/repository/settings-repository.ts', () => ({
 	ENERGY_PARAMS_SETTING: 'energyParams',
 	$readSetting: vi.fn(async () => undefined),
 	$updateSetting: vi.fn(async () => {}),
 }));
 
-vi.mock('$lib/business/session-history', () => ({
+vi.mock('#lib/business/session-history.ts', () => ({
 	readStopObservations: vi.fn(async () => []),
 }));
 
 // Passthrough; the off-page tests only count the solves.
-vi.mock('$lib/business/model/zenith-energy', async (importOriginal) => {
+vi.mock('#lib/business/model/zenith-energy.ts', async (importOriginal) => {
 	const mod = await importOriginal<typeof ZenithEnergy>();
 
 	return {
@@ -48,8 +48,8 @@ vi.mock('$lib/business/model/zenith-energy', async (importOriginal) => {
 
 // The Lab reads the wall clock through `liveNow` (beside `liveToday`), so the
 // spec owns it: `mockClock.now` is what the store sees, reactive, resting at 0.
-vi.mock('$lib/business/state/today.svelte', async () => {
-	const { mockClock } = await import('$lib/business/store/layout-store-mock.test-utils.svelte');
+vi.mock('#lib/business/state/today.svelte.ts', async () => {
+	const { mockClock } = await import('#lib/business/store/layout-store-mock.test-utils.svelte.ts');
 
 	return {
 		liveToday: {

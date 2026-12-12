@@ -1,7 +1,7 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect, fn } from 'storybook/test';
-	import SegmentedToggle from '$lib/presentation/component/segmented-toggle.svelte';
+	import SegmentedToggle from '#lib/presentation/component/segmented-toggle.svelte';
 
 	const { Story } = defineMeta({
 		title: 'Component/Segmented Toggle',

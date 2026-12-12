@@ -7,8 +7,8 @@ import {
 	$deleteFlowObservation,
 	$deleteAllFlowObservations,
 	$restoreFlowObservation,
-} from '$lib/data/repository/flow-observation-repository';
-import type { FlowObservationRecord, Persisted } from '$lib/data/type';
+} from '#lib/data/repository/flow-observation-repository.ts';
+import type { FlowObservationRecord, Persisted } from '#lib/data/type/index.ts';
 
 function observation(
 	overrides: Partial<FlowObservationRecord> = {},

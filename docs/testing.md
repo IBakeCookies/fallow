@@ -211,15 +211,15 @@ pass" means the file you ran; do not report a green tree you never saw. A
 change is not done until the five are green, but that gate is the user's to
 run, not the agent's to narrate.
 
-Three notes on `check`. It also type-checks two things SvelteKit's generated
-tsconfig leaves out: `src/service-worker.ts`, which that config `exclude`s
-(`tsconfig.worker.json`), and `scripts/**/*.ts` with `e2e/**/*.ts`, which it
-never `include`s (`tsconfig.tooling.json`). Nothing else catches those — a probe
-importing a name its module does not export reads `undefined` under Vite's SSR
-transform rather than throwing. And `svelte.config.js` exists
-only so svelte-check and eslint compile in the same runes mode the build forces
-— `sveltekit()` takes its options inline in `vite.config.ts`, so the build
-ignores the file and says so. Keep `runes` in step across the two.
+Three notes on `check`. It also type-checks two things `tsconfig.json` leaves
+out: `src/service-worker.ts`, which it `exclude`s (`tsconfig.worker.json`), and
+`scripts/**/*.ts` with `e2e/**/*.ts`, which it never `include`s
+(`tsconfig.tooling.json`). Nothing else catches those — a probe importing a name
+its module does not export reads `undefined` under Vite's SSR transform rather
+than throwing. And runes mode is forced twice: in `sveltekit()`'s
+`compilerOptions` in `vite.config.ts`, which the build and svelte-check read,
+and in `svelteConfig` in `eslint.config.js`, which eslint-plugin-svelte reads.
+Keep `runes` in step across the two.
 
 The third is a trap in `messages/*.json`, not in code: **a message value must not
 end with `@`.** Paraglide inlines a no-input message's value into a JSDoc table
@@ -249,8 +249,8 @@ the whole tree, so format the files you touched (`npx prettier --write`) and
 never the tree.
 
 `depcheck` is the other half of R1's enforcement, and it catches what eslint
-cannot. `no-restricted-imports` in `eslint.config.js` matches the `$lib/...`
-**specifier string** — a dynamic `import('$lib/data/...')` crossing is invisible
+cannot. `no-restricted-imports` in `eslint.config.js` matches the `#lib/...`
+**specifier string** — a dynamic `import('#lib/data/...')` crossing is invisible
 to it, and a relative one only cannot hide because relative specifiers are
 banned outright. `.dependency-cruiser.cjs` resolves modules to disk; its four
 directional rules — `data-not-to-upper-layers`, `business-not-to-presentation`,
@@ -262,7 +262,7 @@ One gap worth knowing: the Svelte compiler strips `import type` before
 dependency-cruiser parses a `.svelte` file, so a type-only crossing from a
 component produces no edge to flag. Inside components that boundary is eslint's
 alone (it does flag `import type`) — hence the error severity, and hence
-persisted types coming from `$lib/business/type`.
+persisted types coming from `#lib/business/type`.
 
 `eslint .` is clean: zero errors and **zero warnings**. There is no warning
 baseline, so a warning is a regression — do not introduce one. `max-depth` is

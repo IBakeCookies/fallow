@@ -4,8 +4,8 @@ import {
 	$updateRoutine,
 	$readAllRoutines,
 	$deleteRoutine,
-} from '$lib/data/repository/routine-repository';
-import type { SavedRoutine } from '$lib/data/type';
+} from '#lib/data/repository/routine-repository.ts';
+import type { SavedRoutine } from '#lib/data/type/index.ts';
 
 function routine(id: string, name = 'Morning'): SavedRoutine {
 	return {

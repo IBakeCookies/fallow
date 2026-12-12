@@ -298,7 +298,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { getEffectiveDifficulty } from '$lib/business/model/metric/calculation';
+import { getEffectiveDifficulty } from '#lib/business/model/metric/calculation.ts';
 import {
 	DEFAULT_CAPACITY_POOLS,
 	DEFAULT_SWITCH_COST,
@@ -313,7 +313,7 @@ import {
 	fitUserConstants,
 	mapEffort,
 	mapEnjoyability,
-} from '$lib/business/model/zenith';
+} from '#lib/business/model/zenith.ts';
 
 /** The stopwatch noise floor the synthetic loggers log at (MATH.md §5). */
 const SIGMA_0 = 0.25;

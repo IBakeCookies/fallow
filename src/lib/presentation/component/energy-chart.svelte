@@ -1,8 +1,8 @@
 <script lang="ts">
-	import * as m from '$lib/paraglide/messages.js';
-	import type { TrajectoryPoint } from '$lib/business/model/zenith-energy';
-	import { cn } from '$lib/presentation/utils';
-	import { DASH, dashArray, dashGradient } from '$lib/presentation/utils/dash';
+	import * as m from '#lib/paraglide/messages.js';
+	import type { TrajectoryPoint } from '#lib/business/model/zenith-energy.ts';
+	import { cn } from '#lib/presentation/utils/index.ts';
+	import { DASH, dashArray, dashGradient } from '#lib/presentation/utils/dash.ts';
 
 	interface Props {
 		trajectory: TrajectoryPoint[];

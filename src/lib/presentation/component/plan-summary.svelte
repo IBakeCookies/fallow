@@ -1,10 +1,10 @@
 <script lang="ts">
-	import * as m from '$lib/paraglide/messages.js';
-	import { cn } from '$lib/presentation/utils';
-	import * as Tooltip from '$lib/presentation/component/ui/tooltip';
-	import { BAND_TEXT_CLASS, getBandValueVsClassic } from '$lib/presentation/utils/band';
-	import { formatDuration } from '$lib/presentation/utils/duration-format';
-	import { formatDecimals, formatSignedPercent } from '$lib/presentation/utils/number-format';
+	import * as m from '#lib/paraglide/messages.js';
+	import { cn } from '#lib/presentation/utils/index.ts';
+	import * as Tooltip from '#lib/presentation/component/ui/tooltip/index.ts';
+	import { BAND_TEXT_CLASS, getBandValueVsClassic } from '#lib/presentation/utils/band.ts';
+	import { formatDuration } from '#lib/presentation/utils/duration-format.ts';
+	import { formatDecimals, formatSignedPercent } from '#lib/presentation/utils/number-format.ts';
 
 	interface Props {
 		totalOutput: number;

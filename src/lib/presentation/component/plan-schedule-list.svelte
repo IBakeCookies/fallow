@@ -1,11 +1,11 @@
 <script lang="ts">
-	import * as m from '$lib/paraglide/messages.js';
-	import { cn } from '$lib/presentation/utils';
-	import type { EvaluatedBlock } from '$lib/business/model/zenith-energy';
-	import { formatDuration, formatOffset } from '$lib/presentation/utils/duration-format';
-	import { formatDecimals } from '$lib/presentation/utils/number-format';
-	import { FREE_EPSILON, isBlockDone } from '$lib/presentation/utils/plan-block';
-	import type { SeriesColors } from '$lib/presentation/utils/series-color';
+	import * as m from '#lib/paraglide/messages.js';
+	import { cn } from '#lib/presentation/utils/index.ts';
+	import type { EvaluatedBlock } from '#lib/business/model/zenith-energy.ts';
+	import { formatDuration, formatOffset } from '#lib/presentation/utils/duration-format.ts';
+	import { formatDecimals } from '#lib/presentation/utils/number-format.ts';
+	import { FREE_EPSILON, isBlockDone } from '#lib/presentation/utils/plan-block.ts';
+	import type { SeriesColors } from '#lib/presentation/utils/series-color.ts';
 
 	interface Props {
 		/** In schedule order; `taskId: null` is a rest block. */

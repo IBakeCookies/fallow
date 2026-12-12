@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import * as Tooltip from '$lib/presentation/component/ui/tooltip';
-	import { cn } from '$lib/presentation/utils';
+	import * as Tooltip from '#lib/presentation/component/ui/tooltip/index.ts';
+	import { cn } from '#lib/presentation/utils/index.ts';
 
 	interface Props {
 		title: string;
