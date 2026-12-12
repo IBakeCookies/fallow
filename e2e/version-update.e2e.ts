@@ -93,6 +93,24 @@ test('refocusing on the current build says nothing', async ({ page }) => {
 	await expect(updateToast(page)).toHaveCount(0);
 });
 
+test('a tab left open for hours never checks for a new build on its own', async ({ page }) => {
+	await page.clock.install();
+	await page.goto('/');
+	await refocusUntilChecked(page);
+
+	const checks: string[] = [];
+
+	page.on('request', (request) => {
+		if (request.url().includes('/_app/version.json')) checks.push(request.url());
+	});
+
+	// Past two of SvelteKit 3's default one-hour polls, overshooting the second.
+	await page.clock.fastForward('02:05:00');
+	await page.waitForTimeout(TOAST_RENDER_MS);
+
+	expect(checks).toHaveLength(0);
+});
+
 test('refocusing twice does not stack two toasts', async ({ page }) => {
 	await page.goto('/');
 	await serveNewerVersion(page);
