@@ -2,10 +2,11 @@
 	import * as m from '#lib/paraglide/messages.js';
 	import SeoHead from '#lib/presentation/component/seo-head.svelte';
 	import { getDateLocale } from '#lib/presentation/utils/locale.svelte.ts';
+	import { OPERATOR } from '#lib/presentation/utils/operator.ts';
 	import { fromISO } from '#lib/business/utils/date.ts';
 
 	// Bump this date whenever the policy's content changes.
-	const updated = fromISO('2026-09-11').toLocaleDateString(getDateLocale(), {
+	const updated = fromISO('2026-12-14').toLocaleDateString(getDateLocale(), {
 		year: 'numeric',
 		month: 'long',
 		day: 'numeric',
@@ -67,8 +68,8 @@
 		</h2>
 		<p>{m.privacy_controller_body()}</p>
 		<p class="mt-text-xs text-ty-secondary">
-			Shadi Muma<br />
-			muma.shadi@gmail.com
+			{OPERATOR.name}<br />
+			{OPERATOR.email}
 		</p>
 	</section>
 
