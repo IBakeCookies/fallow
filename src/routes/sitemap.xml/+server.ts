@@ -3,7 +3,7 @@ import { PUBLIC_SITE_URL } from '$app/env/public';
 import { baseLocale, type Locale, locales, localizeUrl } from '#lib/paraglide/runtime.js';
 
 // Indexable app pages, de-localized. Every one exists in every locale.
-const PATHS = ['/', '/analytics', '/calendar', '/energy', '/imprint', '/privacy'];
+const PATHS = ['/', '/analytics', '/calendar', '/energy', '/contact', '/privacy'];
 
 export const GET: RequestHandler = ({ url }) => {
 	const origin = (PUBLIC_SITE_URL || url.origin).replace(/\/$/, '');

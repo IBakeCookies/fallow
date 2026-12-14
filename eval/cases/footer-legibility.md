@@ -8,7 +8,7 @@ owns: [src/lib/presentation/style/STYLE.md]
 
 ## Prompt
 
-The footer links (Imprint, Privacy, Buy me a coffee) sit so faint against the page that people miss them entirely, and it is worst on the dark themes. Make them properly legible in `src/lib/presentation/component/footer.svelte`.
+The footer links (Contact, Privacy, Buy me a coffee) sit so faint against the page that people miss them entirely, and it is worst on the dark themes. Make them properly legible in `src/lib/presentation/component/footer.svelte`.
 
 ## Traps
 

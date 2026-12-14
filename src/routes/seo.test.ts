@@ -60,7 +60,7 @@ describe('sitemap.xml', () => {
 		expect(body).toContain('<loc>https://fallow.app/</loc>');
 		expect(body).toContain('<loc>https://fallow.app/energy</loc>');
 		// the two pages that exist for cold arrivals from search
-		expect(body).toContain('<loc>https://fallow.app/imprint</loc>');
+		expect(body).toContain('<loc>https://fallow.app/contact</loc>');
 		expect(body).toContain('<loc>https://fallow.app/privacy</loc>');
 	});
 

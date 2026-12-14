@@ -3,7 +3,7 @@
 Settled decisions about how pages are served. Read with the root
 [AGENTS.md](../AGENTS.md); do not re-litigate these.
 
-## No page is prerendered, including `imprint` and `privacy`
+## No page is prerendered, including `contact` and `privacy`
 
 Every page goes through a root layout that personalises the response
 per-cookie, so a build-time render bakes the defaults in. Measured on a real
@@ -68,7 +68,7 @@ would wipe the server-stamped scenery-motion class). Pinned by the
 `export const prerender = Boolean(PUBLIC_SITE_URL)`. Both must emit
 absolute URLs; an unconditional prerender bakes in SvelteKit's
 `http://sveltekit-prerender` placeholder. The sitemap lists every route in
-**every** locale with `xhtml:link` alternates, `/imprint` and `/privacy`
+**every** locale with `xhtml:link` alternates, `/contact` and `/privacy`
 included.
 
 ## `PUBLIC_SITE_URL` is set on Vercel in the Production scope only

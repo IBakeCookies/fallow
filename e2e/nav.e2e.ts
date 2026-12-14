@@ -82,26 +82,33 @@ test('the server-rendered nav marks the section and the viewed day in both local
 	expect(german).toContain('1. Jan. wird angezeigt — zurück zu heute');
 });
 
-/* § 5 DDG: the imprint (and with it the privacy policy) must be directly reachable
-   from every page — which is why the footer is in the shared layout. A page that
-   drops it is a legal defect, not a styling one. */
-test('the footer reaches the imprint and the privacy policy from a subpage', async ({ page }) => {
+test('the footer reaches the contact page and the privacy policy from a subpage', async ({
+	page,
+}) => {
 	await page.goto('/analytics');
 
 	await page
 		.getByRole('link', {
-			name: 'Imprint',
+			name: 'Contact',
 		})
 		.click();
 
 	await expect(
 		page.getByRole('heading', {
-			name: 'Imprint',
+			name: 'Contact',
 			level: 1,
 		}),
 	).toBeVisible();
 
-	await expect(page.getByText('Information pursuant to § 5 DDG')).toBeVisible();
+	await expect(
+		page.getByText('Fallow is a free, non-commercial hobby project by Shadi Muma.'),
+	).toBeVisible();
+
+	await expect(
+		page.getByRole('link', {
+			name: 'muma.shadi@gmail.com',
+		}),
+	).toHaveAttribute('href', 'mailto:muma.shadi@gmail.com');
 
 	await page
 		.getByRole('link', {
@@ -117,4 +124,19 @@ test('the footer reaches the imprint and the privacy policy from a subpage', asy
 	).toBeVisible();
 
 	await expect(page.getByText('Your data stays in your browser')).toBeVisible();
+});
+
+test('the contact page is in German under /de', async ({ page }) => {
+	await page.goto('/de/contact');
+
+	await expect(
+		page.getByRole('heading', {
+			name: 'Kontakt',
+			level: 1,
+		}),
+	).toBeVisible();
+
+	await expect(
+		page.getByText('Fallow ist ein kostenloses, nichtkommerzielles Hobbyprojekt von Shadi Muma.'),
+	).toBeVisible();
 });

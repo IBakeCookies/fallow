@@ -10,13 +10,10 @@
 
 	let { class: className }: Props = $props();
 
-	// § 5 DDG requires the imprint (and by extension the privacy policy) to be
-	// easily recognizable and directly reachable from every page — hence a
-	// footer in the shared layout rather than links on individual pages.
 	const links = [
 		{
-			href: resolve('imprint'),
-			label: () => m.footer_imprint(),
+			href: resolve('contact'),
+			label: () => m.footer_contact(),
 		},
 		{
 			href: resolve('privacy'),
