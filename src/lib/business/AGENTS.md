@@ -560,14 +560,14 @@ past day nobody planned, the carry-over for its switch cost and pools, a stored
 day's own pools or the constants for them (`#openingPools`) — so a blur that
 changes nothing declares nothing, and a branch would guard nothing. A write that
 creates an unplanned past day records that carry-over, as a created day does
-above. The one limit is storage's: `switchCost` is not optional in a stored
-session, so what carries is the cost the last stored day _ran with_, which is the
-only declaration there is.
+above. The switch cost that carries is the one the last stored day _ran with_: it is
+not optional there. And the carry-over **hears each day saved or loaded since boot**, up to
+today as the boot read is (a day on screen as midnight makes it today waits for its next save
+or load), or the next day created records an older answer over it.
 
-The same read carries the title→rating map and the tag vocabulary, which are
-**boot snapshots**: `readHistoryPrefills(today)` runs once at load, so a title
-rated or a tag typed within the session is not offered until the next load, and
-both keep the boot day's answer while another date is viewed.
+The same read carries the title→rating map and the tag vocabulary, which are **boot
+snapshots**: `readHistoryPrefills(today)` runs once at load, so a title rated or a tag typed
+since is not offered until the next one, whatever date is viewed.
 
 ### A task moves between days only via the two tomorrow moves
 

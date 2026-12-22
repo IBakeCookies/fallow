@@ -40,7 +40,27 @@ describe('summarizeDeclaredConstraints', () => {
 		expect(summarizeDeclaredConstraints([])).toEqual({
 			switchCost: DEFAULT_SWITCH_COST,
 			pools: DEFAULT_CAPACITY_POOLS,
+			declaredOn: {
+				switchCost: '',
+				pools: '',
+			},
 		});
+	});
+
+	// A day saved after the read is folded over what the read answered, by the same
+	// rule: the day saved again replaces itself, and an older day outranks nothing.
+	it('folds a later save over what it already held', () => {
+		const held = summarizeDeclaredConstraints([session('2026-08-10', 0.5, [3, 7])]);
+		const again = summarizeDeclaredConstraints([session('2026-08-10', 0.25, [5, 4])], held);
+
+		expect(again.switchCost).toBe(0.25);
+
+		expect(again.pools).toEqual({
+			cognitiveHours: 5,
+			physicalHours: 4,
+		});
+
+		expect(summarizeDeclaredConstraints([session('2026-08-09', 1, [9, 9])], again)).toEqual(again);
 	});
 
 	// Pools are optional in storage, so the newest day may have none while an
