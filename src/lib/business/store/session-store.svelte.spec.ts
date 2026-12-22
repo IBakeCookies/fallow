@@ -1903,6 +1903,56 @@ describe('SessionStore persistence', () => {
 		window.dispatchEvent(new Event('focus')); // roll the shared clock back
 		flushSync();
 	});
+
+	// "Load → Yesterday" imports this, and its neighbour "From date" reads storage:
+	// an edit made on yesterday since boot has to reach both.
+	it('re-reads yesterday once an edit made there is saved', async () => {
+		const { store } = await setup();
+		const yesterday = addDays(store.today, -1);
+		const stored = new Map<string, DailySession>();
+
+		readSessionByDateMock.mockImplementation(async (date) => stored.get(date) ?? null);
+
+		updateSessionMock.mockImplementation(async (session) => {
+			stored.set(session.date, session);
+		});
+
+		mockPage.url = new URL(`http://localhost/?date=${yesterday}`);
+		await vi.waitFor(() => expect(store.loadedDate).toBe(yesterday));
+
+		store.addTask({
+			title: 'ship it',
+			physicalDifficulty: 3,
+			mentalDifficulty: 5,
+			enjoyment: 5,
+		});
+
+		flushSync();
+		mockPage.url = new URL('http://localhost/');
+
+		await vi.waitFor(() =>
+			expect(store.yesterdaySession?.tasks.map((t) => t.title)).toEqual(['ship it']),
+		);
+	});
+
+	it('does not re-read yesterday for a save of today', async () => {
+		const { store } = await setup();
+		const yesterday = addDays(store.today, -1);
+
+		const readsOfYesterday = () =>
+			readSessionByDateMock.mock.calls.filter(([date]) => date === yesterday).length;
+
+		readSessionByDateMock.mockClear();
+		useFakeTimers();
+
+		store.availableHours = 4;
+		flushSync();
+		await vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS);
+		flushSync();
+
+		expect(updateSessionMock).toHaveBeenCalledTimes(1);
+		expect(readsOfYesterday()).toBe(0);
+	});
 });
 
 describe('SessionStore budget prefill', () => {
