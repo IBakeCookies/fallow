@@ -1,8 +1,8 @@
 /* `a = E·β` is monotone in effort, so the hardest task the sliders reach is the
    most valuable one. Flow research reports an inverted-U instead (in arousal,
    which is not the difficulty slider — MATH.md §10), and ROADMAP
-   item 42 says no swap can be judged until a before/after instrument over real
-   declared days has measured it. This probe is that instrument. What it measures:
+   item 42 asked for a before/after instrument over real declared days before any
+   swap could be judged. This probe is that instrument. What it measures:
    how far an inverted-U `a`, swept over peak location and width, moves the
    priority ranking, each task's stop time, where the 0.9 r-cap binds and the
    plans the author's own declared days are solved into. It also measures what

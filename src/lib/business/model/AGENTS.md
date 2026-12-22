@@ -217,28 +217,16 @@ its allocation code, so the main page is unaffected by changes here.
   at most 0.0185 (swept 2026-08-13; re-swept 2026-09-11 on the v2 curve, where
   only the 30%-interrupted n = 3 arm moves), so neither the constant nor the
   inversion-censoring rule moves without evidence. The margin is a dead end.
-- **Obligation is not read, and neither repair pays** (2026-08-28,
-  `scripts/stop-obligation-bias.probe.ts`, MATH.md §8.10). The fit reads a day's
-  hours as a leisure CHOICE, so a compelled day — a deadline ground past the
-  rational stop — reads as cheap leisure and biases λ₀ DOWN, the direction that
-  plans more work. No censor is aimed at it: such a day drops on the CLOCK when
-  the extra work overran the window, almost never on inversion, so censoring
-  costs days without protecting the fit. Both repairs were measured and lose to
-  shipping nothing: pricing neither bracket side against the `mustDoToday` task
-  damages the honest day (which is the majority) and censoring any day that
-  worked a pinned task leaves consistent users with no fit at all. `mustDoToday`
-  therefore still stops at the defer candidates — not the allocator, not the λ₀
-  fit — and the contamination is stated in the card's hint instead of filtered.
-- **The censored likelihood is a settled no** (built, measured and refused
-  2026-08-21, MATH.md §8.10, `scripts/censored-stopping-fit.probe.ts`; re-read
-  2026-08-25 on the app's constraint surface, which moved every figure and left
-  the verdict further from the gate). Using the one-sided days instead of
-  dropping them gains 0.0403 λ₀ RMSE on the cell the gate is set on — 36.7% of
-  the 0.110 gate — and the category that motivated it, the day with every task
-  ticked, is worse alone. `stopBracket` is what survives: the two sides, exported
-  so a probe can read them instead of rebuilding the bracket, which the three
-  older stop probes still do. Do not re-open without
-  a bound that is tighter, not merely more numerous.
+- **Obligation is not read, and neither repair pays** (2026-08-28, MATH.md §8.10,
+  `scripts/stop-obligation-bias.probe.ts`). A compelled day reads as cheap leisure
+  and biases λ₀ DOWN. Pricing neither bracket side against the `mustDoToday` task
+  damages the honest day, and censoring the days that worked one leaves consistent
+  users with no fit, so the card's hint states the contamination instead.
+- **The censored likelihood is a settled no** (2026-08-21, re-read 2026-08-25,
+  MATH.md §8.10, `scripts/censored-stopping-fit.probe.ts`). It gains 0.0403 λ₀
+  RMSE of the 0.110 its gate asks, and the day with every task ticked, which
+  motivated it, is worse alone. `stopBracket` exports the two sides for probes. Do
+  not re-open without a bound that is tighter, not merely more numerous.
 - A fit never writes params silently: the "Apply my fits" button copies it into
   the manual inputs. **One** button for all four fits, beside the Model
   Parameters heading, because the order above is the math — three per-card
@@ -653,6 +641,12 @@ against is the weighted objective.
 
 MATH.md §2 and §6; the energy model runs the same curve (§8).
 
+### `a = E·β` stays monotone in difficulty
+
+Settled 2026-12-22, MATH.md §7. Nothing the app logs reads the shape of `a` in
+difficulty, so no inverted-U could be shown truer. Re-open with an instrument
+that does; `scripts/amplitude-shape.probe.ts` prices the swap.
+
 ### λ₀'s fit error is not a well-posedness test
 
 §8.10's finding 1 is W\*(λ₀) monotone and graded (`zenith-energy.test.ts`),
@@ -670,3 +664,9 @@ MATH.md §8.7 and measured in `drain-fit-day-first.probe.ts`.
 Settled 2026-12-22, MATH.md §8.7, `scripts/energy-fit-floor.probe.ts`. Early
 fits cost only a user near the defaults, and nothing before the logs a floor
 withholds says who that is. The skill READINGS keep their count (§5).
+
+### The ☕ fit stays least squares, not a latent rate
+
+Settled 2026-12-22, MATH.md §8.9, `scripts/recovery-fit-latent-rate.probe.ts`.
+r̂ reads high on lunch-and-afternoon breaks, but the fit that removes the lift
+missed the rule fixed before its run. Re-open on a real log of such breaks.

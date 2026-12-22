@@ -1,9 +1,8 @@
 /**
  * Whether §8.9 should fit the latent rate instead of the shipped least squares —
- * ROADMAP M132's open question. `recovery-fit-noise-bias.probe.ts` attributed
- * the shipped reading to the before-rating's noise and the after-rating's 0
- * floor; this prices one fit that models both, against the shipped one, on the
- * same days.
+ * ROADMAP M132. `recovery-fit-noise-bias.probe.ts` attributed the shipped
+ * reading to the before-rating's noise and the after-rating's 0 floor; this
+ * prices one fit that models both, against the shipped one, on the same days.
  *
  * B is the shipped `fitRecoveryRate`. A, the candidate, gives each pair an
  * unseen true before-level x on a 0.02 grid with weights w; both ratings are

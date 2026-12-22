@@ -562,18 +562,9 @@ Phase 1's worked-hours instrument already held:
 Last because it is a revision and not an item: it re-prices every plan, re-scores
 every stored day, and changes what a slider means.
 
-42. **`a = E·β`'s inverted-U** — §7 keeps the v1 peak amplitude monotone in
-    effort, records that the inverted-U flow research reports is in arousal,
-    which the slider does not measure (Peifer et al. 2014, §10), and says the
-    change "deserves its own revision".
-    It is the last untouched modelling direction in the classic model, and the
-    consequence of leaving it is stated rather than hidden: `a` grows with
-    difficulty, so the hardest task the sliders reach is the most valuable one.
-    Any attempt needs its own before/after instrument over real declared days — the figures the suite pins today were all read at
-    the monotone `a`, so a swap that keeps them green has not been measured, it
-    has been fitted to. That instrument is
-    [`scripts/amplitude-shape.probe.ts`](scripts/amplitude-shape.probe.ts)
-    (2026-11-05); the swap is still undecided.
+42. ~~**`a = E·β`'s inverted-U**~~ — DECIDED AGAINST 2026-12-22,
+    [model/AGENTS.md](src/lib/business/model/AGENTS.md),
+    [amplitude-shape.probe.ts](scripts/amplitude-shape.probe.ts).
 
 ## Considered on 2026-08-04 and not proposed
 
@@ -1467,12 +1458,11 @@ place, outside that diff. The **M** series continues.
 Item 47's a = 0 arm read §8.9's own fit, which it did not set out to measure.
 The **M** series continues.
 
-- **M132 — r̂ reads high when both ratings of a ☕ pair carry noise.**
-  Attributed 2026-11-06, MATH.md §8.9,
-  [recovery-fit-noise-bias.probe.ts](scripts/recovery-fit-noise-bias.probe.ts).
-  Whether §8.9 should fit the latent rate instead is open; one candidate,
-  with the rating noise assumed and with it fitted, priced the same day,
-  [recovery-fit-latent-rate.probe.ts](scripts/recovery-fit-latent-rate.probe.ts).
+- ~~**M132 — r̂ reads high when both ratings of a ☕ pair carry noise.**~~
+  Attributed 2026-11-06,
+  [recovery-fit-noise-bias.probe.ts](scripts/recovery-fit-noise-bias.probe.ts);
+  fitting the latent rate instead DECIDED AGAINST 2026-12-22,
+  [model/AGENTS.md](src/lib/business/model/AGENTS.md).
 
 ## Findings from the 2026-11-07 branch review
 
