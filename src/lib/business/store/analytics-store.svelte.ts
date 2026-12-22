@@ -421,8 +421,8 @@ export class AnalyticsStore {
 }
 
 /**
- * Read by `/analytics` alone, and built there rather than in the (app) layout
- * where the other single-route store now lives. Two reasons, and the second is
+ * Read by `/analytics` alone, and built there rather than in the (app) layout.
+ * Two reasons, and the second is
  * the one that settles it. The constructor's read is a year of summaries plus a
  * 30-day audit running both planners per day, which a store in the layout would
  * spend at app boot on behalf of someone who only opens the main page. And the

@@ -295,7 +295,7 @@ describe('readHistoryPrefills', () => {
 
 	// Both derivations fold the same whole-history scan, which grows with the
 	// user's every stored day — a second range read for the budgets would double
-	// the one read `#boot` deliberately does not wait for.
+	// the one read `#boot` waits for before it shows the day.
 	it('derives the budget prefill from the same scan as the titles', async () => {
 		await $updateSession(
 			session('2026-06-03', {

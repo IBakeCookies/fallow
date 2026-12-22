@@ -65,9 +65,9 @@ and `depcruise`), and `svelte-sonner`'s `toast` is module-scope state, which no
 store may hold. Injection also keeps the store testable without module mocks —
 the same reason R5 exists. Three so far — `EnergyLabStore`'s
 `NotifyParamsLoadFailed`, `AnalyticsStore`'s `NotifyHistoryLoadFailed`,
-`CalendarStore`'s `NotifyCalendarLoadFailed`; the first two wired by the `(app)`
-layout, which builds every store in the app even where only one route reads it,
-the third by `/calendar` itself: one purpose-named thunk per case, **not** a
+`CalendarStore`'s `NotifyCalendarLoadFailed`; the first wired by the `(app)`
+layout, the other two by the routes that build those stores: one purpose-named
+thunk per case, **not** a
 `NotificationKind` union. Severity vocabulary and copy belong to presentation;
 an enum in business mirrors the message catalogue for no gain. A second site
 gets its own thunk; a union earns its keep at three. The banner is the

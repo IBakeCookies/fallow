@@ -65,9 +65,8 @@ test('nav reaches all four sections and back to Today', async ({ page }) => {
 });
 
 /* Raw HTML, so JS never runs: the path the nav matches on has to be a route path
-   in both locales. `deLocalizeHref` returns an ABSOLUTE url during SSR, which
-   matches nothing — every item renders inactive and the viewed day reads "Today"
-   until hydration repairs it. Only the server response can catch that. */
+   in both locales. An ABSOLUTE url matches nothing — every item renders inactive
+   and the viewed day reads "Today" until hydration repairs it. Only the server response can catch that. */
 test('the server-rendered nav marks the section and the viewed day in both locales', async ({
 	request,
 }) => {

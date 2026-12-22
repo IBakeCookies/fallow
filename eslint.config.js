@@ -195,7 +195,7 @@ export default defineConfig(
 	},
 	{
 		// The `$` + verb convention (data/AGENTS.md), enforced rather than asserted.
-		// The verb set is the seven actually in use across the 36 exported
+		// The verb set is the seven actually in use across the exported
 		// repository functions, not the four CRUD ones the brief used to claim:
 		// backup adds `$export`/`$import`, and undo adds `$restore`. Constants are
 		// untouched — `ENERGY_PARAMS_SETTING` is not a writer.

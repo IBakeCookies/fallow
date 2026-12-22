@@ -56,8 +56,8 @@ test('a visited page still works after going offline', async ({ page, context })
 	// Painting is the cheap half: the cached HTML renders that heading whether or not
 	// a line of JS ran. The chart is drawn from the stored day, so it is what proves
 	// the precached bundle loaded. The failure it guards against is a live-looking
-	// page with dead controls — which `npm run dev` reproduces, since `build` is
-	// empty there and nothing that hydrates gets precached.
+	// page with dead controls — which `npm run dev` reproduces, since the
+	// worker's `immutable` list is empty there and nothing that hydrates gets precached.
 	await expect(
 		page.getByRole('heading', {
 			name: 'Completion & yield',
