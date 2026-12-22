@@ -16,6 +16,12 @@ to sweep, so it is pinned by a suite fixture and gets no row here (§8.2). Addin
 a probe means adding its row: `node scripts/probe-registry.mjs --check` fails
 `npm run lint` when a committed probe has no row or a row has no file.
 
+**Each probe carries its own generator.** A helper another probe already has is
+copied, not shared: relative imports are banned and `#lib` is app code, so
+nothing in `scripts/` can be a module only probes import. A shared generator
+would also let an edit made for one probe move another's quoted figures, with
+nothing in either header to say so (ROADMAP M133).
+
 <!-- probe-registry:start -->
 
 | Probe (`scripts/`)                        | Backs                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
