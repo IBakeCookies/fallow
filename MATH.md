@@ -60,25 +60,25 @@ retype a row, regenerate:
   §5.2      629-741  Recency weighting of the ϕ fit
   §5.1      743-852  Posterior-aware allocation
 §6          854-866  Summary of v1 → v2 changes
-§7          868-894  Known approximations and deliberate non-changes
-§8         896-2380  Energy model (zenith-energy.ts) — fatigue-recovery exten…
-  §8.1      909-931  Intermittent-rest recovery correction
-  §8.2      933-955  Warm-up carryover instead of binary reset
-  §8.3      957-975  Verified consequences and a calibration question, closed
-  §8.4     977-1047  Per-task satiety — concave daily value
-  §8.5    1049-1089  Micro-recovery gate — a positive floor for full-demand t…
-  §8.6    1091-1155  Optimizer reliability — compound moves and drop-one seeds
-  §8.7    1157-1361  Drain-rate calibration from end-of-session ratings
-  §8.8    1363-1398  45-minute plan granularity
-  §8.9    1400-1489  Recovery-rate calibration from pre/post-rest pairs
-  §8.10   1491-1809  Stopping-value calibration from observed stop times
-  §8.11   1811-1972  Live stop advisor — §8.10 run forward mid-day
-  §8.12   1974-2128  The budget curve — what the day's LENGTH is worth
-  §8.13   2130-2222  Capacity from the fitted drain rate
-  §8.14   2224-2295  Per-title drain rate — which task costs more than its sl…
-  §8.15   2297-2380  Overnight carry-over — the morning level and its anchor
-§9        2382-2444  Plan-adherence reading and its verdict band
-§10       2446-2494  References
+§7          868-895  Known approximations and deliberate non-changes
+§8         897-2388  Energy model (zenith-energy.ts) — fatigue-recovery exten…
+  §8.1      910-932  Intermittent-rest recovery correction
+  §8.2      934-956  Warm-up carryover instead of binary reset
+  §8.3      958-976  Verified consequences and a calibration question, closed
+  §8.4     978-1048  Per-task satiety — concave daily value
+  §8.5    1050-1090  Micro-recovery gate — a positive floor for full-demand t…
+  §8.6    1092-1156  Optimizer reliability — compound moves and drop-one seeds
+  §8.7    1158-1362  Drain-rate calibration from end-of-session ratings
+  §8.8    1364-1399  45-minute plan granularity
+  §8.9    1401-1497  Recovery-rate calibration from pre/post-rest pairs
+  §8.10   1499-1817  Stopping-value calibration from observed stop times
+  §8.11   1819-1980  Live stop advisor — §8.10 run forward mid-day
+  §8.12   1982-2136  The budget curve — what the day's LENGTH is worth
+  §8.13   2138-2230  Capacity from the fitted drain rate
+  §8.14   2232-2303  Per-title drain rate — which task costs more than its sl…
+  §8.15   2305-2388  Overnight carry-over — the morning level and its anchor
+§9        2390-2452  Plan-adherence reading and its verdict band
+§10       2454-2502  References
 ```
 
 <!-- section-index:end -->
@@ -889,9 +889,10 @@ negligible next to the subset enumeration.
   slider does not measure, so it says nothing direct about `a`'s shape in `E`.
   No shipped fit reads that shape either: ⚡ fits ϕ, ☕ the recovery rate, 🪫
   the drain rate α, and λ₀ (§8.10), fitted on top of the curve, absorbs at most
-  an overall scale. Changing it alters the meaning of the difficulty slider and
-  deserves its own revision; what an inverted-U `a` would move in the classic
-  plan is measured in `scripts/amplitude-shape.probe.ts`.
+  an overall scale. Changing it alters the meaning of the difficulty slider, and
+  no reading the app takes could show the new shape truer, so it stays; what an
+  inverted-U `a` would move in the classic plan is measured in
+  `scripts/amplitude-shape.probe.ts`.
 
 ## 8. Energy model (`zenith-energy.ts`) — fatigue-recovery extensions
 
@@ -1464,6 +1465,13 @@ least-squares predictor of the typed after-rating from the typed
 before-rating, which is what §5's walk grades; the planner and the α fit read
 r̂ as the rate itself. Sizes per routine, and whether the fit's own ± covers
 the truth: `scripts/recovery-fit-noise-bias.probe.ts`.
+
+The latent rate could be fitted directly, each before-level unseen and both
+ratings noised. That needs the rating noise as a number, and assuming it wrong
+displaces r̂, so the fit has to estimate the noise too. That takes the lift out,
+but on breaks spread between sessions it mostly scatters r̂ more once ratings are
+as noisy as §8.7's σ₀ takes them. It is refused:
+`scripts/recovery-fit-latent-rate.probe.ts`.
 
 **Why an hour-of-day term is bounded differently here.** §8.7's closure rests
 on the fresh-start approximation, and this law does not make it: a pair reads
