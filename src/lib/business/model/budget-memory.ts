@@ -5,8 +5,9 @@
  * reason of its own (ROADMAP item 16).
  *
  * Only days the user actually budgeted count. A stored day with no hours is a
- * day they added a task to and left, not evidence of a habit, and folding those
- * in drags every median toward the 0 this replaces.
+ * day they added a task to and left, or one they typed to 0 — a day off, not
+ * evidence of how long the weekday runs — and folding those in drags every
+ * median toward the 0 this replaces.
  *
  * No lookback window, for `title-memory.ts`'s reason: a weekday read from a year
  * ago is still a better guess than no reading at all.

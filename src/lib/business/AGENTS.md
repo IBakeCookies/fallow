@@ -513,8 +513,8 @@ without a second read. It is **not persisted until the day is saved for a reason
 of its own**: `#availableHours` is `number | null`, `null` is the untouched
 state, and the autosave's dirty test reads that raw field — a prefill in the
 dirty test writes a phantom session for every future day the user merely looks
-at, which then drives the calendar, `DaySummary`, analytics' `plannedHours` and
-Burnout Risk from a budget nobody declared. The two writes that _are_ saves for a
+at, which the boot folds (`budget-memory.ts`, `constraint-memory.ts`) then read
+as hours, a switch cost and pools nobody declared. The two writes that _are_ saves for a
 reason of their own — the autosave payload and `moveTaskToTomorrow`'s
 destination — record the effective hours, so "unset" is `null` in exactly one
 place. And it is **0 on a past day**, which no prefill may back-fill: an

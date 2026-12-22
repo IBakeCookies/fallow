@@ -1951,8 +1951,8 @@ describe('SessionStore budget prefill', () => {
 
 	/* The whole item turns on this one: the autosave's dirty test used to be the
 	   budget itself, so a prefill would write a phantom session for every future
-	   day the user merely looked at — a day that then appears in the calendar, in
-	   analytics' planned hours, and as a declared intent driving Burnout Risk. */
+	   day the user merely looked at — a day the boot folds then read as hours, a
+	   switch cost and pools the user declared. */
 	it('writes no session for a day the user only looked at', async () => {
 		const { store } = await setup();
 
@@ -1982,10 +1982,18 @@ describe('SessionStore budget prefill', () => {
 		const { store } = await setup();
 
 		await vi.waitFor(() => expect(store.availableHours).toBe(6));
+		useFakeTimers();
 		store.availableHours = 0;
 		flushSync();
+		vi.advanceTimersByTime(AUTOSAVE_DEBOUNCE_MS);
 
 		expect(store.availableHours).toBe(0);
+		expect(updateSessionMock).toHaveBeenCalledTimes(1);
+
+		expect(updateSessionMock.mock.calls[0][0]).toMatchObject({
+			date: today,
+			availableHours: 0,
+		});
 	});
 
 	// The day is saved for a reason of its own, so it records the hours it was
