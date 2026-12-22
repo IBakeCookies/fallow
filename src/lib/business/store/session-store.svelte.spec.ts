@@ -2783,6 +2783,91 @@ describe('SessionStore constraint carry-over', () => {
 		expect(stored.get(tomorrow)?.tasks.map((t) => t.title)).toEqual(['Dentist']);
 		expect(stored.get(tomorrow)).toEqual(expectRewriteOf(buildFullDay(tomorrow)));
 	});
+
+	/** Carry one task into an unseen tomorrow, then open it. */
+	async function carryIntoNewTomorrow() {
+		const tomorrow = addDays(today, 1);
+		const stored = storeDays();
+		const { store } = await setup();
+
+		await vi.waitFor(() => expect(store.switchCost).toBe(0.5));
+
+		store.addTask({
+			title: 'ship it',
+			physicalDifficulty: 3,
+			mentalDifficulty: 5,
+			enjoyment: 5,
+		});
+
+		flushSync();
+
+		const undo = await store.carryUnfinishedToTomorrow();
+
+		mockPage.url = new URL(`http://localhost/?date=${tomorrow}`);
+		await vi.waitFor(() => expect(store.loadedDate).toBe(tomorrow));
+		useFakeTimers();
+
+		return {
+			store,
+			stored,
+			tomorrow,
+			undo: undo!,
+		};
+	}
+
+	// Undone inside the debounce, so the record does not say it yet and only the
+	// screen does.
+	it.each([
+		['availableHours', 5],
+		['switchCost', 1],
+		['cognitivePool', 8],
+		['physicalPool', 2],
+	] as const)('keeps a tomorrow the carry created once its %s is set', async (field, value) => {
+		const { store, stored, tomorrow, undo } = await carryIntoNewTomorrow();
+
+		store[field] = value;
+		flushSync();
+		await undo();
+		await settleAutosave();
+
+		expect(store[field]).toBe(value);
+
+		expect(stored.get(tomorrow)).toMatchObject({
+			[field]: value,
+			tasks: [],
+		});
+	});
+
+	it('keeps hours saved on a tomorrow the carry created, undone from today', async () => {
+		const { store, stored, tomorrow, undo } = await carryIntoNewTomorrow();
+
+		store.availableHours = 5;
+		await settleAutosave();
+		mockPage.url = new URL('http://localhost/');
+		await vi.waitFor(() => expect(store.loadedDate).toBe(today));
+		await undo();
+
+		expect(stored.get(tomorrow)).toMatchObject({
+			availableHours: 5,
+			tasks: [],
+		});
+	});
+
+	// Working on the copy writes the record again and declares nothing.
+	it('deletes a tomorrow the carry created when only its copy was edited', async () => {
+		const { store, stored, tomorrow, undo } = await carryIntoNewTomorrow();
+
+		store.updateTask(store.tasks[0].id, {
+			title: 'ship it twice',
+		});
+
+		await settleAutosave();
+		expect(stored.get(tomorrow)?.tasks[0].title).toBe('ship it twice');
+		await undo();
+		await settleAutosave();
+
+		expect(stored.has(tomorrow)).toBe(false);
+	});
 });
 
 describe('SessionStore task tags', () => {

@@ -1493,11 +1493,9 @@ The defects, strongest first.
   on yesterday's own write, so an edit made there (or, traced, a tag renamed on
   `/analytics`) is missing from the import. "From date" reads storage and
   disagrees.
-- **S14 — undoing a carry deletes hours declared on tomorrow since — raised
-  2026-12-22, reproduced.** `#undoCarryOf` deletes a day the move created once no
-  tasks are left on it, without looking at its hours, switch cost or pools:
-  carry, open tomorrow, type 5 h, press Undo inside the toast's 8 s. Its own
-  comment says a day holding anything else is rewritten.
+- ~~**S14 — undoing a carry deletes hours declared on tomorrow since.**~~ Fixed
+  2026-12-23,
+  [session-store.svelte.spec.ts](src/lib/business/store/session-store.svelte.spec.ts).
 - ~~**S15 — a pool or switch cost declared today is outranked by the tomorrow
   created after it in the same visit.**~~ Fixed 2026-12-22,
   [session-store.svelte.spec.ts](src/lib/business/store/session-store.svelte.spec.ts).
