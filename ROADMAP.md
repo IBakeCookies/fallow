@@ -1505,12 +1505,14 @@ The defects, strongest first.
   carries. Switch cost always did this, and pools through a carry or a defer; a
   tomorrow the auto-save creates does since S12, whose bug hid it by dropping the
   pools. The fold has to hear the session's own saves.
-- **S16 — an edit repeated within the auto-save's debounce is never stored —
-  raised 2026-12-22, reproduced.** On an unseen day press + on the hours, − within
-  500 ms, then + again: the − cancels the pending write but leaves
-  `#scheduledContent` naming it, so the second + reads as already scheduled. The
-  hour is on screen and gone on reload unless another edit follows. The cancel has
-  to forget the fingerprint too.
+- ~~**S16 — an edit repeated within the auto-save's debounce is never stored.**~~
+  Fixed 2026-12-22,
+  [session-store.svelte.spec.ts](src/lib/business/store/session-store.svelte.spec.ts).
+- **S17 — hours typed to 0 on an unseen day are never stored — raised
+  2026-12-22, reproduced.** The auto-save's dirty test asks for hours above 0 where
+  the other three fields ask `!== null`, so on a day that opens on a prefilled 6 h
+  a typed 0 reads as untouched: the screen says 0, nothing is written, and a reload
+  says 6 again. The spec "keeps a budget the user typed to zero" reads memory only.
 - **M134 — the localized home pages name a redirecting URL as their own — raised
   2026-12-22, reproduced on a build.** `/de` declares `/de/` as canonical,
   `og:url` and hreflang, the sitemap lists the same, and `/de/` answers 308 to

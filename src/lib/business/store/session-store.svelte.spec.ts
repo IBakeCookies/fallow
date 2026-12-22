@@ -152,6 +152,26 @@ describe('SessionStore persistence', () => {
 		});
 	});
 
+	// Undoing the first edit of an unseen day cancels its save, so the same edit
+	// made again has to be scheduled again, not read as already on its way.
+	it('saves an edit made again after its undo cancelled the pending save', async () => {
+		const { store } = await setup();
+		useFakeTimers();
+
+		for (const hours of [4, 0, 4]) {
+			store.availableHours = hours;
+			flushSync();
+		}
+
+		vi.advanceTimersByTime(AUTOSAVE_DEBOUNCE_MS);
+		expect(updateSessionMock).toHaveBeenCalledTimes(1);
+
+		expect(updateSessionMock.mock.calls[0][0]).toMatchObject({
+			date: store.today,
+			availableHours: 4,
+		});
+	});
+
 	it('flushes the pending save immediately when the tab hides', async () => {
 		const { store } = await setup();
 		useFakeTimers();
