@@ -120,6 +120,19 @@ function toTaskDefinition(task: TaskDefinition): TaskDefinition {
 	};
 }
 
+/** What a day declares beside its tasks. */
+interface DayConstraints {
+	availableHours: number;
+	switchCost: number;
+	pools: CapacityPools;
+}
+
+const isSameConstraints = (a: DayConstraints, b: DayConstraints) =>
+	a.availableHours === b.availableHours &&
+	a.switchCost === b.switchCost &&
+	a.pools.cognitiveHours === b.pools.cognitiveHours &&
+	a.pools.physicalHours === b.pools.physicalHours;
+
 /**
  * The daily session as a shared reactive store: tasks, time budget, capacity
  * pools, flow observations, and their IndexedDB persistence. Created once in
@@ -1099,10 +1112,7 @@ export class SessionStore {
 		const date = this.#selectedDate;
 
 		try {
-			const {
-				exists,
-				tasks: [moved],
-			} = await this.#rewriteDay(tomorrow, (tasks) => [
+			const written = await this.#rewriteDay(tomorrow, (tasks) => [
 				this.#toCarriedTask(task, nextTaskId(tasks)),
 				...tasks,
 			]);
@@ -1112,7 +1122,7 @@ export class SessionStore {
 			const restored = $state.snapshot(task);
 
 			return () =>
-				this.#undoCarryOf(date, tomorrow, [moved.id], !exists, (tasks) => [
+				this.#undoCarryOf(date, tomorrow, [written.tasks[0].id], written, (tasks) => [
 					...tasks.slice(0, index),
 					restored,
 					...tasks.slice(index),
@@ -1152,25 +1162,25 @@ export class SessionStore {
 		const date = this.#selectedDate;
 
 		try {
-			const { exists, tasks: written } = await this.#rewriteDay(tomorrow, (stored) => {
+			const written = await this.#rewriteDay(tomorrow, (stored) => {
 				let id = nextTaskId(stored);
 
 				return [...tasks.map((t) => this.#toCarriedTask(t, id++)), ...stored];
 			});
 
-			const carried = written.slice(0, tasks.length);
+			const carried = written.tasks.slice(0, tasks.length);
 
 			// Handed straight in rather than re-read: between the write and the
 			// re-read the count would offer the same rows again, and a second press
 			// is a second copy.
-			this.#holdDestination(written, this.destinationKeyFor(tomorrow));
+			this.#holdDestination(written.tasks, this.destinationKeyFor(tomorrow));
 
 			return () =>
 				this.#undoCarryOf(
 					date,
 					tomorrow,
 					carried.map((t) => t.id),
-					!exists,
+					written,
 				);
 		} catch (e) {
 			logError('Failed to carry unfinished tasks to tomorrow', e, {
@@ -1197,12 +1207,13 @@ export class SessionStore {
 	// and `#tasks` with it when that is the day being looked at, or the auto-save
 	// puts the copies straight back. A destination the move CREATED and nothing else
 	// has reached since is deleted whole (`#deleteSession`, on why); one that holds
-	// anything else is rewritten.
+	// anything else — a task, or hours, a switch cost or pools other than what the
+	// move wrote (`written`) — is rewritten.
 	async #undoCarryOf(
 		date: string,
 		tomorrow: string,
 		copyIds: number[],
-		created: boolean,
+		written: DayConstraints & { exists: boolean },
 		restoreSource?: (tasks: Task[]) => Task[],
 	) {
 		// The moves' own two refusals: the example day reads and writes no storage.
@@ -1222,9 +1233,13 @@ export class SessionStore {
 			// Leaving a day flushes the auto-save (`#loadSession`): its record holds what the move left.
 			if (restoreSource && !isSourceOnScreen) await this.#rewriteDay(date, restoreSource);
 
-			await this.#rewriteDay(tomorrow, (tasks) => {
+			await this.#rewriteDay(tomorrow, (tasks, stored) => {
 				const kept = tasks.filter((t) => !copyIds.includes(t.id));
-				const isDeleting = created && kept.length === 0;
+				// The screen before the record: an edit inside the debounce is only there.
+				const current = dayOnScreen() === tomorrow ? this : stored;
+
+				const isDeleting =
+					!written.exists && kept.length === 0 && isSameConstraints(current, written);
 
 				// Both in one synchronous step, before the write: an auto-save scheduled
 				// between them flushes the half-undone day back. A deleted record leaves the
@@ -1262,10 +1277,10 @@ export class SessionStore {
 	// deletes the record.
 	async #rewriteDay(
 		date: string,
-		fold: (tasks: Task[]) => Task[] | null,
-	): Promise<{ exists: boolean; tasks: Task[] }> {
+		fold: (tasks: Task[], day: DayConstraints) => Task[] | null,
+	): Promise<DayConstraints & { exists: boolean; tasks: Task[] }> {
 		const day = await this.#readDestination(date);
-		const tasks = fold(day.tasks);
+		const tasks = fold(day.tasks, day);
 
 		if (tasks === null) {
 			await this.#deleteSession(date);
@@ -1282,7 +1297,7 @@ export class SessionStore {
 		}
 
 		return {
-			exists: day.exists,
+			...day,
 			tasks: tasks ?? [],
 		};
 	}

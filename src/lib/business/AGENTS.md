@@ -238,12 +238,12 @@ and `#rewriteTagInHistory` (the rename and the delete). Each erases every field 
 and `#persistSession` cannot catch that: it takes the payload already built. A field that reached
 only some of the writers once reset a past day's value when a task was ticked off there
 ([the-plan-that-had-no-clock.md](../../../docs/features/the-plan-that-had-no-clock.md)). A new field
-lands in the auto-save builder, in `#readDestination` and in `#rewriteDay`'s literal. That read takes
-a stored day's OWN values: a fallback added there for one stamps a value onto a day that never
-chose it. The specs "keeps every stored field of both days through a move and its
-undo" and "keeps every stored field of tomorrow through a carry and its undo"
-(`session-store.svelte.spec.ts`) pin `#rewriteDay`: their `Required<DailySession>` fixture will not
-compile until a new field is given a value. `#rewriteTagInHistory` carries every field for free, and
+lands in the auto-save builder, in `#readDestination`, in `#rewriteDay`'s literal and, unless it is a
+task's, in `isSameConstraints`, or a carry's undo deletes a tomorrow that only declared it. That read
+takes a stored day's OWN values: a fallback added there for one stamps a value onto a day that never
+chose it. The two "keeps every stored field of…" specs (`session-store.svelte.spec.ts`) pin
+`#rewriteDay` and not that comparison: their `Required<DailySession>` fixture will not compile
+until a new field is given a value. `#rewriteTagInHistory` carries every field for free, and
 only because it spreads the record it read RAW — a tag rewrite taken off `sanitizeSessions`'
 output would drop whatever a future field adds. The same argument in a second store: it rewrites the
 saved **routines** in that one write, read raw past `sanitizeRoutines` for that reason, then
