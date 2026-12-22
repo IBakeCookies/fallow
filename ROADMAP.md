@@ -1498,13 +1498,9 @@ The defects, strongest first.
   tasks are left on it, without looking at its hours, switch cost or pools:
   carry, open tomorrow, type 5 h, press Undo inside the toast's 8 s. Its own
   comment says a day holding anything else is rewritten.
-- **S15 — a pool or switch cost declared today is outranked by the tomorrow
-  created in the same visit — raised 2026-12-22, reproduced.** The carry-over is a
-  boot snapshot, so declare 5/5 over a carried 3/7, then plan tomorrow: it opens
-  on 3/7 and records it, and being the later day it is what every day after
-  carries. Switch cost always did this, and pools through a carry or a defer; a
-  tomorrow the auto-save creates does since S12, whose bug hid it by dropping the
-  pools. The fold has to hear the session's own saves.
+- ~~**S15 — a pool or switch cost declared today is outranked by the tomorrow
+  created after it in the same visit.**~~ Fixed 2026-12-22,
+  [session-store.svelte.spec.ts](src/lib/business/store/session-store.svelte.spec.ts).
 - ~~**S16 — an edit repeated within the auto-save's debounce is never stored.**~~
   Fixed 2026-12-22,
   [session-store.svelte.spec.ts](src/lib/business/store/session-store.svelte.spec.ts).
@@ -1514,6 +1510,11 @@ The defects, strongest first.
 - ~~**S18 — hours left focused at midnight are stored on the new day.**~~ Fixed
   2026-12-22,
   [number-input.svelte.spec.ts](src/lib/presentation/component/ui/number-input/number-input.svelte.spec.ts).
+- **S19 — a tomorrow created first outranks what is declared today after it —
+  raised 2026-12-22, reproduced.** Carry a task over on a carried 3/7, then set
+  today to 5/5: tomorrow holds the 3/7 it opened on, and every day after carries
+  that. A record cannot say whether its pools and switch cost were declared or only
+  carried, so `constraint-memory.ts` reads both as a declaration.
 - **M134 — the localized home pages name a redirecting URL as their own — raised
   2026-12-22, reproduced on a build.** `/de` declares `/de/` as canonical,
   `og:url` and hreflang, the sitemap lists the same, and `/de/` answers 308 to

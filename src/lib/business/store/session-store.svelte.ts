@@ -1,4 +1,4 @@
-import { getContext, setContext, onMount } from 'svelte';
+import { getContext, setContext, onMount, untrack } from 'svelte';
 import { SvelteMap } from 'svelte/reactivity';
 import type {
 	Persisted,
@@ -306,6 +306,11 @@ export class SessionStore {
 
 		this.#autoSave = createDebouncedWrite(
 			async (session) => {
+				// Before the write and not after it: `#declare` compares against the
+				// carry-over, and a value set back while the write is still landing would
+				// read as untouched and then be answered by the value it took back.
+				this.#hearConstraints(session);
+
 				await this.#persistSession(session);
 
 				// Guard: a late flush of a previous date must not mark the currently
@@ -666,6 +671,21 @@ export class SessionStore {
 			.catch((e) => logError('Failed to load history prefills', e));
 	}
 
+	// The carry-over is a boot read, and the next day created records what it opens
+	// on, so an answer older than a day saved or read since would outrank that day
+	// from then on. Bounded at today as the boot read is. Untracked: a flush runs
+	// this inside the day effect.
+	#hearConstraints(session: Omit<DailySession, 'updatedAt'>) {
+		untrack(() => {
+			if (session.date > this.#today) return;
+
+			this.#declaredConstraints = summarizeDeclaredConstraints(
+				[session],
+				this.#declaredConstraints,
+			);
+		});
+	}
+
 	// Routine tasks are imported straight into the live plan, so their numbers
 	// get the same keep-and-clamp as session tasks (AGENTS.md R4).
 	async #readRoutines(): Promise<SavedRoutine[]> {
@@ -741,6 +761,8 @@ export class SessionStore {
 					cognitiveHours: session.cognitivePool,
 					physicalHours: session.physicalPool,
 				};
+
+				this.#hearConstraints(session);
 			} else {
 				// No data for this date: nothing here is answered, so the day shows what
 				// its weekday usually gets and how the last stored day worked, until the
@@ -1070,6 +1092,8 @@ export class SessionStore {
 		if (!task || task.completed || isPinned(task)) return undefined;
 
 		this.#moving = true;
+		// Tomorrow opens on a pool or switch cost still inside the debounce, too.
+		this.#hearConstraints(this.#buildSessionContent());
 
 		const tomorrow = this.#deferDestinationDate;
 		const date = this.#selectedDate;
@@ -1121,6 +1145,8 @@ export class SessionStore {
 		if (tasks.length === 0) return undefined;
 
 		this.#moving = true;
+		// Tomorrow opens on a pool or switch cost still inside the debounce, too.
+		this.#hearConstraints(this.#buildSessionContent());
 
 		const tomorrow = this.#deferDestinationDate;
 		const date = this.#selectedDate;

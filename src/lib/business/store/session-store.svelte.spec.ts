@@ -2160,7 +2160,6 @@ describe('SessionStore constraint carry-over', () => {
 				switchCost: 0.5,
 				cognitivePool: 3,
 				physicalPool: 7,
-				updatedAt: 0,
 			},
 		]);
 
@@ -2309,6 +2308,152 @@ describe('SessionStore constraint carry-over', () => {
 			cognitivePool: 5,
 			physicalPool: 7,
 		});
+	});
+
+	// The carry-over is read once, at boot, and the day created next is the later one:
+	// opening it on the boot's answer would record that over what was declared since.
+	it('opens the next day on what was declared since boot', async () => {
+		const tomorrow = addDays(today, 1);
+		const { store } = await setup();
+
+		await vi.waitFor(() => expect(store.switchCost).toBe(0.5));
+		useFakeTimers();
+
+		store.cognitivePool = 5;
+		store.physicalPool = 4;
+		store.switchCost = 0.25;
+		await settleAutosave();
+
+		mockPage.url = new URL(`http://localhost/?date=${tomorrow}`);
+		await vi.waitFor(() => expect(store.loadedDate).toBe(tomorrow));
+
+		store.availableHours = 2;
+		await settleAutosave();
+
+		expect(updateSessionMock.mock.lastCall![0]).toMatchObject({
+			date: tomorrow,
+			switchCost: 0.25,
+			cognitivePool: 5,
+			physicalPool: 4,
+		});
+	});
+
+	// `null` is "what the day opened on", so the answer it stands for may not move
+	// between the edit that set it and the save that is still being written.
+	it('keeps a value set back while the save of the first one is being written', async () => {
+		const { store } = await setup();
+
+		await vi.waitFor(() => expect(store.switchCost).toBe(0.5));
+		useFakeTimers();
+
+		const written = Promise.withResolvers<void>();
+		updateSessionMock.mockImplementationOnce(() => written.promise);
+
+		store.cognitivePool = 3.5;
+		store.switchCost = 0.75;
+		flushSync();
+		vi.advanceTimersByTime(AUTOSAVE_DEBOUNCE_MS);
+		expect(updateSessionMock).toHaveBeenCalledTimes(1);
+
+		store.cognitivePool = 3;
+		store.switchCost = 0.5;
+		written.resolve();
+		await settleAutosave();
+
+		expect(store.cognitivePool).toBe(3);
+
+		expect(updateSessionMock.mock.lastCall![0]).toMatchObject({
+			switchCost: 0.5,
+			cognitivePool: 3,
+		});
+	});
+
+	// Pressed inside the debounce, so the declaration has not been saved yet.
+	it.each(['carry', 'defer'])(
+		'creates tomorrow on a pool declared just before a %s',
+		async (move) => {
+			const { store } = await setup();
+
+			await vi.waitFor(() => expect(store.switchCost).toBe(0.5));
+
+			store.addTask({
+				title: 'ship it',
+				physicalDifficulty: 3,
+				mentalDifficulty: 5,
+				enjoyment: 5,
+			});
+
+			store.cognitivePool = 5;
+			flushSync();
+
+			await (move === 'carry'
+				? store.carryUnfinishedToTomorrow()
+				: store.moveTaskToTomorrow(store.tasks[0].id));
+
+			const created = updateSessionMock.mock.calls
+				.map(([session]) => session)
+				.find((session) => session.date === addDays(today, 1));
+
+			expect(created).toMatchObject({
+				cognitivePool: 5,
+				physicalPool: 7,
+			});
+		},
+	);
+
+	// Written by another tab, or yesterday as "tomorrow" in a tab left open over
+	// midnight: the boot read had neither.
+	it('opens the next day on a record read since boot', async () => {
+		const yesterday = addDays(today, -1);
+		const { store } = await setup();
+
+		await vi.waitFor(() => expect(store.switchCost).toBe(0.5));
+
+		readSessionByDateMock.mockImplementation(async (date: string) =>
+			date === yesterday
+				? {
+						date,
+						tasks: [],
+						availableHours: 4,
+						switchCost: 0.25,
+						cognitivePool: 5,
+						physicalPool: 4,
+						updatedAt: 0,
+					}
+				: null,
+		);
+
+		for (const date of [yesterday, nextWeek]) {
+			mockPage.url = new URL(`http://localhost/?date=${date}`);
+			await vi.waitFor(() => expect(store.loadedDate).toBe(date));
+		}
+
+		expect(store.switchCost).toBe(0.25);
+
+		expect(store.pools).toEqual({
+			cognitiveHours: 5,
+			physicalHours: 4,
+		});
+	});
+
+	// The bound the boot read has, so a day not yet saved reads the same before and
+	// after a reload.
+	it('does not carry what a day ahead declared', async () => {
+		const { store } = await setup();
+
+		await vi.waitFor(() => expect(store.switchCost).toBe(0.5));
+		mockPage.url = new URL(`http://localhost/?date=${nextWeek}`);
+		await vi.waitFor(() => expect(store.loadedDate).toBe(nextWeek));
+		useFakeTimers();
+
+		store.cognitivePool = 5;
+		await settleAutosave();
+		expect(updateSessionMock).toHaveBeenCalled();
+
+		mockPage.url = new URL('http://localhost/');
+		await vi.waitFor(() => expect(store.loadedDate).toBe(today));
+
+		expect(store.cognitivePool).toBe(3);
 	});
 
 	// The constants are an answer like any other on a day that holds a pair: read as
