@@ -1387,7 +1387,7 @@ describe('Zenith Energy Model', () => {
 		// The first log can make the prediction WORSE than no fit at all, and the
 		// user it happens to is the one the defaults already described (MATH.md
 		// §8.7; measured over a population by
-		// `scripts/energy-fit-prequential.probe.ts`). One rating a notch high is
+		// `scripts/energy-fit-floor.probe.ts`). One rating a notch high is
 		// enough — the ridge moves α̂ half way to what that notch implies, and every
 		// prediction after it is made from there.
 		it('predicts a held-out rating worse than the defaults after one noisy log (MATH.md §8.7)', () => {

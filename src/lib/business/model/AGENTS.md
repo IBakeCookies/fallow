@@ -105,10 +105,9 @@ its allocation code, so the main page is unaffected by changes here.
   must key on cumulative **output**, never on session phase, which decays over
   gaps and could be gamed with breaks. `satietyScale ≤ 0` recovers pure total
   output. The objective is only well-posed with its stopping terms:
-  `freeTimeValue` (per hour not worked) and `terminalEnergyValue`
-  (end-of-window energy). Fatigue alone never leaves the end of the window idle
-  — it only produces instrumental mid-day rest. §8.4 lists rejected satiety
-  forms.
+  `freeTimeValue` (per hour not worked) and `terminalEnergyValue` (end-of-window
+  energy). Fatigue alone never leaves the end of the window idle — it only
+  produces instrumental mid-day rest. §8.4 lists rejected satiety forms.
 - Warm-up `p(s)` is the classic model's §2 curve through `productivity` — a
   cold start produces `p₀` from its first minute — over a per-task session
   phase with **decaying carryover**: leaving a task for a gap `g` and returning
@@ -329,15 +328,14 @@ the time you read it.
 
 ### The energy model is a peer mode, not a candidate to replace the main plan
 
-Settled 2026-07-29. A 300-day cross-scoring probe: each model
-beats the other by tens of percent **on the other's objective** (classic wins
-`Σ P̄` on 284/300 days, energy wins its own on 298/300). The 16 exceptions are
-plans the pooled allocator is forbidden to emit, so neither allocator is
-defective. No evidence can rank them; the plan-adherence audit (`plan-audit.ts`)
-is a descriptive signal, not
-a promotion gate. The user-facing difference the probe does establish: classic
-spreads (3.96 tasks/day), energy concentrates (1.95, and **never more** on
-0/300 days). Keep both routes.
+Settled 2026-07-29. A 300-day cross-scoring probe: each model beats the other by
+tens of percent **on the other's objective** (classic wins `Σ P̄` on 284/300
+days, energy wins its own on 298/300). The 16 exceptions are plans the pooled
+allocator is forbidden to emit, so neither allocator is defective. No evidence
+can rank them; the plan-adherence audit (`plan-audit.ts`) is a descriptive
+signal, not a promotion gate. The user-facing difference the probe does
+establish: classic spreads (3.96 tasks/day), energy concentrates (1.95, and
+**never more** on 0/300 days). Keep both routes.
 
 ### Run order stays `calculateInterleavedOrder`'s nature alternation
 
@@ -354,8 +352,7 @@ The alternation now takes an optional predecessor: the mid-day re-plan seeds it
 with the day's `createdAt`-latest drain log, so position 1 contrasts with what
 was just worked — that log's own task excepted, because continuing a session is
 not a switch. The greedy rule, its priority sort and its fallback are untouched
-— only `prevNature`'s starting value and that one exemption — so the decision
-stands.
+— only `prevNature`'s starting value and that one exemption — so it stands.
 
 ### ϕ stays one plane for all tasks — no per-task offsets
 
@@ -453,8 +450,7 @@ dip WORSE** — the cap binds only to effective difficulty 1.1217, the trough si
 1.15 outside that band, h is flat inside it (spread 1.44e-15) and monotone on
 887/887 steps outside it, and uncapped the same trough would be an **18.25%**
 drop instead of 9.53% (`scripts/mtr-priority-monotonicity.probe.ts`). Same
-verdict as the two rows above: do not smooth it, and do not reach for the cap to
-do it.
+verdict as the two rows above: do not smooth it, and do not reach for the cap.
 
 ### The advisor ranks, it does not judge
 
@@ -507,15 +503,14 @@ not merge the two lists back together.
 
 ### The budget levers carry unrounded hours
 
-Rounding `budget − planSlack` to quarter-hours trimmed past the
-hours the plan actually spends, so the trim stopped even being feasible. The
-card has no Apply for `set-budget`, so there is nothing to align the hours to —
-the descriptor rounds the **label**, never the lever. The trim is **feasible,
-not free**: `allocate` is path-dependent on `budgetBlocks`, so on a pool-bound
-day the re-solve can land up to a measured **−0.9%** below the plan it trimmed
-(`scripts/plan-advice.probe.ts`). Do not clamp that to 0 — it
-is a plan the allocator really produces, and a real difference must not be
-shown as costless.
+Rounding `budget − planSlack` to quarter-hours trimmed past the hours the plan
+actually spends, so the trim stopped even being feasible. The card has no Apply
+for `set-budget`, so there is nothing to align the hours to — the descriptor
+rounds the **label**, never the lever. The trim is **feasible, not free**:
+`allocate` is path-dependent on `budgetBlocks`, so on a pool-bound day the
+re-solve can land up to a measured **−0.9%** below the plan it trimmed
+(`scripts/plan-advice.probe.ts`). Do not clamp that to 0 — it is a plan the
+allocator really produces, and a real difference must not be shown as costless.
 
 ### The budget's shadow price is a day-level reading, not a per-task column
 
@@ -586,17 +581,16 @@ wide against a [0,1] h range, and one mis-counted task moves the bracket edge
 
 The flag only removes a task from the defer candidates; neither the allocator
 nor §8.10's λ₀ fit sees it — `toEnergyTask` drops the flag, and what that costs
-the fit is measured (the §8.10 bullet above) — so a flagged task can
-still be funded zero.
-`PlanAdvice.unfunded` therefore carries a `pinned` flag per entry, and the card
-gives those entries their own warning-coloured line, because a plain unfunded
-sentence reads as something the menu below can fix and for these tasks there is
-no lever the advisor is allowed to pull. The flag removes a task from the defer
-CANDIDATES only: deferring some other task can still fund it, and that is the
-reason it is given — what no reason may do is name a flagged task as the one to
-drop, since there is no such plan to price. The badge is
-worded "Stays today" and the checkbox "Keep on today" for the same
-reason: "Must do" beside `0m` reads as a promise the model never made.
+the fit is measured (the §8.10 bullet above) — so a flagged task can still be
+funded zero. `PlanAdvice.unfunded` therefore carries a `pinned` flag per entry,
+and the card gives those entries their own warning-coloured line, because a
+plain unfunded sentence reads as something the menu below can fix and for these
+tasks there is no lever the advisor is allowed to pull. The flag removes a task
+from the defer CANDIDATES only: deferring some other task can still fund it, and
+that is the reason it is given — what no reason may do is name a flagged task as
+the one to drop, since there is no such plan to price. The badge is worded
+"Stays today" and the checkbox "Keep on today" for the same reason: "Must do"
+beside `0m` reads as a promise the model never made.
 
 ### An unfunded task gets one reason, and the order decides which
 
@@ -670,3 +664,9 @@ Not gated on a log count, and not keyed on the day: a session at demand 0 leaves
 that reservoir full, so one row a day for both fits would leave the user whose
 day opens with a walk without a cognitive α̂ at all. Both refusals are argued in
 MATH.md §8.7 and measured in `drain-fit-day-first.probe.ts`.
+
+### The α and r fits carry no log-count floor
+
+Settled 2026-12-22, MATH.md §8.7, `scripts/energy-fit-floor.probe.ts`. Early
+fits cost only a user near the defaults, and nothing before the logs a floor
+withholds says who that is. The skill READINGS keep their count (§5).

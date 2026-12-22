@@ -70,14 +70,10 @@
  * fraction better — a third of one 0–10 rating notch, against ratings the user
  * enters in whole notches. It saturates by n ≈ 10–15 and buys nothing after.
  *
- * **And it is NEGATIVE at the FIRST day for a user near the defaults.** At
- * 0.5× the prior width Δ reads +0.0095 at n = 1 before turning over at n = 2; at
- * 1× it is +0.0026 at n = 1; at 2× it is negative everywhere from the first day.
- * So the first 🪫 day makes the prediction WORSE for exactly the user the
- * defaults already described, which is
- * the same shape §5 handles for ϕ by withholding the reading below
- * `SKILL_MIN_SCORED_LOGS` — and the α cards withhold nothing. The row filter
- * shortened this: the whole-log fit was still negative at n = 2 in this arm.
+ * **The first day's sign is this sample's.** Δ reads +0.0095 at n = 1 at 0.5×
+ * the prior width and +0.0026 at 1×, a fit worse than no fit.
+ * `energy-fit-floor.probe.ts` reads ten times the users, finds that loss only
+ * nearer the defaults, and holds whether to withhold a young fit.
  *
  * **α's band is calibrated.** Coverage sits between 65.9% and 73.4% at every
  * n ≥ 1 in all three arms against 68.3% nominal, with no drift in n. Only n = 0
@@ -103,8 +99,8 @@
  *
  * **The r fit predicts more than α's and needs more data to do it.** Δ settles
  * ≈0.05 of a drained fraction — half a notch — but does not level off until
- * n ≈ 15-19, where α's is done by 10-14. The near-default arm shows the same
- * sign flip: +0.0154 at n = 2 at 0.5× the prior width. Its band over-covers
+ * n ≈ 15-19, where α's is done by 10-14. The near-default arm's +0.0154 at n = 2
+ * at 0.5× the prior width is the same 60-user reading as α's. Its band over-covers
  * longer than α's, 83.3% → 78.3% → 77.5% before settling near nominal at n ≥ 5,
  * which is the prior width being wide relative to where a real r sits.
  *
@@ -143,7 +139,7 @@
  * card that prints it would be printing nothing — none does past n = 3-4. If
  * skill had arrived only at 2× the prior width, it would be an artifact of
  * placing the population far from the defaults; α and r both show it at 0.5×
- * too, α from n = 2 and r from n = 3-4. If coverage had drifted with n, the ± would be
+ * too, at an onset 60 users cannot place. If coverage had drifted with n, the ± would be
  * mis-specified in the way a band that ignores parameter uncertainty is; α's
  * does not move and r's converges from above. If the n = 0 column had departed
  * from nominal in the SAME direction at every spread, the prior width would be

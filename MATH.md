@@ -61,24 +61,24 @@ retype a row, regenerate:
   §5.1      743-852  Posterior-aware allocation
 §6          854-866  Summary of v1 → v2 changes
 §7          868-894  Known approximations and deliberate non-changes
-§8         896-2377  Energy model (zenith-energy.ts) — fatigue-recovery exten…
+§8         896-2380  Energy model (zenith-energy.ts) — fatigue-recovery exten…
   §8.1      909-931  Intermittent-rest recovery correction
   §8.2      933-955  Warm-up carryover instead of binary reset
   §8.3      957-975  Verified consequences and a calibration question, closed
   §8.4     977-1047  Per-task satiety — concave daily value
   §8.5    1049-1089  Micro-recovery gate — a positive floor for full-demand t…
   §8.6    1091-1155  Optimizer reliability — compound moves and drop-one seeds
-  §8.7    1157-1360  Drain-rate calibration from end-of-session ratings
-  §8.8    1362-1397  45-minute plan granularity
-  §8.9    1399-1486  Recovery-rate calibration from pre/post-rest pairs
-  §8.10   1488-1806  Stopping-value calibration from observed stop times
-  §8.11   1808-1969  Live stop advisor — §8.10 run forward mid-day
-  §8.12   1971-2125  The budget curve — what the day's LENGTH is worth
-  §8.13   2127-2219  Capacity from the fitted drain rate
-  §8.14   2221-2292  Per-title drain rate — which task costs more than its sl…
-  §8.15   2294-2377  Overnight carry-over — the morning level and its anchor
-§9        2379-2441  Plan-adherence reading and its verdict band
-§10       2443-2491  References
+  §8.7    1157-1361  Drain-rate calibration from end-of-session ratings
+  §8.8    1363-1398  45-minute plan granularity
+  §8.9    1400-1489  Recovery-rate calibration from pre/post-rest pairs
+  §8.10   1491-1809  Stopping-value calibration from observed stop times
+  §8.11   1811-1972  Live stop advisor — §8.10 run forward mid-day
+  §8.12   1974-2128  The budget curve — what the day's LENGTH is worth
+  §8.13   2130-2222  Capacity from the fitted drain rate
+  §8.14   2224-2295  Per-title drain rate — which task costs more than its sl…
+  §8.15   2297-2380  Overnight carry-over — the morning level and its anchor
+§9        2382-2444  Plan-adherence reading and its verdict band
+§10       2446-2494  References
 ```
 
 <!-- section-index:end -->
@@ -1339,13 +1339,14 @@ and not a pending one.
 **Does it predict?** Graded by §5's prequential walk on held-out 🪫 rows — fitted
 on the filtered rows and scored on every row of the held-out day, which is the
 app's own asymmetry — yes, and its advantage over the defaults PLATEAUS, so past
-a certain log count more days buy no better prediction. But the FIRST day makes
+a certain log count more days buy no better prediction. But the first days make
 the prediction WORSE than the defaults for a user who was close to them to begin
-with, the ridge having moved α before the data can say which way. §5
-handles that shape for ϕ by withholding its reading below a scored-log floor,
-and the analytics row's α reading (§5, off the stored records) is withheld below
-the same one; nothing withholds the fit it grades, which Burnout Risk and the
-pool offer read from the first day. The ± is separately well calibrated on the RATINGS —
+with, the ridge having moved α before the data can say which way. That is no
+reason to withhold the fit below a log count, the way §5 withholds the ϕ and α
+skill READINGS. A floor reaches every user, the first day already pays one drawn
+at the prior's own width, and nothing before the logs a floor withholds says
+which user this is. So Burnout Risk and the pool offer read the fit from the first day
+(`scripts/energy-fit-floor.probe.ts`). The ± is separately well calibrated on the RATINGS —
 the scatter it prices is real — which is not in tension with its blindness to
 the fresh-start displacement above, that being an error in α and not in the
 rating a row is scored against. `scripts/energy-fit-prequential.probe.ts`.
@@ -1401,8 +1402,10 @@ price of quantization rather than a regression.
 **Does it predict?** Graded by §5's prequential walk on held-out ☕ pairs, yes,
 and by more than the α fit — but it needs more pairs to get there, its advantage
 still climbing where α's has flattened. The same small-n inversion appears: for
-a user near the default r the first pair makes the prediction worse.
-`scripts/energy-fit-prequential.probe.ts`. The analytics recovery row reads the
+a user near the default r the first pair makes the prediction worse, and no
+floor withholds the fit for it, on §8.7's argument.
+`scripts/energy-fit-prequential.probe.ts`, and
+`scripts/energy-fit-floor.probe.ts` for the first pair. The analytics recovery row reads the
 same grade off the user's own records (§5).
 
 **Why this closes §8.7's open loop.** The α fit conditions on the current

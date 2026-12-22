@@ -383,10 +383,9 @@ rule) until the run that closed them.
     **All three predict**, so none is a model change: α by about a third of a
     0–10 rating notch, r by about half of one, λ₀ by the most of the three
     because its prediction is the identity. Two findings the item did not ask
-    for. The first one or two observations make α's and r's prediction WORSE
-    than the defaults for a user who was near them to begin with — §5 handles
-    that shape for ϕ with `SKILL_MIN_SCORED_LOGS` and the energy cards withhold
-    nothing. And α's and r's skill PLATEAUS, α's by about ten observations,
+    for. The first days make α's and r's prediction WORSE than the defaults for
+    a user who was near them to begin with (item 46). And α's and r's skill
+    PLATEAUS, α's by about ten observations,
     which prices the cost side of §5.2's second reason for leaving those fits
     unweighted. λ₀'s band cannot be graded here at all: §8.10 sizes its σ₀ for
     quantization and day-to-day mood, and days generated as the optimizer's own
@@ -479,22 +478,12 @@ cleared, so neither re-opens a refusal.
     run cannot answer, left open rather than filed. Figures in the probe header,
     verdicts in MATH.md §8.13 and in the scope of §8.7's fresh-start bullet.
 
-46. **Withhold the α and r fits below a scored-observation floor.** Its other
-    half, a ϕ-style skill line on the α and r Analytics rows, SHIPPED 2026-09-24
-    ([calibration-fits.e2e.ts](e2e/calibration-fits.e2e.ts)), and was cheap only
-    because it reads the stored records rather than refitting (MATH.md §5). The
-    gate is open. MATH.md §8.7 writes the gap as a sentence: nothing withholds
-    the fit. Item 39 measured the shape a floor would cover — the first
-    observation or two make α's and r's prediction worse than the defaults for a
-    user who was near them — on a population drawn from each fit's own prior, so
-    what is open is the floor's SIZE on a real history, and the walk that reads
-    it is `scripts/energy-fit-prequential.probe.ts`, already built. There is one
-    "Apply my fits" button, and the dashboard's Burnout Risk and pool offer read
-    α and r without it (`DailyPlanStore`), so a gate belongs in the fit if
-    anywhere.
-
-    ~~**The shipped half left one rule unpinned.**~~ Pinned 2026-11-05,
-    [session-history.test.ts](src/lib/business/session-history.test.ts).
+46. ~~**Withhold the α and r fits below a scored-observation floor**~~ — DECIDED
+    AGAINST 2026-12-22, [model/AGENTS.md](src/lib/business/model/AGENTS.md),
+    [energy-fit-floor.probe.ts](scripts/energy-fit-floor.probe.ts). Its other
+    half, a skill line on the α and r Analytics rows, SHIPPED 2026-09-24
+    ([calibration-fits.e2e.ts](e2e/calibration-fits.e2e.ts),
+    [session-history.test.ts](src/lib/business/session-history.test.ts)).
 
 A third, and a different question — an instrument that does not exist rather
 than a number that is not spent:
