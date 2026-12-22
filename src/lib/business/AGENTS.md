@@ -538,15 +538,15 @@ day**, because pools are optional in storage and the newest day may have none.
 And a **stored day keeps its own**: absent pools on a stored day are the
 constants that day ran with (`metric/history.ts`, `session-history.ts`), so
 carrying today's into it would re-score a day the user already worked — item 18
-depends on that. That absence is kept as absence, in memory (`null`, answered by
-`#openingPools`) and through every write, including the destination of a defer:
+depends on that. That absence is kept as absence, in memory (`#storedPools`, as
+READ, never as saved since) and through every write, a defer's destination too:
 writing the constants a day merely opens on would read as a declaration to
 `constraint-memory.ts` and outrank the user's own, older one, pinning untouched
 future days to 4/6. A day a write CREATES records the pools it opens on, the
 rule its hours follow — the difference is whether the day already existed
-without them. The fitted-pool offer under each pool field
-(`DailyPlanStore.fittedPools`) is a declaration through the pool setter, never a
-prefill — nothing moves until the user presses it.
+without them ("keeps the carried pools once the save that creates the day has landed").
+The fitted-pool offer under each field (`DailyPlanStore.fittedPools`) is a declaration
+through the pool setter, never a prefill — nothing moves until the user presses it.
 A **blur is not a declaration**, and that rule is one method for all four fields:
 `#declare(value, prefilled)` returns `null` while the field still says what it was
 already showing. `NumberInput` reports on blur whether or not the value moved, so
@@ -556,8 +556,8 @@ hours field too, which is where the hole was open before the other three existed
 There is **no past-day rule** here either. A past day is correctable
 ([the-day-you-could-not-correct.md](../../../docs/features/the-day-you-could-not-correct.md)),
 and `#declare` compares against each field's own prefill — 0 for the hours of a
-past day nobody planned, the carry-over for its switch cost and pools, the
-constants for a stored day's undeclared pools (`#openingPools`) — so a blur that
+past day nobody planned, the carry-over for its switch cost and pools, a stored
+day's own pools or the constants for them (`#openingPools`) — so a blur that
 changes nothing declares nothing, and a branch would guard nothing. A write that
 creates an unplanned past day records that carry-over, as a created day does
 above. The one limit is storage's: `switchCost` is not optional in a stored
