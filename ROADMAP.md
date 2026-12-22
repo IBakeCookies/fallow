@@ -1508,11 +1508,16 @@ The defects, strongest first.
 - ~~**S16 — an edit repeated within the auto-save's debounce is never stored.**~~
   Fixed 2026-12-22,
   [session-store.svelte.spec.ts](src/lib/business/store/session-store.svelte.spec.ts).
-- **S17 — hours typed to 0 on an unseen day are never stored — raised
-  2026-12-22, reproduced.** The auto-save's dirty test asks for hours above 0 where
-  the other three fields ask `!== null`, so on a day that opens on a prefilled 6 h
-  a typed 0 reads as untouched: the screen says 0, nothing is written, and a reload
-  says 6 again. The spec "keeps a budget the user typed to zero" reads memory only.
+- ~~**S17 — hours typed to 0 on an unseen day are never stored.**~~ Fixed
+  2026-12-22,
+  [session-store.svelte.spec.ts](src/lib/business/store/session-store.svelte.spec.ts).
+- **S18 — hours left focused at midnight are stored on the new day — raised
+  2026-12-22, reproduced on a build.** Type 5 h and leave the cursor in the field
+  past midnight: the new day shows 5 and stores it. Leaving the field first stores
+  nothing, and browser Back does not reach it. Cause traced, not observed: the
+  page's `{#key session.loadedDate}` removes the bar, the browser fires `blur` on
+  the removed input, and `NumberInput`'s `handleBlur` reports 5 to a store that
+  already holds the new day. The bar's other three fields share the component.
 - **M134 — the localized home pages name a redirecting URL as their own — raised
   2026-12-22, reproduced on a build.** `/de` declares `/de/` as canonical,
   `og:url` and hreflang, the sitemap lists the same, and `/de/` answers 308 to

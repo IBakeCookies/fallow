@@ -409,7 +409,7 @@ export class SessionStore {
 				const dirty =
 					this.#loadedHadSession ||
 					this.#tasks.length > 0 ||
-					(this.#availableHours ?? 0) > 0 ||
+					this.#availableHours !== null ||
 					this.#switchCost !== null ||
 					this.#cognitivePool !== null ||
 					this.#physicalPool !== null;
