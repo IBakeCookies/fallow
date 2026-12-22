@@ -1,6 +1,6 @@
 <script lang="ts">
-	/* The analytics Completion & yield card: one slot per day, or per month in the
-	   year view, with both readings drawn the same way on the same 0–100 axis.
+	/* The analytics Completion & yield card: one slot per day, or per 7-day
+	   block in the year view, with both readings drawn the same way on the same 0–100 axis.
 
 	   The same mark for both is the point — the card asks whether a day's yield
 	   tracked what was finished, and that comparison is what two lines make cheap

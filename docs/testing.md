@@ -163,7 +163,7 @@ are cheap and one of them is load-bearing:
   `Stop` hook below: the hook is the backstop, and a type error caught there
   surfaces after you thought the work was done.
 - **`npm run depcheck`** — 2 s, and the half of R1 eslint cannot see (a dynamic
-  import, a `.svelte` type-only crossing).
+  import).
 - **The test file you wrote or touched**, because R6 is not satisfiable
   otherwise — you have to watch it fail and then pass
   (`npm run test:unit -- --run path/to/file`; `npx playwright test e2e/<file>`

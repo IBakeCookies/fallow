@@ -131,7 +131,7 @@ the animated scenery are per-browser settings.
 
 ## Tech stack
 
-- [SvelteKit 2](https://svelte.dev/docs/kit) + [Svelte 5](https://svelte.dev/) (runes)
+- [SvelteKit 3](https://svelte.dev/docs/kit) + [Svelte 5](https://svelte.dev/) (runes)
 - [Tailwind CSS 4](https://tailwindcss.com/) with shadcn-svelte / bits-ui components
 - TypeScript, [Vite](https://vite.dev/)
 - IndexedDB for local persistence

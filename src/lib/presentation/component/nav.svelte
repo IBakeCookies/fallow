@@ -34,10 +34,9 @@
 	// Links carry the locale: on /de/* an unprefixed href would silently drop the
 	// visitor back to English. Matching goes the other way — de-localize the
 	// current URL and compare its path against the canonical one, so `aria-current`
-	// and the viewed-day label below are right in both locales. `deLocalizeUrl`
-	// (not `deLocalizeHref`) because during SSR the href form returns an absolute
-	// URL, which matches no route path — the whole nav then renders inactive on
-	// first paint and hydration has to repair it.
+	// and the viewed-day label below are right in both locales. The pathname, never
+	// the whole URL: that matches no route path, so the nav would render inactive on
+	// first paint and hydration would have to repair it.
 	const home = resolve('');
 	const currentPath = $derived(deLocalizeUrl(page.url.href).pathname);
 

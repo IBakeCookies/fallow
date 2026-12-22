@@ -7,7 +7,7 @@ import { DEFAULT_STEP_HOURS, type StopAdvice } from '#lib/business/model/zenith-
 
 export type SessionTimer = {
 	phase: 'running' | 'paused' | 'stopped';
-	/** The day it was started on. A new 🪫 measurement is today's alone, so a timer
+	/** The day it was started on. The clock is offered today only, so a timer
 	 *  carrying any other day is dropped rather than carried over. */
 	startedOn: string;
 	/** Epoch ms the current running segment began; `null` while it is not running. */

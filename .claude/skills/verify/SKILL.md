@@ -57,14 +57,14 @@ const { chromium } = require('playwright');
   on `AUTOSAVE_DEBOUNCE_MS` / `e2e/helpers.ts`'s `AUTOSAVE_MS`, never a
   literal.
 - The viewed day derives from the URL: `/` = today, `/?date=YYYY-MM-DD` =
-  history (invalid/future dates fall back to today). Past-day view shows
+  that day, past or future (an invalid date falls back to today). Past-day view shows
   the "Viewing a past day" banner and an amber date label in the nav.
 - Useful assertions: nav first item text (`Today` vs e.g. `Jul 10`),
   banner presence, task title visibility (note: a task title matches
   twice — task list + "Primary Bottleneck" metric — but only once the
   budget funds it hours; with no budget that tile reads "None Detected").
 - Persistence probe: full page reload and re-check the task survived.
-- Midnight rollover ("today" is reactive via `src/lib/today.svelte.ts`): use
+- Midnight rollover ("today" is reactive via `src/lib/business/state/today.svelte.ts`): use
   Playwright's clock API — `page.clock.install({time})` ONCE per page,
   before the first `goto`, then `page.clock.fastForward('10:00')` across
   midnight. Re-installing mid-session or fast-forwarding to exactly the

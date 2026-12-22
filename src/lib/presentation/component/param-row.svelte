@@ -4,8 +4,8 @@
 	import { NumberInput } from '#lib/presentation/component/ui/number-input/index.ts';
 	import type { FitLine } from '#lib/presentation/utils/calibration-descriptor.ts';
 
-	/* One model parameter: what it is called, what it means, and its stepper. Nine of
-	   these make up the Lab's parameter card, and each carries a hint because none of
+	/* One model parameter: what it is called, what it means, and its stepper. The
+	   Lab's parameter card is made of these, and each carries a hint because none of
 	   the names mean anything on their own. */
 
 	interface Props {

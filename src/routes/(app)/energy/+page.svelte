@@ -551,7 +551,7 @@
 				{#if hasTasks}
 					<div class="space-y-grid-lg">
 						<!-- The live stop advisor (MATH.md §8.11): today's 🪫 logs priced against
-						     free time — first, as the only one of the four that reads on today. -->
+						     free time — first, as the only one here that reads on today. -->
 						{#if stopAdvice !== null}
 							<StopAdvisorCard
 								advice={stopAdvice}

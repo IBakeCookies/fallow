@@ -284,7 +284,7 @@
 	</div>
 
 	<!-- Today only, unlike its neighbours: a day being planned can be loaded and saved,
-	     but a new 🪫 measurement is today's alone, and this reading fills one. -->
+	     and a past one still takes a 🪫, but only today can be timed. -->
 	{#if isToday}
 		<SessionClock {today} bind:timer {getSuggestedMinutes} />
 	{/if}

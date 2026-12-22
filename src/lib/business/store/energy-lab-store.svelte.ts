@@ -80,9 +80,8 @@ export function sanitizeEnergyParams(raw: unknown): EnergyParams {
  *
  * Injected rather than imported: raising a toast is presentation, which the
  * business layer may not reach (R1), and copy is a presentation concern (R2).
- * Same shape and the same reason as `ReportStorageError` — but a distinct
- * surface, because this is not the viewed day and the banner's retry does not
- * cover it.
+ * A toast and not the banner, because this is not the viewed day and the
+ * banner's retry does not cover it.
  */
 export type NotifyParamsLoadFailed = () => void;
 

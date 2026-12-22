@@ -6,8 +6,7 @@ export type ToastSeverity = 'danger' | 'warning' | 'success' | 'info';
 
 /**
  * Raise a toast now. The business layer may not import this module (R1), so a
- * store that needs to notify takes an injected thunk closing over one of these —
- * the `ReportStorageError` pattern.
+ * store that needs to notify takes an injected thunk closing over one of these.
  */
 export const showToast: Record<ToastSeverity, (message: string) => void> = {
 	danger: (message) => toast.error(message),

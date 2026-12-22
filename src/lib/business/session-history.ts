@@ -285,8 +285,8 @@ export interface HistoryPrefills {
  * bound below any of them reads all of history in one range query.
  *
  * Every fold runs off that one scan: it grows with the user's whole history, and
- * a second range read would double the read `SessionStore` deliberately does not
- * wait for.
+ * a second range read would double the read `SessionStore` waits for before it
+ * shows the day.
  */
 export async function readHistoryPrefills(today: string): Promise<HistoryPrefills> {
 	const sessions = sanitizeSessions(await $readSessionsByDateRange(BEFORE_ANY_DATE, today));

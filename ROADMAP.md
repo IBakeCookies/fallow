@@ -1471,3 +1471,83 @@ not fold. The **M** series continues.
 
 - ~~**M133 — three ☕ probes copy one break generator.**~~ Accepted 2026-12-22,
   [scripts/PROBES.md](scripts/PROBES.md).
+
+## Findings from the 2026-12-22 architecture review
+
+Three read-only explorers over the 60 commits since the last review — the app
+shell the SvelteKit 3 move touched, the stores and `session-history.ts`, the
+screens and their descriptors — with each kept claim re-checked against the code.
+_Reproduced_ means the steps were run against the real store, the model or a
+build; _traced_ means read only. Nothing the kit 3 move changed was found broken.
+Dropped: an `/imprint` redirect (a product choice), and the draft panel banding a
+pool on the exact percent where the dashboard bands the rounded one (no plan was
+found that lands between). The **A**, **M** and **S** series continue.
+
+The defects, strongest first.
+
+- **S12 — a day the app creates loses its carried pools at the first landed
+  auto-save — raised 2026-12-22, reproduced.** With 3/7 last declared, an unseen
+  day opens on 3/7 and saves it; landing sets `#loadedHadSession`, so
+  `#openingPools` answers the constants, the day reads 4/6, re-plans, and a second
+  write drops both pools. Moving one pool alone stores the other at a constant
+  nobody declared, which `constraint-memory.ts` then carries into later days.
+  Against business/AGENTS.md's "A day a write CREATES records the pools it opens
+  on"; the spec beside it reads the first write only. Same root: setting a stored
+  day's pools back to 4/6 records no declaration.
+- **S13 — "Load → Yesterday" imports yesterday as boot read it — raised
+  2026-12-22, reproduced.** `#yesterdaySession` is re-read on a rollover and not
+  on yesterday's own write, so an edit made there (or, traced, a tag renamed on
+  `/analytics`) is missing from the import. "From date" reads storage and
+  disagrees.
+- **S14 — undoing a carry deletes hours declared on tomorrow since — raised
+  2026-12-22, reproduced.** `#undoCarryOf` deletes a day the move created once no
+  tasks are left on it, without looking at its hours, switch cost or pools:
+  carry, open tomorrow, type 5 h, press Undo inside the toast's 8 s. Its own
+  comment says a day holding anything else is rewritten.
+- **M134 — the localized home pages name a redirecting URL as their own — raised
+  2026-12-22, reproduced on a build.** `/de` declares `/de/` as canonical,
+  `og:url` and hreflang, the sitemap lists the same, and `/de/` answers 308 to
+  `/de`; `/es`, `/fr` and `/zh` alike. `seo.test.ts` pins the slashed form. A14
+  closes it.
+- **M135 — the calendar's week view prints the day's budget raw — raised
+  2026-12-22, traced.** `cal_budget` takes `availableHours` unformatted: a German
+  reader sees "6.5h" where the Day Setup bar prints "6,5h", and a trimmed budget
+  prints every decimal. M130 fixed the bar alone.
+- **M136 — Momentum reads "Stable" once every task is ticked — raised 2026-12-22,
+  reproduced in the model.** It is an average over the remaining tasks and
+  returns 0 for none, and `/` gates it on `totalTasks`, which `hasPlan` already
+  requires, so its N/A never shows. Its next-up siblings gate on `activeTasks`.
+- **M137 — Recovery Ratio's description recommends what its band flags — raised
+  2026-12-22, traced.** The copy says to aim for 1:2 or 1:3 in all five
+  catalogues; `getBandRecoveryRatio` warns below 1:1. Which side is right is
+  open.
+- **M138 — a block can read "short of flow by 0m" — raised 2026-12-22, reproduced
+  in the model.** `ghostHours > 0` is exact and `formatDuration` rounds: mental
+  10, physical 0, enjoyment 3 on a 3 h day falls 0.4 minutes short of ϕ. The
+  draft panel has the same pair.
+- **M139 — the budget curve's hint points below to a card above it — raised
+  2026-12-22, traced.** `energy_curve_no_crossing_hint`, in all five catalogues;
+  the curve is the page's last card.
+- **M140 — a second tab overwrites the Energy Lab's saved parameters — raised
+  2026-12-22, traced.** They are read once per load and written whole, so applying
+  the fits in one tab and moving any slider in another drops the applied ones.
+  `SessionStore` re-reads its day when the tab returns; `EnergyLabStore` does not.
+- **M141 — `/calendar` and `/analytics` can open without the last edit — raised
+  2026-12-22, traced, racy.** Leaving `/` inside `AUTOSAVE_DEBOUNCE_MS` flushes
+  nothing when the viewed day does not change, and neither route re-reads. No data
+  is lost; the next visit is right.
+- **M142 — three counts have no singular — raised 2026-12-22, traced.**
+  `header_yesterday` prints "1 tasks", `ana_model_note_days` "1 days" and
+  `ana_model_note_ratings` "1 ratings".
+- ~~**M143 — doc and comment lines in 20 files were false.**~~ Closed 2026-12-22
+  in the files themselves.
+
+The one deepening.
+
+- **A14 — a page's public address is built in three modules — raised
+  2026-12-22.** `seo-head.svelte` and `sitemap.xml/+server.ts` each build the
+  localized absolute URL their own way (M134 in both), and with
+  `robots.txt/+server.ts` each strip the origin. That copy has drifted: it falls
+  back with `??` where the others use `||`, so an empty `PUBLIC_SITE_URL` prints a
+  relative `Sitemap:` line. Direction: one presentation util answers the origin and
+  a page's URL per locale; three files change.

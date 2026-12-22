@@ -1,7 +1,7 @@
 <script lang="ts">
 	/* The analytics Load trend card: one slot per label, every series on the same
 	   0–100% axis its readings are already given on. What a slot stands for is
-	   `metricTrendSeries`' to decide — a day, or a calendar month on the year range.
+	   `metricTrendSeries`' to decide — a day, or a 7-day block on the year range.
 
 	   Fixed viewBox at `w-full`, like `completion-yield-chart` above it on the same
 	   page. Colours are utility classes, not raw `var()` (STYLE.md). */
