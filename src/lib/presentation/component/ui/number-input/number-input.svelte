@@ -63,8 +63,15 @@
 	}
 
 	function handleBlur(e: FocusEvent & { currentTarget: HTMLInputElement }) {
-		const n = e.currentTarget.valueAsNumber;
-		onchange(Number.isFinite(n) ? clamp(n) : (min ?? 0));
+		const field = e.currentTarget;
+		const n = field.valueAsNumber;
+
+		// Chromium also fires `blur` on a focused field as it is removed, identical to
+		// one the user left until the removal is done. By then the owner may hold
+		// another day (midnight re-keys the bar), so a field that is gone says nothing.
+		queueMicrotask(() => {
+			if (field.isConnected) onchange(Number.isFinite(n) ? clamp(n) : (min ?? 0));
+		});
 	}
 
 	const atMin = $derived(min !== undefined && value <= min);

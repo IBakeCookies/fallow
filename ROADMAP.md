@@ -1511,13 +1511,9 @@ The defects, strongest first.
 - ~~**S17 — hours typed to 0 on an unseen day are never stored.**~~ Fixed
   2026-12-22,
   [session-store.svelte.spec.ts](src/lib/business/store/session-store.svelte.spec.ts).
-- **S18 — hours left focused at midnight are stored on the new day — raised
-  2026-12-22, reproduced on a build.** Type 5 h and leave the cursor in the field
-  past midnight: the new day shows 5 and stores it. Leaving the field first stores
-  nothing, and browser Back does not reach it. Cause traced, not observed: the
-  page's `{#key session.loadedDate}` removes the bar, the browser fires `blur` on
-  the removed input, and `NumberInput`'s `handleBlur` reports 5 to a store that
-  already holds the new day. The bar's other three fields share the component.
+- ~~**S18 — hours left focused at midnight are stored on the new day.**~~ Fixed
+  2026-12-22,
+  [number-input.svelte.spec.ts](src/lib/presentation/component/ui/number-input/number-input.svelte.spec.ts).
 - **M134 — the localized home pages name a redirecting URL as their own — raised
   2026-12-22, reproduced on a build.** `/de` declares `/de/` as canonical,
   `og:url` and hreflang, the sitemap lists the same, and `/de/` answers 308 to
