@@ -210,8 +210,8 @@ export class SessionStore {
 
 	// The day's content as the last scheduled write left it, serialized — the
 	// auto-save's "changed since" test. Set by a load too, so opening a day is not
-	// an edit. A plain field and not `$state`: the effect that compares it also
-	// assigns it.
+	// an edit, and `null` while the day is pristine. A plain field and not `$state`:
+	// the effect that compares it also assigns it.
 	#scheduledContent: string | null = null;
 
 	// Trailing-debounced auto-save, so a burst of edits collapses to one
@@ -417,9 +417,11 @@ export class SessionStore {
 				// Cancelled, not merely skipped: an edit that empties a day again leaves
 				// the payload from BEFORE it pending, and a flush (navigating off the
 				// day arms one) would write that superseded state back as the day's
-				// record — undoing the edit that cleaned it.
+				// record — undoing the edit that cleaned it. And forgotten with it, or the
+				// same edit made again reads as already scheduled and is never written.
 				if (!dirty) {
 					this.#autoSave.cancel();
+					this.#scheduledContent = null;
 
 					return;
 				}
