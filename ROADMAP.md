@@ -1485,15 +1485,9 @@ found that lands between). The **A**, **M** and **S** series continue.
 
 The defects, strongest first.
 
-- **S12 — a day the app creates loses its carried pools at the first landed
-  auto-save — raised 2026-12-22, reproduced.** With 3/7 last declared, an unseen
-  day opens on 3/7 and saves it; landing sets `#loadedHadSession`, so
-  `#openingPools` answers the constants, the day reads 4/6, re-plans, and a second
-  write drops both pools. Moving one pool alone stores the other at a constant
-  nobody declared, which `constraint-memory.ts` then carries into later days.
-  Against business/AGENTS.md's "A day a write CREATES records the pools it opens
-  on"; the spec beside it reads the first write only. Same root: setting a stored
-  day's pools back to 4/6 records no declaration.
+- ~~**S12 — a day the app creates loses its carried pools at the first landed
+  auto-save.**~~ Fixed 2026-12-22,
+  [session-store.svelte.spec.ts](src/lib/business/store/session-store.svelte.spec.ts).
 - **S13 — "Load → Yesterday" imports yesterday as boot read it — raised
   2026-12-22, reproduced.** `#yesterdaySession` is re-read on a rollover and not
   on yesterday's own write, so an edit made there (or, traced, a tag renamed on
@@ -1504,6 +1498,19 @@ The defects, strongest first.
   tasks are left on it, without looking at its hours, switch cost or pools:
   carry, open tomorrow, type 5 h, press Undo inside the toast's 8 s. Its own
   comment says a day holding anything else is rewritten.
+- **S15 — a pool or switch cost declared today is outranked by the tomorrow
+  created in the same visit — raised 2026-12-22, reproduced.** The carry-over is a
+  boot snapshot, so declare 5/5 over a carried 3/7, then plan tomorrow: it opens
+  on 3/7 and records it, and being the later day it is what every day after
+  carries. Switch cost always did this, and pools through a carry or a defer; a
+  tomorrow the auto-save creates does since S12, whose bug hid it by dropping the
+  pools. The fold has to hear the session's own saves.
+- **S16 — an edit repeated within the auto-save's debounce is never stored —
+  raised 2026-12-22, reproduced.** On an unseen day press + on the hours, − within
+  500 ms, then + again: the − cancels the pending write but leaves
+  `#scheduledContent` naming it, so the second + reads as already scheduled. The
+  hour is on screen and gone on reload unless another edit follows. The cancel has
+  to forget the fingerprint too.
 - **M134 — the localized home pages name a redirecting URL as their own — raised
   2026-12-22, reproduced on a build.** `/de` declares `/de/` as canonical,
   `og:url` and hreflang, the sitemap lists the same, and `/de/` answers 308 to

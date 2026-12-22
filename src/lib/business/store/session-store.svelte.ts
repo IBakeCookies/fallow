@@ -189,6 +189,12 @@ export class SessionStore {
 	// keeps saving once a session exists (so deleting the last task persists).
 	#loadedHadSession = $state(false);
 
+	// The pools the day's record held when it was READ, `null` where there was no
+	// record: what an untouched pool field shows. Not `#loadedHadSession`, which the
+	// first save of a new day flips — being saved must not change what the day
+	// opened on.
+	#storedPools = $state<Partial<CapacityPools> | null>(null);
+
 	// The seeded example day is what is on screen. Not derivable from
 	// `#demoTitles`: that says what the URL asked for, this says whether the seed
 	// has happened, and the gap between them is a client-side arrival on `/?demo`
@@ -725,11 +731,14 @@ export class SessionStore {
 				this.#tasks = session.tasks;
 				this.#availableHours = session.availableHours;
 				this.#switchCost = session.switchCost;
+
 				// Absence is kept as absence, and `#openingPools` answers for it with the
 				// constants the day ran with, so a rewrite cannot declare pools the day
 				// never had (business/AGENTS.md, "a stored day keeps its own").
-				this.#cognitivePool = session.cognitivePool ?? null;
-				this.#physicalPool = session.physicalPool ?? null;
+				this.#storedPools = {
+					cognitiveHours: session.cognitivePool,
+					physicalHours: session.physicalPool,
+				};
 			} else {
 				// No data for this date: nothing here is answered, so the day shows what
 				// its weekday usually gets and how the last stored day worked, until the
@@ -737,10 +746,11 @@ export class SessionStore {
 				this.#tasks = [];
 				this.#availableHours = null;
 				this.#switchCost = null;
-				this.#cognitivePool = null;
-				this.#physicalPool = null;
+				this.#storedPools = null;
 			}
 
+			this.#cognitivePool = null;
+			this.#physicalPool = null;
 			this.#loadedHadSession = Boolean(session);
 			this.#loadedDate = date;
 			this.#isShowingDemo = false;
@@ -862,11 +872,16 @@ export class SessionStore {
 	set switchCost(v: number) {
 		this.#switchCost = this.#declare(v, this.#declaredConstraints.switchCost);
 	}
-	/** What an undeclared pool field shows: the carry-over on a day with no stored
-	 *  session, and the constants on a stored day that never declared one — which
-	 *  is what that day ran with (business/AGENTS.md). */
-	get #openingPools() {
-		return this.#loadedHadSession ? DEFAULT_CAPACITY_POOLS : this.#declaredConstraints.pools;
+	/** What an untouched pool field shows: the carry-over on a day that had no
+	 *  record, and on a stored day its own pools — the constants where it never
+	 *  declared one, which is what that day ran with (business/AGENTS.md). */
+	get #openingPools(): CapacityPools {
+		if (this.#storedPools === null) return this.#declaredConstraints.pools;
+
+		return {
+			cognitiveHours: this.#storedPools.cognitiveHours ?? DEFAULT_CAPACITY_POOLS.cognitiveHours,
+			physicalHours: this.#storedPools.physicalHours ?? DEFAULT_CAPACITY_POOLS.physicalHours,
+		};
 	}
 
 	/** The pools a write records: none for a stored day that never declared them,
@@ -875,8 +890,12 @@ export class SessionStore {
 	 *  user's own older one. A day the write CREATES records what it opens on, the
 	 *  rule its hours follow. */
 	get #declaredPools(): Partial<CapacityPools> {
-		if (this.#loadedHadSession && this.#cognitivePool === null && this.#physicalPool === null)
-			return {};
+		const isStoredWithout =
+			this.#storedPools !== null &&
+			this.#storedPools.cognitiveHours === undefined &&
+			this.#storedPools.physicalHours === undefined;
+
+		if (isStoredWithout && this.#cognitivePool === null && this.#physicalPool === null) return {};
 
 		return {
 			cognitiveHours: this.cognitivePool,
@@ -1192,6 +1211,7 @@ export class SessionStore {
 						this.#switchCost = null;
 						this.#cognitivePool = null;
 						this.#physicalPool = null;
+						this.#storedPools = null;
 						this.#loadedHadSession = false;
 					}
 				}

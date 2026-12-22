@@ -2229,6 +2229,88 @@ describe('SessionStore constraint carry-over', () => {
 		});
 	});
 
+	/** Run the debounce out twice: the save lands, and whatever its landing re-ran
+	 *  the auto-save into lands behind it. */
+	async function settleAutosave() {
+		for (let save = 0; save < 2; save++) {
+			flushSync();
+			await vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS);
+		}
+	}
+
+	// The save that creates the day also makes it a stored one, and a stored day's
+	// absent pools are the constants. The day opened on 3/7 and has to stay there.
+	it('keeps the carried pools once the save that creates the day has landed', async () => {
+		const { store } = await setup();
+
+		await vi.waitFor(() => expect(store.switchCost).toBe(0.5));
+		useFakeTimers();
+
+		store.addTask({
+			title: 'ship it',
+			physicalDifficulty: 3,
+			mentalDifficulty: 5,
+			enjoyment: 5,
+		});
+
+		await settleAutosave();
+
+		expect(store.pools).toEqual({
+			cognitiveHours: 3,
+			physicalHours: 7,
+		});
+
+		expect(updateSessionMock.mock.lastCall![0]).toMatchObject({
+			cognitivePool: 3,
+			physicalPool: 7,
+		});
+	});
+
+	// The pair is what `constraint-memory.ts` carries into every later day, so a
+	// constant written for the untouched half is a capacity the user never gave.
+	it('records the pool the user left alone at its carried value', async () => {
+		const { store } = await setup();
+
+		await vi.waitFor(() => expect(store.switchCost).toBe(0.5));
+		useFakeTimers();
+
+		store.cognitivePool = 5;
+		await settleAutosave();
+
+		expect(updateSessionMock.mock.lastCall![0]).toMatchObject({
+			cognitivePool: 5,
+			physicalPool: 7,
+		});
+	});
+
+	// The constants are an answer like any other on a day that holds a pair: read as
+	// "undeclared", they leave the older declaration standing for every later day.
+	it('records the constants when the user sets a stored pair back to them', async () => {
+		readSessionByDateMock.mockImplementation(async (date: string) => ({
+			date,
+			tasks: [],
+			availableHours: 4,
+			switchCost: 0.5,
+			cognitivePool: 3,
+			physicalPool: 7,
+			updatedAt: 0,
+		}));
+
+		const { store } = await setup();
+
+		await vi.waitFor(() => expect(store.cognitivePool).toBe(3));
+		useFakeTimers();
+
+		store.cognitivePool = DEFAULT_CAPACITY_POOLS.cognitiveHours;
+		store.physicalPool = DEFAULT_CAPACITY_POOLS.physicalHours;
+		await settleAutosave();
+
+		expect(updateSessionMock.mock.lastCall![0]).toMatchObject({
+			cognitivePool: DEFAULT_CAPACITY_POOLS.cognitiveHours,
+			physicalPool: DEFAULT_CAPACITY_POOLS.physicalHours,
+		});
+	});
+
 	// The same rule as the hours field's, for the same reason: a blur reports the
 	// value whether or not it moved.
 	it('reads a constraint set to what it was already showing as no declaration', async () => {
