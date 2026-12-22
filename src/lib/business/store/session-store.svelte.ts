@@ -270,6 +270,10 @@ export class SessionStore {
 	// by the freshness key the preview is held under (AGENTS.md R3).
 	#deferDestinationDate = $derived(addDays(this.#selectedDate, 1));
 
+	// Derived, not read in the effect: asking the map for a date it does not hold
+	// tracks every write to it, and an unchanged key re-runs nothing.
+	#yesterdayKey = $derived(this.destinationKeyFor(addDays(this.#today, -1)));
+
 	// What tomorrow already holds, as the identities a carry would copy there.
 	#destinationKey = $derived(this.destinationKeyFor(this.#deferDestinationDate));
 	#destinationHolds = $state<string[]>([]);
@@ -345,13 +349,14 @@ export class SessionStore {
 
 		// Yesterday is relative to the live clock and a tab can stay open across
 		// midnight, so re-read it on every rollover rather than caching whichever
-		// day the mount happened to see (the "import yesterday" action reads it).
+		// day the mount happened to see (the "import yesterday" action reads it), and
+		// on every write that lands on it: a tag rename reaches it as an edit does.
 		$effect(() => {
-			const yesterday = addDays(this.#today, -1);
+			void this.#yesterdayKey;
 
 			if (this.#isLoading || this.#demoTitles) return;
 
-			this.#readSession(yesterday)
+			this.#readSession(addDays(this.#today, -1))
 				.then((session) => (this.#yesterdaySession = session))
 				// Decoration, not the viewed day: log it rather than raising the
 				// banner, whose retry does not cover this read.

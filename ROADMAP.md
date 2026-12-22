@@ -1488,11 +1488,10 @@ The defects, strongest first.
 - ~~**S12 — a day the app creates loses its carried pools at the first landed
   auto-save.**~~ Fixed 2026-12-22,
   [session-store.svelte.spec.ts](src/lib/business/store/session-store.svelte.spec.ts).
-- **S13 — "Load → Yesterday" imports yesterday as boot read it — raised
-  2026-12-22, reproduced.** `#yesterdaySession` is re-read on a rollover and not
-  on yesterday's own write, so an edit made there (or, traced, a tag renamed on
-  `/analytics`) is missing from the import. "From date" reads storage and
-  disagrees.
+- ~~**S13 — "Load → Yesterday" imports yesterday as boot read it.**~~ Fixed
+  2026-12-23 for this tab's own writes,
+  [session-store.svelte.spec.ts](src/lib/business/store/session-store.svelte.spec.ts);
+  another tab's edit still waits for the next read.
 - ~~**S14 — undoing a carry deletes hours declared on tomorrow since.**~~ Fixed
   2026-12-23,
   [session-store.svelte.spec.ts](src/lib/business/store/session-store.svelte.spec.ts).
@@ -1513,6 +1512,11 @@ The defects, strongest first.
   today to 5/5: tomorrow holds the 3/7 it opened on, and every day after carries
   that. A record cannot say whether its pools and switch cost were declared or only
   carried, so `constraint-memory.ts` reads both as a declaration.
+- **S20 — Calendar and Analytics can open on the day before its last edit —
+  raised 2026-12-23, reproduced on a build.** Tick a task on `/` and open either
+  page inside the auto-save's 500 ms: it reads storage first and goes on saying
+  0/1 until it is left and opened again. The viewed date has not changed, so
+  nothing flushes the pending save.
 - **M134 — the localized home pages name a redirecting URL as their own — raised
   2026-12-22, reproduced on a build.** `/de` declares `/de/` as canonical,
   `og:url` and hreflang, the sitemap lists the same, and `/de/` answers 308 to
