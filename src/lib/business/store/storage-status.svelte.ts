@@ -61,9 +61,9 @@ export class StorageStatusStore {
 	 * Pass one only from a store that lives as long as this one — the layout-scoped
 	 * ones. There is no unregistration, so a per-route store would leave a callback
 	 * pointing at a store the user has navigated away from. Reporting is safe from
-	 * anywhere: `EnergyLabStore` registers without a `retryLoad` (a failed params
-	 * read is a toast, not this banner) and only ever reports a lost write, which
-	 * nothing but a dismissal clears anyway.
+	 * anywhere: `EnergyLabStore` registers without a `retryLoad` (a failed first
+	 * params read is a toast, not this banner) and only ever reports a lost write,
+	 * which nothing but a dismissal clears anyway.
 	 */
 	register(name: string, retryLoad?: () => void): StorageReporter {
 		if (retryLoad) this.#retries.push(retryLoad);

@@ -116,6 +116,9 @@ export class EnergyLabStore {
 	// intermediate value. Built in the constructor — it registers lifecycle hooks.
 	#autoSave!: DebouncedWrite<EnergyParams>;
 	#saveArmed = false;
+	// The params storage last gave or was sent, serialized. Null when neither is
+	// known to have worked, so a reset after a failed load or save is still written.
+	#storedContent: string | null = null;
 
 	// Past days' stop decisions (MATH.md §8.10), re-read whenever the drain logs
 	// change. Loaded async, so a version guard keeps out-of-order completions
@@ -132,14 +135,15 @@ export class EnergyLabStore {
 		this.#session = session;
 		this.#observations = observations;
 
-		// No `retryLoad` passed: a failed params READ raises a toast rather than the
-		// banner, because it is not the viewed day. Reporting is safe — a lost
+		// No `retryLoad` passed: a failed first params READ raises a toast rather than
+		// the banner, because it is not the viewed day. Reporting is safe — a lost
 		// write is cleared by nothing but the user's dismissal.
 		const reporter = status.register('energyLab');
 
 		this.#autoSave = createDebouncedWrite(
 			(params) => settingsRepository.$updateSetting(ENERGY_PARAMS_SETTING, params),
 			(error) => {
+				this.#storedContent = null;
 				logError('Failed to save energy lab params', error);
 				reporter.report('save-failed');
 			},
@@ -147,9 +151,7 @@ export class EnergyLabStore {
 
 		onMount(async () => {
 			try {
-				this.#params = sanitizeEnergyParams(
-					await settingsRepository.$readSetting(ENERGY_PARAMS_SETTING),
-				);
+				await this.#readParams();
 			} catch (e) {
 				// #params keeps DEFAULT_ENERGY_PARAMS, which is indistinguishable from
 				// a never-calibrated user unless we say so.
@@ -164,9 +166,8 @@ export class EnergyLabStore {
 			if (!this.#loaded) return;
 
 			// The snapshot must be taken before the arming check: the first run
-			// after load only establishes tracking. Scheduling a save there would
-			// write the just-loaded params straight back — and after a FAILED load,
-			// overwrite the stored calibration with the defaults.
+			// after load only establishes tracking. Saving there after a FAILED load
+			// would overwrite the stored calibration with the defaults.
 			const snapshot = $state.snapshot(this.#params);
 
 			if (!this.#saveArmed) {
@@ -175,7 +176,22 @@ export class EnergyLabStore {
 				return;
 			}
 
-			this.#autoSave.schedule(snapshot);
+			this.#saveIfChanged(snapshot);
+		});
+
+		// A save writes the whole record, so a returning tab picks up what another
+		// tab saved before its next edit can overwrite it.
+		$effect(() => {
+			const onVisibilityChange = () => {
+				if (document.hidden) return;
+
+				// No toast: the held params stay on screen, not the defaults it names.
+				this.#readParams().catch((e) => logError('Failed to re-read energy lab params', e));
+			};
+
+			document.addEventListener('visibilitychange', onVisibilityChange);
+
+			return () => document.removeEventListener('visibilitychange', onVisibilityChange);
 		});
 
 		$effect(() => {
@@ -200,6 +216,34 @@ export class EnergyLabStore {
 
 	// ----- Parameters -----
 
+	async #readParams() {
+		const held = {
+			...this.#params,
+		};
+
+		const stored = sanitizeEnergyParams(
+			await settingsRepository.$readSetting(ENERGY_PARAMS_SETTING),
+		);
+
+		// A slider moved during the read is newer than what it read.
+		for (const key of Object.keys(stored) as (keyof EnergyParams)[]) {
+			if (this.#params[key] === held[key]) this.#params[key] = stored[key];
+		}
+
+		// A save still pending was built on the params from before the read.
+		this.#autoSave.cancel();
+		this.#storedContent = JSON.stringify(stored);
+		this.#saveIfChanged($state.snapshot(this.#params));
+	}
+	/** A read assigns the params too, and is not an edit. */
+	#saveIfChanged(params: EnergyParams) {
+		const content = JSON.stringify(params);
+
+		if (content === this.#storedContent) return;
+
+		this.#storedContent = content;
+		this.#autoSave.schedule(params);
+	}
 	get params() {
 		return this.#params;
 	}
@@ -275,10 +319,11 @@ export class EnergyLabStore {
  * minutes), but created in the (app) layout so re-entering the
  * route does not re-read the params it already holds — a ~120ms skeleton on
  * every visit to a page the user tabs in and out of is what that cost. What
- * makes the long lifetime safe is who writes the data: the params are the Lab's
- * alone, and the stopping observations — which any write to a past day DOES
- * move from outside — are re-read by an effect keyed on the session store's
- * past-write generation, so neither needs a refresh on the way back in.
+ * makes the long lifetime safe is who writes the data: only a Lab writes the
+ * params, so they go stale through another tab alone and are re-read when this
+ * one returns, and the stopping observations — which any write to a past day
+ * DOES move from outside — are re-read by an effect keyed on the session store's
+ * past-write generation. Neither needs a refresh on the way back into the route.
  * Affordable there for the second reason — the constructor's work is two small
  * reads, and the plan is `/energy`'s own `EnergyPlanStore`.
  *
