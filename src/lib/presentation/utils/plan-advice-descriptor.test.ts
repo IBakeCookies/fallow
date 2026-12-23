@@ -784,8 +784,8 @@ describe('describeDeferDestination', () => {
 		});
 	});
 
-	/* Nothing on it and no hours is the dead row item 21's own kill criterion names,
-	   and only a user with no budgeted day in history can reach it (item 16). */
+	/* Nothing on it and no hours is the dead row item 21's own kill criterion names:
+	   no budgeted day in history to prefill from (item 16), or a tomorrow typed to 0. */
 	it('says nothing about a day that is empty and unbudgeted', () => {
 		expect(
 			describeDeferDestination({

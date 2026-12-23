@@ -62,6 +62,27 @@
 />
 
 <Story
+	name="Leaving the field"
+	args={{
+		value: 6,
+		onchange: fn(),
+	}}
+	play={async ({ args, canvas, userEvent }) => {
+		// Typing is never clamped, so the bounds are applied when the user leaves
+		const field = canvas.getByRole('spinbutton', {
+			name: 'Available hours',
+		});
+
+		await userEvent.clear(field);
+		await userEvent.type(field, '30');
+		await expect(args.onchange).toHaveBeenLastCalledWith(30);
+
+		await userEvent.tab();
+		await expect(args.onchange).toHaveBeenLastCalledWith(24);
+	}}
+/>
+
+<Story
 	name="At minimum"
 	args={{
 		// At the minimum the − stepper disables; the field itself stays editable

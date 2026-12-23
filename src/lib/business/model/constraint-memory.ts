@@ -24,22 +24,41 @@ import {
 export interface DeclaredConstraints {
 	switchCost: number;
 	pools: CapacityPools;
+	/** The day each was declared on, which is what a later save is ranked against.
+	 *  ISO dates sort lexicographically and '' is below all of them, so the empty
+	 *  date is "nothing declared this yet" without a second flag. */
+	declaredOn: {
+		switchCost: string;
+		pools: string;
+	};
 }
 
-export function summarizeDeclaredConstraints(sessions: DailySession[]): DeclaredConstraints {
-	// ISO dates sort lexicographically and '' is below all of them, so the empty
-	// date is "nothing declared this yet" without a second flag.
+const NOTHING_DECLARED: DeclaredConstraints = {
+	switchCost: DEFAULT_SWITCH_COST,
+	pools: DEFAULT_CAPACITY_POOLS,
+	declaredOn: {
+		switchCost: '',
+		pools: '',
+	},
+};
+
+/** @param held what an earlier fold answered, for days saved since it ran. */
+export function summarizeDeclaredConstraints(
+	sessions: Omit<DailySession, 'updatedAt'>[],
+	held: DeclaredConstraints = NOTHING_DECLARED,
+): DeclaredConstraints {
 	let switchCost = {
-		date: '',
-		value: DEFAULT_SWITCH_COST,
+		date: held.declaredOn.switchCost,
+		value: held.switchCost,
 	};
 	let pools = {
-		date: '',
-		value: DEFAULT_CAPACITY_POOLS,
+		date: held.declaredOn.pools,
+		value: held.pools,
 	};
 
 	for (const session of sessions) {
-		if (session.date > switchCost.date)
+		// `>=`: a day saved again replaces what it said before.
+		if (session.date >= switchCost.date)
 			switchCost = {
 				date: session.date,
 				value: session.switchCost,
@@ -50,7 +69,7 @@ export function summarizeDeclaredConstraints(sessions: DailySession[]): Declared
 		if (
 			session.cognitivePool !== undefined &&
 			session.physicalPool !== undefined &&
-			session.date > pools.date
+			session.date >= pools.date
 		)
 			pools = {
 				date: session.date,
@@ -64,5 +83,9 @@ export function summarizeDeclaredConstraints(sessions: DailySession[]): Declared
 	return {
 		switchCost: switchCost.value,
 		pools: pools.value,
+		declaredOn: {
+			switchCost: switchCost.date,
+			pools: pools.date,
+		},
 	};
 }

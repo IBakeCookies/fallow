@@ -1,4 +1,4 @@
-import { getContext, setContext, onMount } from 'svelte';
+import { getContext, setContext, onMount, untrack } from 'svelte';
 import { SvelteMap } from 'svelte/reactivity';
 import type {
 	Persisted,
@@ -120,6 +120,19 @@ function toTaskDefinition(task: TaskDefinition): TaskDefinition {
 	};
 }
 
+/** What a day declares beside its tasks. */
+interface DayConstraints {
+	availableHours: number;
+	switchCost: number;
+	pools: CapacityPools;
+}
+
+const isSameConstraints = (a: DayConstraints, b: DayConstraints) =>
+	a.availableHours === b.availableHours &&
+	a.switchCost === b.switchCost &&
+	a.pools.cognitiveHours === b.pools.cognitiveHours &&
+	a.pools.physicalHours === b.pools.physicalHours;
+
 /**
  * The daily session as a shared reactive store: tasks, time budget, capacity
  * pools, flow observations, and their IndexedDB persistence. Created once in
@@ -189,6 +202,12 @@ export class SessionStore {
 	// keeps saving once a session exists (so deleting the last task persists).
 	#loadedHadSession = $state(false);
 
+	// The pools the day's record held when it was READ, `null` where there was no
+	// record: what an untouched pool field shows. Not `#loadedHadSession`, which the
+	// first save of a new day flips — being saved must not change what the day
+	// opened on.
+	#storedPools = $state<Partial<CapacityPools> | null>(null);
+
 	// The seeded example day is what is on screen. Not derivable from
 	// `#demoTitles`: that says what the URL asked for, this says whether the seed
 	// has happened, and the gap between them is a client-side arrival on `/?demo`
@@ -204,8 +223,8 @@ export class SessionStore {
 
 	// The day's content as the last scheduled write left it, serialized — the
 	// auto-save's "changed since" test. Set by a load too, so opening a day is not
-	// an edit. A plain field and not `$state`: the effect that compares it also
-	// assigns it.
+	// an edit, and `null` while the day is pristine. A plain field and not `$state`:
+	// the effect that compares it also assigns it.
 	#scheduledContent: string | null = null;
 
 	// Trailing-debounced auto-save, so a burst of edits collapses to one
@@ -250,6 +269,10 @@ export class SessionStore {
 	// Where a defer sends: the one definition, read by the move, by the preview and
 	// by the freshness key the preview is held under (AGENTS.md R3).
 	#deferDestinationDate = $derived(addDays(this.#selectedDate, 1));
+
+	// Derived, not read in the effect: asking the map for a date it does not hold
+	// tracks every write to it, and an unchanged key re-runs nothing.
+	#yesterdayKey = $derived(this.destinationKeyFor(addDays(this.#today, -1)));
 
 	// What tomorrow already holds, as the identities a carry would copy there.
 	#destinationKey = $derived(this.destinationKeyFor(this.#deferDestinationDate));
@@ -300,6 +323,11 @@ export class SessionStore {
 
 		this.#autoSave = createDebouncedWrite(
 			async (session) => {
+				// Before the write and not after it: `#declare` compares against the
+				// carry-over, and a value set back while the write is still landing would
+				// read as untouched and then be answered by the value it took back.
+				this.#hearConstraints(session);
+
 				await this.#persistSession(session);
 
 				// Guard: a late flush of a previous date must not mark the currently
@@ -321,13 +349,14 @@ export class SessionStore {
 
 		// Yesterday is relative to the live clock and a tab can stay open across
 		// midnight, so re-read it on every rollover rather than caching whichever
-		// day the mount happened to see (the "import yesterday" action reads it).
+		// day the mount happened to see (the "import yesterday" action reads it), and
+		// on every write that lands on it: a tag rename reaches it as an edit does.
 		$effect(() => {
-			const yesterday = addDays(this.#today, -1);
+			void this.#yesterdayKey;
 
 			if (this.#isLoading || this.#demoTitles) return;
 
-			this.#readSession(yesterday)
+			this.#readSession(addDays(this.#today, -1))
 				.then((session) => (this.#yesterdaySession = session))
 				// Decoration, not the viewed day: log it rather than raising the
 				// banner, whose retry does not cover this read.
@@ -403,7 +432,7 @@ export class SessionStore {
 				const dirty =
 					this.#loadedHadSession ||
 					this.#tasks.length > 0 ||
-					(this.#availableHours ?? 0) > 0 ||
+					this.#availableHours !== null ||
 					this.#switchCost !== null ||
 					this.#cognitivePool !== null ||
 					this.#physicalPool !== null;
@@ -411,9 +440,11 @@ export class SessionStore {
 				// Cancelled, not merely skipped: an edit that empties a day again leaves
 				// the payload from BEFORE it pending, and a flush (navigating off the
 				// day arms one) would write that superseded state back as the day's
-				// record — undoing the edit that cleaned it.
+				// record — undoing the edit that cleaned it. And forgotten with it, or the
+				// same edit made again reads as already scheduled and is never written.
 				if (!dirty) {
 					this.#autoSave.cancel();
+					this.#scheduledContent = null;
 
 					return;
 				}
@@ -658,6 +689,21 @@ export class SessionStore {
 			.catch((e) => logError('Failed to load history prefills', e));
 	}
 
+	// The carry-over is a boot read, and the next day created records what it opens
+	// on, so an answer older than a day saved or read since would outrank that day
+	// from then on. Bounded at today as the boot read is. Untracked: a flush runs
+	// this inside the day effect.
+	#hearConstraints(session: Omit<DailySession, 'updatedAt'>) {
+		untrack(() => {
+			if (session.date > this.#today) return;
+
+			this.#declaredConstraints = summarizeDeclaredConstraints(
+				[session],
+				this.#declaredConstraints,
+			);
+		});
+	}
+
 	// Routine tasks are imported straight into the live plan, so their numbers
 	// get the same keep-and-clamp as session tasks (AGENTS.md R4).
 	async #readRoutines(): Promise<SavedRoutine[]> {
@@ -710,6 +756,11 @@ export class SessionStore {
 		};
 	}
 
+	/** Write an edit still inside the auto-save's debounce now, as a page is left. */
+	flushPendingEdit() {
+		this.#autoSave.flush();
+	}
+
 	async #loadSession(date: string) {
 		// A pending debounced save may belong to the previous date — flush before
 		// loading so a quick date switch can't drop the edit (the payload carries
@@ -725,11 +776,16 @@ export class SessionStore {
 				this.#tasks = session.tasks;
 				this.#availableHours = session.availableHours;
 				this.#switchCost = session.switchCost;
+
 				// Absence is kept as absence, and `#openingPools` answers for it with the
 				// constants the day ran with, so a rewrite cannot declare pools the day
 				// never had (business/AGENTS.md, "a stored day keeps its own").
-				this.#cognitivePool = session.cognitivePool ?? null;
-				this.#physicalPool = session.physicalPool ?? null;
+				this.#storedPools = {
+					cognitiveHours: session.cognitivePool,
+					physicalHours: session.physicalPool,
+				};
+
+				this.#hearConstraints(session);
 			} else {
 				// No data for this date: nothing here is answered, so the day shows what
 				// its weekday usually gets and how the last stored day worked, until the
@@ -737,10 +793,11 @@ export class SessionStore {
 				this.#tasks = [];
 				this.#availableHours = null;
 				this.#switchCost = null;
-				this.#cognitivePool = null;
-				this.#physicalPool = null;
+				this.#storedPools = null;
 			}
 
+			this.#cognitivePool = null;
+			this.#physicalPool = null;
 			this.#loadedHadSession = Boolean(session);
 			this.#loadedDate = date;
 			this.#isShowingDemo = false;
@@ -862,11 +919,16 @@ export class SessionStore {
 	set switchCost(v: number) {
 		this.#switchCost = this.#declare(v, this.#declaredConstraints.switchCost);
 	}
-	/** What an undeclared pool field shows: the carry-over on a day with no stored
-	 *  session, and the constants on a stored day that never declared one — which
-	 *  is what that day ran with (business/AGENTS.md). */
-	get #openingPools() {
-		return this.#loadedHadSession ? DEFAULT_CAPACITY_POOLS : this.#declaredConstraints.pools;
+	/** What an untouched pool field shows: the carry-over on a day that had no
+	 *  record, and on a stored day its own pools — the constants where it never
+	 *  declared one, which is what that day ran with (business/AGENTS.md). */
+	get #openingPools(): CapacityPools {
+		if (this.#storedPools === null) return this.#declaredConstraints.pools;
+
+		return {
+			cognitiveHours: this.#storedPools.cognitiveHours ?? DEFAULT_CAPACITY_POOLS.cognitiveHours,
+			physicalHours: this.#storedPools.physicalHours ?? DEFAULT_CAPACITY_POOLS.physicalHours,
+		};
 	}
 
 	/** The pools a write records: none for a stored day that never declared them,
@@ -875,8 +937,12 @@ export class SessionStore {
 	 *  user's own older one. A day the write CREATES records what it opens on, the
 	 *  rule its hours follow. */
 	get #declaredPools(): Partial<CapacityPools> {
-		if (this.#loadedHadSession && this.#cognitivePool === null && this.#physicalPool === null)
-			return {};
+		const isStoredWithout =
+			this.#storedPools !== null &&
+			this.#storedPools.cognitiveHours === undefined &&
+			this.#storedPools.physicalHours === undefined;
+
+		if (isStoredWithout && this.#cognitivePool === null && this.#physicalPool === null) return {};
 
 		return {
 			cognitiveHours: this.cognitivePool,
@@ -1049,15 +1115,14 @@ export class SessionStore {
 		if (!task || task.completed || isPinned(task)) return undefined;
 
 		this.#moving = true;
+		// Tomorrow opens on a pool or switch cost still inside the debounce, too.
+		this.#hearConstraints(this.#buildSessionContent());
 
 		const tomorrow = this.#deferDestinationDate;
 		const date = this.#selectedDate;
 
 		try {
-			const {
-				exists,
-				tasks: [moved],
-			} = await this.#rewriteDay(tomorrow, (tasks) => [
+			const written = await this.#rewriteDay(tomorrow, (tasks) => [
 				this.#toCarriedTask(task, nextTaskId(tasks)),
 				...tasks,
 			]);
@@ -1067,7 +1132,7 @@ export class SessionStore {
 			const restored = $state.snapshot(task);
 
 			return () =>
-				this.#undoCarryOf(date, tomorrow, [moved.id], !exists, (tasks) => [
+				this.#undoCarryOf(date, tomorrow, [written.tasks[0].id], written, (tasks) => [
 					...tasks.slice(0, index),
 					restored,
 					...tasks.slice(index),
@@ -1100,30 +1165,32 @@ export class SessionStore {
 		if (tasks.length === 0) return undefined;
 
 		this.#moving = true;
+		// Tomorrow opens on a pool or switch cost still inside the debounce, too.
+		this.#hearConstraints(this.#buildSessionContent());
 
 		const tomorrow = this.#deferDestinationDate;
 		const date = this.#selectedDate;
 
 		try {
-			const { exists, tasks: written } = await this.#rewriteDay(tomorrow, (stored) => {
+			const written = await this.#rewriteDay(tomorrow, (stored) => {
 				let id = nextTaskId(stored);
 
 				return [...tasks.map((t) => this.#toCarriedTask(t, id++)), ...stored];
 			});
 
-			const carried = written.slice(0, tasks.length);
+			const carried = written.tasks.slice(0, tasks.length);
 
 			// Handed straight in rather than re-read: between the write and the
 			// re-read the count would offer the same rows again, and a second press
 			// is a second copy.
-			this.#holdDestination(written, this.destinationKeyFor(tomorrow));
+			this.#holdDestination(written.tasks, this.destinationKeyFor(tomorrow));
 
 			return () =>
 				this.#undoCarryOf(
 					date,
 					tomorrow,
 					carried.map((t) => t.id),
-					!exists,
+					written,
 				);
 		} catch (e) {
 			logError('Failed to carry unfinished tasks to tomorrow', e, {
@@ -1150,12 +1217,13 @@ export class SessionStore {
 	// and `#tasks` with it when that is the day being looked at, or the auto-save
 	// puts the copies straight back. A destination the move CREATED and nothing else
 	// has reached since is deleted whole (`#deleteSession`, on why); one that holds
-	// anything else is rewritten.
+	// anything else — a task, or hours, a switch cost or pools other than what the
+	// move wrote (`written`) — is rewritten.
 	async #undoCarryOf(
 		date: string,
 		tomorrow: string,
 		copyIds: number[],
-		created: boolean,
+		written: DayConstraints & { exists: boolean },
 		restoreSource?: (tasks: Task[]) => Task[],
 	) {
 		// The moves' own two refusals: the example day reads and writes no storage.
@@ -1175,9 +1243,13 @@ export class SessionStore {
 			// Leaving a day flushes the auto-save (`#loadSession`): its record holds what the move left.
 			if (restoreSource && !isSourceOnScreen) await this.#rewriteDay(date, restoreSource);
 
-			await this.#rewriteDay(tomorrow, (tasks) => {
+			await this.#rewriteDay(tomorrow, (tasks, stored) => {
 				const kept = tasks.filter((t) => !copyIds.includes(t.id));
-				const isDeleting = created && kept.length === 0;
+				// The screen before the record: an edit inside the debounce is only there.
+				const current = dayOnScreen() === tomorrow ? this : stored;
+
+				const isDeleting =
+					!written.exists && kept.length === 0 && isSameConstraints(current, written);
 
 				// Both in one synchronous step, before the write: an auto-save scheduled
 				// between them flushes the half-undone day back. A deleted record leaves the
@@ -1192,6 +1264,7 @@ export class SessionStore {
 						this.#switchCost = null;
 						this.#cognitivePool = null;
 						this.#physicalPool = null;
+						this.#storedPools = null;
 						this.#loadedHadSession = false;
 					}
 				}
@@ -1214,10 +1287,10 @@ export class SessionStore {
 	// deletes the record.
 	async #rewriteDay(
 		date: string,
-		fold: (tasks: Task[]) => Task[] | null,
-	): Promise<{ exists: boolean; tasks: Task[] }> {
+		fold: (tasks: Task[], day: DayConstraints) => Task[] | null,
+	): Promise<DayConstraints & { exists: boolean; tasks: Task[] }> {
 		const day = await this.#readDestination(date);
-		const tasks = fold(day.tasks);
+		const tasks = fold(day.tasks, day);
 
 		if (tasks === null) {
 			await this.#deleteSession(date);
@@ -1234,7 +1307,7 @@ export class SessionStore {
 		}
 
 		return {
-			exists: day.exists,
+			...day,
 			tasks: tasks ?? [],
 		};
 	}

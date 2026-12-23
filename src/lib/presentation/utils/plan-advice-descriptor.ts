@@ -344,9 +344,9 @@ export function describeDeferDestination(destination: DeferDestination | null): 
 	const funded = destination.fundedCount;
 
 	// Nothing on it and no hours to spend is nothing to say — the dead row item 21's
-	// own kill criterion names, which only a user with no budgeted day in history
-	// reaches (item 16). The pair, never the hours alone: an over-subscribed unseen
-	// day is the most useful thing this tile says.
+	// own kill criterion names: no budgeted day in history to prefill from (item 16),
+	// or a tomorrow typed to 0. The pair, never the hours alone: an over-subscribed
+	// unseen day is the most useful thing this tile says.
 	if (destination.taskCount === 0)
 		return destination.budgetHours === 0
 			? null

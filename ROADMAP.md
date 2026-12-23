@@ -1485,25 +1485,35 @@ found that lands between). The **A**, **M** and **S** series continue.
 
 The defects, strongest first.
 
-- **S12 — a day the app creates loses its carried pools at the first landed
-  auto-save — raised 2026-12-22, reproduced.** With 3/7 last declared, an unseen
-  day opens on 3/7 and saves it; landing sets `#loadedHadSession`, so
-  `#openingPools` answers the constants, the day reads 4/6, re-plans, and a second
-  write drops both pools. Moving one pool alone stores the other at a constant
-  nobody declared, which `constraint-memory.ts` then carries into later days.
-  Against business/AGENTS.md's "A day a write CREATES records the pools it opens
-  on"; the spec beside it reads the first write only. Same root: setting a stored
-  day's pools back to 4/6 records no declaration.
-- **S13 — "Load → Yesterday" imports yesterday as boot read it — raised
-  2026-12-22, reproduced.** `#yesterdaySession` is re-read on a rollover and not
-  on yesterday's own write, so an edit made there (or, traced, a tag renamed on
-  `/analytics`) is missing from the import. "From date" reads storage and
-  disagrees.
-- **S14 — undoing a carry deletes hours declared on tomorrow since — raised
-  2026-12-22, reproduced.** `#undoCarryOf` deletes a day the move created once no
-  tasks are left on it, without looking at its hours, switch cost or pools:
-  carry, open tomorrow, type 5 h, press Undo inside the toast's 8 s. Its own
-  comment says a day holding anything else is rewritten.
+- ~~**S12 — a day the app creates loses its carried pools at the first landed
+  auto-save.**~~ Fixed 2026-12-22,
+  [session-store.svelte.spec.ts](src/lib/business/store/session-store.svelte.spec.ts).
+- ~~**S13 — "Load → Yesterday" imports yesterday as boot read it.**~~ Fixed
+  2026-12-23 for this tab's own writes,
+  [session-store.svelte.spec.ts](src/lib/business/store/session-store.svelte.spec.ts);
+  another tab's edit still waits for the next read.
+- ~~**S14 — undoing a carry deletes hours declared on tomorrow since.**~~ Fixed
+  2026-12-23,
+  [session-store.svelte.spec.ts](src/lib/business/store/session-store.svelte.spec.ts).
+- ~~**S15 — a pool or switch cost declared today is outranked by the tomorrow
+  created after it in the same visit.**~~ Fixed 2026-12-22,
+  [session-store.svelte.spec.ts](src/lib/business/store/session-store.svelte.spec.ts).
+- ~~**S16 — an edit repeated within the auto-save's debounce is never stored.**~~
+  Fixed 2026-12-22,
+  [session-store.svelte.spec.ts](src/lib/business/store/session-store.svelte.spec.ts).
+- ~~**S17 — hours typed to 0 on an unseen day are never stored.**~~ Fixed
+  2026-12-22,
+  [session-store.svelte.spec.ts](src/lib/business/store/session-store.svelte.spec.ts).
+- ~~**S18 — hours left focused at midnight are stored on the new day.**~~ Fixed
+  2026-12-22,
+  [number-input.svelte.spec.ts](src/lib/presentation/component/ui/number-input/number-input.svelte.spec.ts).
+- **S19 — a tomorrow created first outranks what is declared today after it —
+  raised 2026-12-22, reproduced.** Carry a task over on a carried 3/7, then set
+  today to 5/5: tomorrow holds the 3/7 it opened on, and every day after carries
+  that. A record cannot say whether its pools and switch cost were declared or only
+  carried, so `constraint-memory.ts` reads both as a declaration.
+- ~~**S20 — Calendar and Analytics can open on the day before its last edit.**~~
+  Fixed 2026-12-23, [calendar.e2e.ts](e2e/calendar.e2e.ts).
 - **M134 — the localized home pages name a redirecting URL as their own — raised
   2026-12-22, reproduced on a build.** `/de` declares `/de/` as canonical,
   `og:url` and hreflang, the sitemap lists the same, and `/de/` answers 308 to
@@ -1532,10 +1542,8 @@ The defects, strongest first.
   2026-12-22, traced.** They are read once per load and written whole, so applying
   the fits in one tab and moving any slider in another drops the applied ones.
   `SessionStore` re-reads its day when the tab returns; `EnergyLabStore` does not.
-- **M141 — `/calendar` and `/analytics` can open without the last edit — raised
-  2026-12-22, traced, racy.** Leaving `/` inside `AUTOSAVE_DEBOUNCE_MS` flushes
-  nothing when the viewed day does not change, and neither route re-reads. No data
-  is lost; the next visit is right.
+- ~~**M141 — `/calendar` and `/analytics` can open without the last edit.**~~
+  Fixed 2026-12-23 as S20, [calendar.e2e.ts](e2e/calendar.e2e.ts).
 - **M142 — three counts have no singular — raised 2026-12-22, traced.**
   `header_yesterday` prints "1 tasks", `ana_model_note_days` "1 days" and
   `ana_model_note_ratings` "1 ratings".

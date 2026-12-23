@@ -152,6 +152,26 @@ describe('SessionStore persistence', () => {
 		});
 	});
 
+	// Undoing the first edit of an unseen day cancels its save, so the same edit
+	// made again has to be scheduled again, not read as already on its way.
+	it('saves an edit made again after its undo cancelled the pending save', async () => {
+		const { store } = await setup();
+		useFakeTimers();
+
+		for (const hours of [4, 0, 4]) {
+			store.availableHours = hours;
+			flushSync();
+		}
+
+		vi.advanceTimersByTime(AUTOSAVE_DEBOUNCE_MS);
+		expect(updateSessionMock).toHaveBeenCalledTimes(1);
+
+		expect(updateSessionMock.mock.calls[0][0]).toMatchObject({
+			date: store.today,
+			availableHours: 4,
+		});
+	});
+
 	it('flushes the pending save immediately when the tab hides', async () => {
 		const { store } = await setup();
 		useFakeTimers();
@@ -1883,6 +1903,56 @@ describe('SessionStore persistence', () => {
 		window.dispatchEvent(new Event('focus')); // roll the shared clock back
 		flushSync();
 	});
+
+	// "Load → Yesterday" imports this, and its neighbour "From date" reads storage:
+	// an edit made on yesterday since boot has to reach both.
+	it('re-reads yesterday once an edit made there is saved', async () => {
+		const { store } = await setup();
+		const yesterday = addDays(store.today, -1);
+		const stored = new Map<string, DailySession>();
+
+		readSessionByDateMock.mockImplementation(async (date) => stored.get(date) ?? null);
+
+		updateSessionMock.mockImplementation(async (session) => {
+			stored.set(session.date, session);
+		});
+
+		mockPage.url = new URL(`http://localhost/?date=${yesterday}`);
+		await vi.waitFor(() => expect(store.loadedDate).toBe(yesterday));
+
+		store.addTask({
+			title: 'ship it',
+			physicalDifficulty: 3,
+			mentalDifficulty: 5,
+			enjoyment: 5,
+		});
+
+		flushSync();
+		mockPage.url = new URL('http://localhost/');
+
+		await vi.waitFor(() =>
+			expect(store.yesterdaySession?.tasks.map((t) => t.title)).toEqual(['ship it']),
+		);
+	});
+
+	it('does not re-read yesterday for a save of today', async () => {
+		const { store } = await setup();
+		const yesterday = addDays(store.today, -1);
+
+		const readsOfYesterday = () =>
+			readSessionByDateMock.mock.calls.filter(([date]) => date === yesterday).length;
+
+		readSessionByDateMock.mockClear();
+		useFakeTimers();
+
+		store.availableHours = 4;
+		flushSync();
+		await vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS);
+		flushSync();
+
+		expect(updateSessionMock).toHaveBeenCalledTimes(1);
+		expect(readsOfYesterday()).toBe(0);
+	});
 });
 
 describe('SessionStore budget prefill', () => {
@@ -1931,8 +2001,8 @@ describe('SessionStore budget prefill', () => {
 
 	/* The whole item turns on this one: the autosave's dirty test used to be the
 	   budget itself, so a prefill would write a phantom session for every future
-	   day the user merely looked at — a day that then appears in the calendar, in
-	   analytics' planned hours, and as a declared intent driving Burnout Risk. */
+	   day the user merely looked at — a day the boot folds then read as hours, a
+	   switch cost and pools the user declared. */
 	it('writes no session for a day the user only looked at', async () => {
 		const { store } = await setup();
 
@@ -1962,10 +2032,18 @@ describe('SessionStore budget prefill', () => {
 		const { store } = await setup();
 
 		await vi.waitFor(() => expect(store.availableHours).toBe(6));
+		useFakeTimers();
 		store.availableHours = 0;
 		flushSync();
+		vi.advanceTimersByTime(AUTOSAVE_DEBOUNCE_MS);
 
 		expect(store.availableHours).toBe(0);
+		expect(updateSessionMock).toHaveBeenCalledTimes(1);
+
+		expect(updateSessionMock.mock.calls[0][0]).toMatchObject({
+			date: today,
+			availableHours: 0,
+		});
 	});
 
 	// The day is saved for a reason of its own, so it records the hours it was
@@ -2132,7 +2210,6 @@ describe('SessionStore constraint carry-over', () => {
 				switchCost: 0.5,
 				cognitivePool: 3,
 				physicalPool: 7,
-				updatedAt: 0,
 			},
 		]);
 
@@ -2226,6 +2303,234 @@ describe('SessionStore constraint carry-over', () => {
 			switchCost: 0.5,
 			cognitivePool: 3,
 			physicalPool: 7,
+		});
+	});
+
+	/** Run the debounce out twice: the save lands, and whatever its landing re-ran
+	 *  the auto-save into lands behind it. */
+	async function settleAutosave() {
+		for (let save = 0; save < 2; save++) {
+			flushSync();
+			await vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS);
+		}
+	}
+
+	// The save that creates the day also makes it a stored one, and a stored day's
+	// absent pools are the constants. The day opened on 3/7 and has to stay there.
+	it('keeps the carried pools once the save that creates the day has landed', async () => {
+		const { store } = await setup();
+
+		await vi.waitFor(() => expect(store.switchCost).toBe(0.5));
+		useFakeTimers();
+
+		store.addTask({
+			title: 'ship it',
+			physicalDifficulty: 3,
+			mentalDifficulty: 5,
+			enjoyment: 5,
+		});
+
+		await settleAutosave();
+
+		expect(store.pools).toEqual({
+			cognitiveHours: 3,
+			physicalHours: 7,
+		});
+
+		expect(updateSessionMock.mock.lastCall![0]).toMatchObject({
+			cognitivePool: 3,
+			physicalPool: 7,
+		});
+	});
+
+	// The pair is what `constraint-memory.ts` carries into every later day, so a
+	// constant written for the untouched half is a capacity the user never gave.
+	it('records the pool the user left alone at its carried value', async () => {
+		const { store } = await setup();
+
+		await vi.waitFor(() => expect(store.switchCost).toBe(0.5));
+		useFakeTimers();
+
+		store.cognitivePool = 5;
+		await settleAutosave();
+
+		expect(updateSessionMock.mock.lastCall![0]).toMatchObject({
+			cognitivePool: 5,
+			physicalPool: 7,
+		});
+	});
+
+	// The carry-over is read once, at boot, and the day created next is the later one:
+	// opening it on the boot's answer would record that over what was declared since.
+	it('opens the next day on what was declared since boot', async () => {
+		const tomorrow = addDays(today, 1);
+		const { store } = await setup();
+
+		await vi.waitFor(() => expect(store.switchCost).toBe(0.5));
+		useFakeTimers();
+
+		store.cognitivePool = 5;
+		store.physicalPool = 4;
+		store.switchCost = 0.25;
+		await settleAutosave();
+
+		mockPage.url = new URL(`http://localhost/?date=${tomorrow}`);
+		await vi.waitFor(() => expect(store.loadedDate).toBe(tomorrow));
+
+		store.availableHours = 2;
+		await settleAutosave();
+
+		expect(updateSessionMock.mock.lastCall![0]).toMatchObject({
+			date: tomorrow,
+			switchCost: 0.25,
+			cognitivePool: 5,
+			physicalPool: 4,
+		});
+	});
+
+	// `null` is "what the day opened on", so the answer it stands for may not move
+	// between the edit that set it and the save that is still being written.
+	it('keeps a value set back while the save of the first one is being written', async () => {
+		const { store } = await setup();
+
+		await vi.waitFor(() => expect(store.switchCost).toBe(0.5));
+		useFakeTimers();
+
+		const written = Promise.withResolvers<void>();
+		updateSessionMock.mockImplementationOnce(() => written.promise);
+
+		store.cognitivePool = 3.5;
+		store.switchCost = 0.75;
+		flushSync();
+		vi.advanceTimersByTime(AUTOSAVE_DEBOUNCE_MS);
+		expect(updateSessionMock).toHaveBeenCalledTimes(1);
+
+		store.cognitivePool = 3;
+		store.switchCost = 0.5;
+		written.resolve();
+		await settleAutosave();
+
+		expect(store.cognitivePool).toBe(3);
+
+		expect(updateSessionMock.mock.lastCall![0]).toMatchObject({
+			switchCost: 0.5,
+			cognitivePool: 3,
+		});
+	});
+
+	// Pressed inside the debounce, so the declaration has not been saved yet.
+	it.each(['carry', 'defer'])(
+		'creates tomorrow on a pool declared just before a %s',
+		async (move) => {
+			const { store } = await setup();
+
+			await vi.waitFor(() => expect(store.switchCost).toBe(0.5));
+
+			store.addTask({
+				title: 'ship it',
+				physicalDifficulty: 3,
+				mentalDifficulty: 5,
+				enjoyment: 5,
+			});
+
+			store.cognitivePool = 5;
+			flushSync();
+
+			await (move === 'carry'
+				? store.carryUnfinishedToTomorrow()
+				: store.moveTaskToTomorrow(store.tasks[0].id));
+
+			const created = updateSessionMock.mock.calls
+				.map(([session]) => session)
+				.find((session) => session.date === addDays(today, 1));
+
+			expect(created).toMatchObject({
+				cognitivePool: 5,
+				physicalPool: 7,
+			});
+		},
+	);
+
+	// Written by another tab, or yesterday as "tomorrow" in a tab left open over
+	// midnight: the boot read had neither.
+	it('opens the next day on a record read since boot', async () => {
+		const yesterday = addDays(today, -1);
+		const { store } = await setup();
+
+		await vi.waitFor(() => expect(store.switchCost).toBe(0.5));
+
+		readSessionByDateMock.mockImplementation(async (date: string) =>
+			date === yesterday
+				? {
+						date,
+						tasks: [],
+						availableHours: 4,
+						switchCost: 0.25,
+						cognitivePool: 5,
+						physicalPool: 4,
+						updatedAt: 0,
+					}
+				: null,
+		);
+
+		for (const date of [yesterday, nextWeek]) {
+			mockPage.url = new URL(`http://localhost/?date=${date}`);
+			await vi.waitFor(() => expect(store.loadedDate).toBe(date));
+		}
+
+		expect(store.switchCost).toBe(0.25);
+
+		expect(store.pools).toEqual({
+			cognitiveHours: 5,
+			physicalHours: 4,
+		});
+	});
+
+	// The bound the boot read has, so a day not yet saved reads the same before and
+	// after a reload.
+	it('does not carry what a day ahead declared', async () => {
+		const { store } = await setup();
+
+		await vi.waitFor(() => expect(store.switchCost).toBe(0.5));
+		mockPage.url = new URL(`http://localhost/?date=${nextWeek}`);
+		await vi.waitFor(() => expect(store.loadedDate).toBe(nextWeek));
+		useFakeTimers();
+
+		store.cognitivePool = 5;
+		await settleAutosave();
+		expect(updateSessionMock).toHaveBeenCalled();
+
+		mockPage.url = new URL('http://localhost/');
+		await vi.waitFor(() => expect(store.loadedDate).toBe(today));
+
+		expect(store.cognitivePool).toBe(3);
+	});
+
+	// The constants are an answer like any other on a day that holds a pair: read as
+	// "undeclared", they leave the older declaration standing for every later day.
+	it('records the constants when the user sets a stored pair back to them', async () => {
+		readSessionByDateMock.mockImplementation(async (date: string) => ({
+			date,
+			tasks: [],
+			availableHours: 4,
+			switchCost: 0.5,
+			cognitivePool: 3,
+			physicalPool: 7,
+			updatedAt: 0,
+		}));
+
+		const { store } = await setup();
+
+		await vi.waitFor(() => expect(store.cognitivePool).toBe(3));
+		useFakeTimers();
+
+		store.cognitivePool = DEFAULT_CAPACITY_POOLS.cognitiveHours;
+		store.physicalPool = DEFAULT_CAPACITY_POOLS.physicalHours;
+		await settleAutosave();
+
+		expect(updateSessionMock.mock.lastCall![0]).toMatchObject({
+			cognitivePool: DEFAULT_CAPACITY_POOLS.cognitiveHours,
+			physicalPool: DEFAULT_CAPACITY_POOLS.physicalHours,
 		});
 	});
 
@@ -2527,6 +2832,91 @@ describe('SessionStore constraint carry-over', () => {
 
 		expect(stored.get(tomorrow)?.tasks.map((t) => t.title)).toEqual(['Dentist']);
 		expect(stored.get(tomorrow)).toEqual(expectRewriteOf(buildFullDay(tomorrow)));
+	});
+
+	/** Carry one task into an unseen tomorrow, then open it. */
+	async function carryIntoNewTomorrow() {
+		const tomorrow = addDays(today, 1);
+		const stored = storeDays();
+		const { store } = await setup();
+
+		await vi.waitFor(() => expect(store.switchCost).toBe(0.5));
+
+		store.addTask({
+			title: 'ship it',
+			physicalDifficulty: 3,
+			mentalDifficulty: 5,
+			enjoyment: 5,
+		});
+
+		flushSync();
+
+		const undo = await store.carryUnfinishedToTomorrow();
+
+		mockPage.url = new URL(`http://localhost/?date=${tomorrow}`);
+		await vi.waitFor(() => expect(store.loadedDate).toBe(tomorrow));
+		useFakeTimers();
+
+		return {
+			store,
+			stored,
+			tomorrow,
+			undo: undo!,
+		};
+	}
+
+	// Undone inside the debounce, so the record does not say it yet and only the
+	// screen does.
+	it.each([
+		['availableHours', 5],
+		['switchCost', 1],
+		['cognitivePool', 8],
+		['physicalPool', 2],
+	] as const)('keeps a tomorrow the carry created once its %s is set', async (field, value) => {
+		const { store, stored, tomorrow, undo } = await carryIntoNewTomorrow();
+
+		store[field] = value;
+		flushSync();
+		await undo();
+		await settleAutosave();
+
+		expect(store[field]).toBe(value);
+
+		expect(stored.get(tomorrow)).toMatchObject({
+			[field]: value,
+			tasks: [],
+		});
+	});
+
+	it('keeps hours saved on a tomorrow the carry created, undone from today', async () => {
+		const { store, stored, tomorrow, undo } = await carryIntoNewTomorrow();
+
+		store.availableHours = 5;
+		await settleAutosave();
+		mockPage.url = new URL('http://localhost/');
+		await vi.waitFor(() => expect(store.loadedDate).toBe(today));
+		await undo();
+
+		expect(stored.get(tomorrow)).toMatchObject({
+			availableHours: 5,
+			tasks: [],
+		});
+	});
+
+	// Working on the copy writes the record again and declares nothing.
+	it('deletes a tomorrow the carry created when only its copy was edited', async () => {
+		const { store, stored, tomorrow, undo } = await carryIntoNewTomorrow();
+
+		store.updateTask(store.tasks[0].id, {
+			title: 'ship it twice',
+		});
+
+		await settleAutosave();
+		expect(stored.get(tomorrow)?.tasks[0].title).toBe('ship it twice');
+		await undo();
+		await settleAutosave();
+
+		expect(stored.has(tomorrow)).toBe(false);
 	});
 });
 

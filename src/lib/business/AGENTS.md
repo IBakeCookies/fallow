@@ -176,9 +176,9 @@ the trade runs the same way in each direction:
   refresh is not the `load()` above: it leaves the store valid, only less
   current.
 - **A layout-scoped debounced write flushes on app teardown, not route
-  teardown**, and that is not a loss: the pending timer stays alive to fire on
-  its own precisely _because_ the store did, and `visibilitychange` still
-  covers a tab that leaves first.
+  teardown**: its timer outlives the route, and `visibilitychange` covers a tab
+  that leaves first. The session's also flushes in the layout's
+  `beforeNavigate`: Calendar and Analytics read storage as they open.
 - `StorageStatusStore.register` has no unregistration, so anything
   layout-scoped may pass a `retryLoad` freely and anything page-scoped may not.
   `EnergyLabStore` registers without one anyway, on its own merits: a failed
@@ -238,12 +238,12 @@ and `#rewriteTagInHistory` (the rename and the delete). Each erases every field 
 and `#persistSession` cannot catch that: it takes the payload already built. A field that reached
 only some of the writers once reset a past day's value when a task was ticked off there
 ([the-plan-that-had-no-clock.md](../../../docs/features/the-plan-that-had-no-clock.md)). A new field
-lands in the auto-save builder, in `#readDestination` and in `#rewriteDay`'s literal. That read takes
-a stored day's OWN values: a fallback added there for one stamps a value onto a day that never
-chose it. The specs "keeps every stored field of both days through a move and its
-undo" and "keeps every stored field of tomorrow through a carry and its undo"
-(`session-store.svelte.spec.ts`) pin `#rewriteDay`: their `Required<DailySession>` fixture will not
-compile until a new field is given a value. `#rewriteTagInHistory` carries every field for free, and
+lands in the auto-save builder, in `#readDestination`, in `#rewriteDay`'s literal and, unless it is a
+task's, in `isSameConstraints`, or a carry's undo deletes a tomorrow that only declared it. That read
+takes a stored day's OWN values: a fallback added there for one stamps a value onto a day that never
+chose it. The two "keeps every stored field of…" specs (`session-store.svelte.spec.ts`) pin
+`#rewriteDay` and not that comparison: their `Required<DailySession>` fixture will not compile
+until a new field is given a value. `#rewriteTagInHistory` carries every field for free, and
 only because it spreads the record it read RAW — a tag rewrite taken off `sanitizeSessions`'
 output would drop whatever a future field adds. The same argument in a second store: it rewrites the
 saved **routines** in that one write, read raw past `sanitizeRoutines` for that reason, then
@@ -513,8 +513,8 @@ without a second read. It is **not persisted until the day is saved for a reason
 of its own**: `#availableHours` is `number | null`, `null` is the untouched
 state, and the autosave's dirty test reads that raw field — a prefill in the
 dirty test writes a phantom session for every future day the user merely looks
-at, which then drives the calendar, `DaySummary`, analytics' `plannedHours` and
-Burnout Risk from a budget nobody declared. The two writes that _are_ saves for a
+at, which the boot folds (`budget-memory.ts`, `constraint-memory.ts`) then read
+as hours, a switch cost and pools nobody declared. The two writes that _are_ saves for a
 reason of their own — the autosave payload and `moveTaskToTomorrow`'s
 destination — record the effective hours, so "unset" is `null` in exactly one
 place. And it is **0 on a past day**, which no prefill may back-fill: an
@@ -538,15 +538,15 @@ day**, because pools are optional in storage and the newest day may have none.
 And a **stored day keeps its own**: absent pools on a stored day are the
 constants that day ran with (`metric/history.ts`, `session-history.ts`), so
 carrying today's into it would re-score a day the user already worked — item 18
-depends on that. That absence is kept as absence, in memory (`null`, answered by
-`#openingPools`) and through every write, including the destination of a defer:
+depends on that. That absence is kept as absence, in memory (`#storedPools`, as
+READ, never as saved since) and through every write, a defer's destination too:
 writing the constants a day merely opens on would read as a declaration to
 `constraint-memory.ts` and outrank the user's own, older one, pinning untouched
 future days to 4/6. A day a write CREATES records the pools it opens on, the
 rule its hours follow — the difference is whether the day already existed
-without them. The fitted-pool offer under each pool field
-(`DailyPlanStore.fittedPools`) is a declaration through the pool setter, never a
-prefill — nothing moves until the user presses it.
+without them ("keeps the carried pools once the save that creates the day has landed").
+The fitted-pool offer under each field (`DailyPlanStore.fittedPools`) is a declaration
+through the pool setter, never a prefill — nothing moves until the user presses it.
 A **blur is not a declaration**, and that rule is one method for all four fields:
 `#declare(value, prefilled)` returns `null` while the field still says what it was
 already showing. `NumberInput` reports on blur whether or not the value moved, so
@@ -556,18 +556,18 @@ hours field too, which is where the hole was open before the other three existed
 There is **no past-day rule** here either. A past day is correctable
 ([the-day-you-could-not-correct.md](../../../docs/features/the-day-you-could-not-correct.md)),
 and `#declare` compares against each field's own prefill — 0 for the hours of a
-past day nobody planned, the carry-over for its switch cost and pools, the
-constants for a stored day's undeclared pools (`#openingPools`) — so a blur that
+past day nobody planned, the carry-over for its switch cost and pools, a stored
+day's own pools or the constants for them (`#openingPools`) — so a blur that
 changes nothing declares nothing, and a branch would guard nothing. A write that
 creates an unplanned past day records that carry-over, as a created day does
-above. The one limit is storage's: `switchCost` is not optional in a stored
-session, so what carries is the cost the last stored day _ran with_, which is the
-only declaration there is.
+above. The switch cost that carries is the one the last stored day _ran with_: it is
+not optional there. And the carry-over **hears each day saved or loaded since boot**, up to
+today as the boot read is (a day on screen as midnight makes it today waits for its next save
+or load), or the next day created records an older answer over it.
 
-The same read carries the title→rating map and the tag vocabulary, which are
-**boot snapshots**: `readHistoryPrefills(today)` runs once at load, so a title
-rated or a tag typed within the session is not offered until the next load, and
-both keep the boot day's answer while another date is viewed.
+The same read carries the title→rating map and the tag vocabulary, which are **boot
+snapshots**: `readHistoryPrefills(today)` runs once at load, so a title rated or a tag typed
+since is not offered until the next one, whatever date is viewed.
 
 ### A task moves between days only via the two tomorrow moves
 
