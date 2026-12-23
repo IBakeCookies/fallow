@@ -61,7 +61,7 @@
  * (truth 4.00/5.97 h and 2.89/4.78 h) and loses by 1.219 and 3.812 pp as the
  * truth moves away from it. The asymmetry is the reading: α̂ comes back high at
  * every point, so the derived pool is 0.06–0.78 h SMALL, and an under-declared
- * pool leaves value unspent (worst day 1.452–10.227%) while an over-declared one
+ * pool leaves value unspent (worst day 1.451–10.226%) while an over-declared one
  * plots a day that cannot be worked (worst day 14.880–48.272% once the truth
  * moves off 4/6). The reference holds empirically as well as by design: the best
  * day is 0.000% at every point and under both pools, so the greedy's inexactness

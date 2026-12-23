@@ -24,7 +24,7 @@
  * shipped surface, with no patched module and no mock. 500 loggers × 80 logs per
  * arm, mulberry32; the plan arm is 60 loggers × one 5-task day.
  *
- * Figures below are read off THIS file's own run (2026-09-15). Every one of them
+ * Figures below are read off THIS file's own run (2026-12-23). Every one of them
  * is printed by the run; none is computed by hand.
  *
  * SELF-CHECK, printed first and the only assertions here. With the prior sitting
@@ -61,10 +61,10 @@
  * zero off-diagonal. All at n ≥ 65, ensemble means:
  *
  *                          bias ĉ₁  bias ĉ₂  bias ĉ₃   bias ϕ̂   sd ĉ₃
- *     true 0.00  prior 0.5 -0.0346  -0.1139   0.2969   0.0181  0.0925
- *                prior 0   -0.0084   0.0156   0.0096   0.0043  0.0906
- *     true 0.50  prior 0.5  0.0004   0.0016  -0.0030   0.0007  0.0927
- *                prior 0    0.0267   0.1312  -0.2908  -0.0125  0.0947
+ *     true 0.00  prior 0.5 -0.0346  -0.1139   0.2969   0.0181  0.0968
+ *                prior 0   -0.0084   0.0156   0.0096   0.0043  0.0921
+ *     true 0.50  prior 0.5  0.0004   0.0016  -0.0030   0.0007  0.0941
+ *                prior 0    0.0267   0.1312  -0.2908  -0.0125  0.0989
  *
  * A wrong prior leaves ĉ₃ off by +0.2969 where it is installed too high and by
  * −0.2908 where it is installed too low, while the plane those coefficients
@@ -73,9 +73,12 @@
  * direction this design informs least, and reading a c₃ decision off ĉ₃ reads
  * the one coefficient the data moves least.
  *
- * The sd column is the second reason it cannot decide: 0.0925 against 0.0906 and
- * 0.0927 against 0.0947. The posterior width barely moves with the prior while
- * the mean it is centred on moves by the biases above.
+ * The sd column leans the right way and is no decider either: 0.0968 against
+ * 0.0921 and 0.0941 against 0.0989, wider under whichever prior sits farther
+ * from the truth, because σ̂² counts how far ĉ moved from c₀ (MATH.md §5). The
+ * lean is widest at true 1.00, 0.1002 against 0.1139. These are ensemble means,
+ * they move far less than the biases above, and no per-logger share of that
+ * ordering is measured here.
  *
  * Reading 1 is the one reading here that cannot carry a per-logger share: every
  * statistic in it is a distance to the TRUTH, and no logger has that.
@@ -172,10 +175,10 @@
  * beneath it as the control:
  *
  *     n                        0      1      5     20     40     65
- *     hedged  true 0.00    54.36  13.34   8.69   5.84   4.80   4.16
- *             true 0.25    54.36  14.24   9.23   6.17   5.03   4.27
- *             true 0.50    54.36  14.91   9.49   6.28   5.08   4.28
- *             true 1.00    54.36  15.52   9.57   6.33   5.08   4.29
+ *     hedged  true 0.00    54.36  12.97   8.58   5.80   4.79   4.14
+ *             true 0.25    54.36  14.25   9.16   6.17   5.02   4.28
+ *             true 0.50    54.36  15.30   9.49   6.32   5.10   4.29
+ *             true 1.00    54.36  16.52   9.72   6.38   5.11   4.29
  *     closed  true 0.00    52.52  14.27   9.08   6.02   4.93   4.18
  *             true 0.25    52.52  14.49   9.38   6.17   5.01   4.27
  *             true 0.50    52.52  14.58   9.47   6.23   5.04   4.27
@@ -187,15 +190,15 @@
  * linear in ϕ. The closed rows are therefore the floor's alone: the ϕ ≥ 0.1h
  * PREDICTION floor can only clamp the lower of the two ϕ̂, which happens where
  * the truth sits low and closes the gap by doing it — 14.27 against 14.59 at
- * n = 1. The hedged rows separate further in both directions, 13.34 and 15.52
+ * n = 1. The hedged rows separate further in both directions, 12.97 and 16.52
  * at the same column, so the §5.1 hedge carries a dependence on where the truth
  * sits of its own, on top of the floor's. Both orderings are monotone in the
- * truth at every column from n = 1 on. Neither reaches zero — 4.16–4.29 minutes
+ * truth at every column from n = 1 on. Neither reaches zero — 4.14–4.29 minutes
  * hedged at n = 65, because λ = 4 pseudo-observations never leave.
  *
  * Per logger, the min-max across the 40 loggers of each logger's OWN median gap
  * is 54.4-54.4 at n = 0 (with no data every logger IS the fallback, so this is
- * one number and not an average of many), 7.2-23.5 at n = 1 and 3.7-5.1 at
+ * one number and not an average of many), 6.9-24.5 at n = 1 and 3.7-5.1 at
  * n = 65 on the true-0 arm. The pooled median is representative by n = 65 and is
  * not at n = 1.
  *
@@ -255,7 +258,7 @@
  * holds the coin at 48.9%–52.4% — which is what says the convergence is signal
  * and not drift. If the T* decay had been one number whatever the truth, the
  * fresh-user gap would describe every logger; under one seed the n = 1 column
- * separates monotonically, 13.34 / 14.24 / 14.91 / 15.52. And if the plan price
+ * separates monotonically, 12.97 / 14.25 / 15.30 / 16.52. And if the plan price
  * had been large, the choice would matter past the fresh-user window; instead
  * the worst cell anywhere is 1.55%.
  *

@@ -13,11 +13,19 @@
  * There is a structural reason to doubt it can. The ridge anchors ĉ to the
  * default with λ = RIDGE_PRIOR_STRENGTH = 4 pseudo-observations, so few logs
  * (large σ) pull ϕ̂ back toward the clean ≤ 3.06h region, while many logs (ϕ̂
- * free to move past 3h) shrink σ. The two conditions fight each other, and the
- * one mechanism that can satisfy both is EXTRAPOLATION: σ_ϕ = √(xᵀΣx) grows
- * with distance from the logged region, so a user who logs only easy tasks and
- * then adds a hard one gets a large σ and a large extrapolated ϕ̂ at once.
- * Arm 2 exists to hit that case on purpose.
+ * free to move past 3h) shrink σ. The two conditions fight each other, and two
+ * mechanisms can satisfy both. EXTRAPOLATION: σ_ϕ = √(xᵀΣx) grows with distance
+ * from the logged region, so a user who logs only easy tasks and then adds a
+ * hard one gets a large σ and a large extrapolated ϕ̂ at once; arm 2 hits that
+ * case on purpose. And ONE SURPRISING LOG: σ̂² counts how far ĉ moved from c₀
+ * (§5), so the log that drags ϕ̂ up widens σ with it; arm 3 sweeps one log over
+ * every slider pair and every quarter-hour the ⚡ form accepts, and prints the
+ * shortest one after which the menu cut costs any cell anything.
+ *
+ * Arm 3 is where the corner is reached (this file's own run, 2026-12-23): 53240
+ * of its 545000 cells land in it, and 18987 of those come from logs shorter than
+ * 8.5h, where no cell in or out of the corner forfeits anything. From an 8.5h log
+ * the cut starts to cost: 3959 cells, the worst corner cell 80.5458%.
  *
  * This probe decides between three fixes by measuring BOTH sides of the trade:
  *
@@ -82,6 +90,8 @@ const PHI_FLOOR_HOURS = 0.1;
 const GH_OUTER_XI = 2.0201828704560856;
 /** ⚡ logs are a stopwatch reading; σ₀ = FLOW_NOISE_PRIOR_STD is the model's own prior. */
 const NOISE_ARMS = [0.25, 0.5];
+/** The ⚡ form's `max`, 960 minutes: the longest time-to-flow a user can log. */
+const FORM_MAX_HOURS = 16;
 
 interface Query {
 	/** What the user typed, not what the model mapped it to. */
@@ -502,6 +512,64 @@ describe('ϕ-uncertainty cap: is the residual defect reachable by a real fit?', 
 		}
 
 		report('ARM 2 — extrapolation to an unlogged corner', tally);
+	});
+
+	it('arm 3 — one log, on any task, of any length the form takes', () => {
+		const sliders = Array.from(
+			{
+				length: 100,
+			},
+			(_, i) =>
+				calculateTaskParams({
+					title: 'l',
+					difficulty: 1 + Math.floor(i / 10),
+					enjoyment: 1 + (i % 10),
+				}),
+		);
+
+		const tally = empty();
+		let cornerBefore = 0;
+		let losing = 0;
+		let first = '';
+
+		// Every cell is priced here, not only the corner's: the cut starts to cost
+		// just outside the ratio the corner is drawn at.
+		const price = (logs: FlowObservation[], phi: number) => {
+			const { constants, posterior, fitted } = fitUserConstants(logs);
+
+			if (!fitted) return;
+
+			for (const { difficulty, enjoyment, sigma, ratio } of queryGrid(constants, posterior)) {
+				if (truncationLossPercent(difficulty, enjoyment, constants, sigma) <= 1e-9) continue;
+
+				losing++;
+				first ||= `${phi}h (σ/ϕ̂=${ratio.toFixed(3)})`;
+			}
+		};
+
+		for (let phi = 0.25; phi <= FORM_MAX_HOURS; phi += 0.25) {
+			for (const { E, beta } of sliders) {
+				const logs = [
+					{
+						E,
+						beta,
+						phi,
+					},
+				];
+
+				sweepHistory(tally, logs, 1, `logged ${phi}h`);
+				price(logs, phi);
+			}
+
+			if (!first) cornerBefore = tally.corner;
+		}
+
+		report(`ARM 3 — one log, 0.25h to ${FORM_MAX_HOURS}h`, tally);
+
+		console.log(
+			`    cells the cut costs anything ${losing} of ${tally.cells}, the first after a log of ${first}; ` +
+				`${cornerBefore} corner cells from shorter logs forfeit nothing`,
+		);
 	});
 
 	it('control — the default-constants user, who §5.1 says is safe', () => {
