@@ -619,7 +619,8 @@ day's inputs — today → tomorrow (edit it) → today fingerprints identically
 `#writeGenerations` counts landed session writes **per date** (every session write
 goes through `#persistSession`) and anything held across days keys on
 `writeGenerationFor(that day)`. Not one counter: today's own auto-save then withdrew
-what tomorrow holds. The preview adds `deferDestinationHours`, which earlier days move.
+what tomorrow holds. The preview adds what earlier days move: `deferDestinationHours` and
+`deferDestinationConstraints`.
 A `SvelteMap`, not a `Map`: mutated per write, a plain one would not re-derive. Where a
 defer sends is `deferDestinationDate`, read by the move, the preview and that key.
 

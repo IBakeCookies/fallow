@@ -326,6 +326,7 @@ export class SessionStore {
 
 		this.#autoSave = createDebouncedWrite(
 			async (session) => {
+				const budgetsBefore = this.#budgetHistory;
 				const declaredBefore = this.#declaredConstraints;
 				const storedBefore = this.#storedDay;
 
@@ -343,9 +344,12 @@ export class SessionStore {
 					await this.#persistSession(session);
 				} catch (error) {
 					// Not saved after all, and kept it would outrank the record the day is
-					// read from next. Unless something later has been heard meanwhile.
-					if (this.#declaredConstraints === declaredHere)
+					// read from next. Unless something later has been heard meanwhile: both
+					// prefills are heard together, so one of them tells.
+					if (this.#declaredConstraints === declaredHere) {
 						this.#declaredConstraints = declaredBefore;
+						this.#budgetHistory = budgetsBefore;
+					}
 
 					if (this.#storedDay === session) this.#storedDay = storedBefore;
 
@@ -888,6 +892,15 @@ export class SessionStore {
 	get deferDestinationHours() {
 		return prefillBudgetFor(this.#budgetHistory, this.#deferDestinationDate);
 	}
+	/** The switch cost and pools it opens on where it set none, stored or not. */
+	get deferDestinationConstraints() {
+		const { switchCost, pools } = this.#declaredConstraints;
+
+		return {
+			switchCost,
+			pools,
+		};
+	}
 	/** How many session records have been written for `date` — the freshness key for
 	 *  a reading about a day other than the viewed one (`readDeferDestination`). */
 	writeGenerationFor(date: string): number {
@@ -897,7 +910,8 @@ export class SessionStore {
 	 *  one (AGENTS.md R3). It cannot be a fingerprint over the VIEWED day's inputs:
 	 *  today → tomorrow (edit it) → today reads identically while the day the reading
 	 *  describes has moved. Keyed on the subject day's write count instead, which is
-	 *  every part of it but the hours of a day with no record (`deferDestinationHours`). */
+	 *  every part of it but what other days decide: the hours of a day with no record
+	 *  (`deferDestinationHours`) and the constraints it carries (`deferDestinationConstraints`). */
 	destinationKeyFor(date: string): string {
 		return `${date}#${this.writeGenerationFor(date)}`;
 	}

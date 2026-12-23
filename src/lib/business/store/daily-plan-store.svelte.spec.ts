@@ -687,6 +687,24 @@ describe('DailyPlanStore', () => {
 			expect(store.isAdviceStale).toBe(false);
 		});
 
+		it('withdraws the destination once the constraints tomorrow would open on move', async () => {
+			const store = setup();
+			mockSession.tasks = [task(1, 'tax return')];
+			mockSession.deferDestination = tomorrow;
+			flushSync();
+			await store.computeAdvice();
+
+			mockSession.deferDestinationConstraints = {
+				...mockSession.deferDestinationConstraints,
+				switchCost: 1,
+			};
+
+			flushSync();
+
+			expect(store.deferDestination).toBeNull();
+			expect(store.isAdviceStale).toBe(false);
+		});
+
 		// The read hears the pending edit itself, so the save that follows it moves
 		// nothing the reading was not already taken under.
 		it('keeps a destination read on hours still inside the debounce', async () => {

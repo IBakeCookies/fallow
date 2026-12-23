@@ -33,6 +33,10 @@ class MockSession {
 	// tomorrow on demand and bumps the generation on every landed session write.
 	deferDestination = $state<DeferDestination | null>(null);
 	deferDestinationHours = $state(6);
+	deferDestinationConstraints = $state({
+		switchCost: DEFAULT_SWITCH_COST,
+		pools: DEFAULT_CAPACITY_POOLS,
+	});
 	writeGenerations = new SvelteMap<string, number>();
 	// The λ₀ read's other freshness key: one count over every day already past.
 	pastWriteGeneration = $state(0);
@@ -59,6 +63,12 @@ class MockSession {
 		this.loadedDate = '2026-07-20';
 		this.deferDestination = null;
 		this.deferDestinationHours = 6;
+
+		this.deferDestinationConstraints = {
+			switchCost: DEFAULT_SWITCH_COST,
+			pools: DEFAULT_CAPACITY_POOLS,
+		};
+
 		this.writeGenerations.clear();
 		this.pastWriteGeneration = 0;
 		this.titleRatings = new Map();
