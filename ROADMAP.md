@@ -1579,13 +1579,9 @@ The defects, strongest first.
 - ~~**S21 — a tomorrow created on the first visit is stored at 0 hours.**~~ Fixed
   2026-12-23,
   [session-store.svelte.spec.ts](src/lib/business/store/session-store.svelte.spec.ts).
-- **M144 — the advice card can name a pool that is not the reason — raised
-  2026-12-23, reproduced in the model.** Cognitive pool 0 h, physical 1 h, budget
-  8 h, one task at mental 0 / physical 10 and one at mental 8 / physical 3: the
-  second reads "your physical pool is full", and raising that pool does not fund
-  it while raising the empty one does. `attributeUnfunded` reads the binding pool,
-  and an empty pool with no draw reads 0%. A lone mental task on the same empty
-  pool is told nothing on offer reaches it.
+- ~~**M144 — the advice card can name a pool that is not the reason.**~~ Fixed
+  2026-12-23,
+  [plan-advice.test.ts](src/lib/business/model/metric/plan-advice.test.ts).
 - **M145 — dropping one log discards an unsaved correction on another — raised
   2026-12-23, traced.** On `/analytics`, open ✎ on one row, change a number and
   press ✕ on a different row: the open form closes with its draft. A reset of
