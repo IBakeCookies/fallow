@@ -1558,3 +1558,93 @@ The one deepening.
   back with `??` where the others use `||`, so an empty `PUBLIC_SITE_URL` prints a
   relative `Sitemap:` line. Direction: one presentation util answers the origin and
   a page's URL per locale; three files change.
+
+## Findings from the 2026-12-23 architecture review
+
+Two read-only explorers and a read of `SessionStore` over the hot spots of the
+last 150 commits — the models and calibration stores, the screens and their
+descriptors, the day's constraints — with each kept claim re-checked against the
+code. _Reproduced_ means the steps were run against the real store, over mocked
+repositories, or against the model; _traced_ means read only. Dropped: removing
+`calculateTaskAllocations` and `productivityGain` (no production caller, but
+twelve probes and MATH.md name them), a `NumberInput` that reports only in-range
+values (its story pins the reporting; M146 is the narrow fix), one pipeline for
+the α fit's rows (four calls, no drift, and the pieces stay exported), one
+displacement rule for the two draft readings (two short copies, no drift) and a
+module for the viewed day's link (the difference costs one redirect). The **A**,
+**M** and **S** series continue.
+
+The defects, strongest first.
+
+- **S21 — a tomorrow created on the first visit is stored at 0 hours — raised
+  2026-12-23, reproduced.** Load the app with no budgeted day stored, set 8 h and
+  carry a task: tomorrow is written with `availableHours: 0` beside the right
+  switch cost and pools, where a reload before the carry would have given 8.
+  S15 taught the carry-over to hear days saved since boot and left
+  `budget-memory.ts` on the boot read. With a history the median only misses those
+  days. A15 closes it.
+- **M144 — the advice card can name a pool that is not the reason — raised
+  2026-12-23, reproduced in the model.** Cognitive pool 0 h, physical 1 h, budget
+  8 h, one task at mental 0 / physical 10 and one at mental 8 / physical 3: the
+  second reads "your physical pool is full", and raising that pool does not fund
+  it while raising the empty one does. `attributeUnfunded` reads the binding pool,
+  and an empty pool with no draw reads 0%. A lone mental task on the same empty
+  pool is told nothing on offer reaches it.
+- **M145 — dropping one log discards an unsaved correction on another — raised
+  2026-12-23, traced.** On `/analytics`, open ✎ on one row, change a number and
+  press ✕ on a different row: the open form closes with its draft. A reset of
+  another kind, and a range or scope change that keeps the row listed, do the
+  same. A16 closes it.
+- **S22 — a log delete that landed is reported as a lost save — raised
+  2026-12-23, reproduced for ⚡ with a forced read failure.** The delete and the
+  re-read share one `try`, so a failed re-read raises `'save-failed'`, offers no
+  undo and leaves the row listed. 🪫 and ☕ spell the same body. No way a read
+  fails there on its own is known. A17 closes it.
+- **M146 — an out-of-range number reaches the stores while it is typed — raised
+  2026-12-23, traced.** `NumberInput` clamps on blur only. `setParam` checks
+  nothing, so a half-typed negative rate reaches the Lab's solve, and 30 h left
+  focused past the debounce is auto-saved and passes `sanitizeSession`, which has
+  no upper bound.
+- **M147 — changing a draft's importance in the Lab drops its priced reading —
+  raised 2026-12-23, traced.** `isSameDraft` compares `importance`, which the
+  energy solve never reads, so the reading is withdrawn for a figure that could
+  not have moved.
+- **M148 — French prints "0 jours" — raised 2026-12-23, traced.** The streak tile
+  picks the plural for every count but 1, and French takes the singular for 0. Not
+  M142, whose counts have no singular at all.
+
+The deepenings, strongest first. A15 is the review's top pick and A16 the cheap
+runner-up.
+
+- **A15 — what a day opens on is answered per caller — raised 2026-12-23.**
+  `#readDestination` spells again, for tomorrow, what `#prefilledHours`,
+  `#openingPools` and `#declaredPools` answer for the day on screen, and the pools
+  a stored day without any ran with are written at four sites in three modules.
+  S12, S14, S15 and S17 were fixed in this cluster; S19 and S21 are open in it.
+  Direction: deepen `budget-memory.ts` and `constraint-memory.ts` into one module
+  that answers for any day, the store keeping the `null` its dirty test reads and
+  the weekday median staying distinct from the last-declared rule. Not the split
+  [model/AGENTS.md](src/lib/business/model/AGENTS.md) refuses while it exports no
+  more than the five names the two export today; past that, drop it.
+- **A16 — the page holds the log history's open editor — raised 2026-12-23.**
+  `/analytics` closes it at nine sites, whichever row the event touched (M145).
+  Direction: `log-history-list.svelte` holds the open row and closes it on save,
+  on cancel and when the row leaves `rows`, the rule `tag-hours-card.svelte`
+  already has; three props go.
+- **A17 — the ⚡, 🪫 and ☕ logs spell one lifecycle three times — raised
+  2026-12-23.** Correct, drop with its undo, put back and reset are twelve bodies
+  that differ in names and fields, with S22 in each drop. No drift yet. Direction:
+  one module both stores hold, as `debounced-write.svelte.ts` is for the
+  auto-save; ⚡ stays in `SessionStore` and the repositories stay as they are.
+  Drop it if what is left is a shared `try`/`catch`.
+- **A18 — the two analytics line charts draw one plot twice — raised
+  2026-12-23.** `series-runs.ts` holds the runs and the dashes; the frame, grid,
+  paths, masks and legend are in both files and have drifted: type size, label
+  offset, a completion swatch that is not its line (STYLE.md), and per-slot
+  readings only the completion chart announces. Direction: one plot, each caller
+  passing its x positions in. Drop it if that takes a mode flag.
+- **A19 — the plan audit rebuilds the classic planner's inputs — raised
+  2026-12-23.** `plan-audit.ts` spells `toPooledInputs` again, from energy tasks
+  that carry `importance` only for it. Direction: the audit takes the stored tasks
+  and calls both conversions. Pin the weight first: no audit test mentions
+  importance.
