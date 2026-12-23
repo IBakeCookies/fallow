@@ -238,8 +238,8 @@ its allocation code, so the main page is unaffected by changes here.
 ## History prefills (`budget-memory.ts`, `title-memory.ts`, `tags.ts`)
 
 Pure folds over the stored days, read once at boot by the state layer
-([business/AGENTS.md](../AGENTS.md)) — hours, a rating or a tag entered today do
-not enter any of them until the next load.
+([business/AGENTS.md](../AGENTS.md)) — a rating or a tag entered today enters
+neither until the next load; hours do, as each day is saved or loaded.
 
 - Only days that **declared** a budget count in the fold: a stored day the user
   never budgeted is not evidence of a habit, and folding those in drags every

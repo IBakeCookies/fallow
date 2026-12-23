@@ -1576,13 +1576,9 @@ module for the viewed day's link (the difference costs one redirect). The **A**,
 
 The defects, strongest first.
 
-- **S21 — a tomorrow created on the first visit is stored at 0 hours — raised
-  2026-12-23, reproduced.** Load the app with no budgeted day stored, set 8 h and
-  carry a task: tomorrow is written with `availableHours: 0` beside the right
-  switch cost and pools, where a reload before the carry would have given 8.
-  S15 taught the carry-over to hear days saved since boot and left
-  `budget-memory.ts` on the boot read. With a history the median only misses those
-  days. A15 closes it.
+- ~~**S21 — a tomorrow created on the first visit is stored at 0 hours.**~~ Fixed
+  2026-12-23,
+  [session-store.svelte.spec.ts](src/lib/business/store/session-store.svelte.spec.ts).
 - **M144 — the advice card can name a pool that is not the reason — raised
   2026-12-23, reproduced in the model.** Cognitive pool 0 h, physical 1 h, budget
   8 h, one task at mental 0 / physical 10 and one at mental 8 / physical 3: the
@@ -1617,10 +1613,10 @@ The deepenings, strongest first. A15 is the review's top pick and A16 the cheap
 runner-up.
 
 - **A15 — what a day opens on is answered per caller — raised 2026-12-23.**
-  `#readDestination` spells again, for tomorrow, what `#prefilledHours`,
-  `#openingPools` and `#declaredPools` answer for the day on screen, and the pools
-  a stored day without any ran with are written at four sites in three modules.
-  S12, S14, S15 and S17 were fixed in this cluster; S19 and S21 are open in it.
+  `#readDestination` spells again, for tomorrow, what `#prefilledHours` and
+  `#declaredPools` answer for the day on screen, and the pools a stored day without
+  any ran with are written at three sites in three modules.
+  S12, S14, S15, S17, S19 and S21 were fixed in this cluster.
   Direction: deepen `budget-memory.ts` and `constraint-memory.ts` into one module
   that answers for any day, the store keeping the `null` its dirty test reads and
   the weekday median staying distinct from the last-declared rule. Not the split

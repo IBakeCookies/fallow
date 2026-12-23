@@ -507,7 +507,7 @@ forbid: that fallback invented a window the main page did not have, while this
 is the user's own recorded hours and the two screens still read one value.
 
 Three properties are the whole of it, and none is optional. It is **derived, not
-assigned** — from the boot fold plus the viewed day, so every later day answers
+assigned** — from the held history plus the viewed day, so every later day answers
 without a second read. It is **not persisted until the day is saved for a reason
 of its own**: `#availableHours` is `number | null`, `null` is the untouched
 state, and the autosave's dirty test reads that raw field — a prefill in the
@@ -558,7 +558,7 @@ past day nobody planned, `#opening` for its switch cost and pools — so a blur 
 changes nothing declares nothing, and a branch would guard nothing. Nor does it take a saved
 declaration back ("keeps a declaration when the same value is entered again"). A write that
 creates an unplanned past day records that carry-over, as a created day does
-above. And the carry-over **hears each day saved or loaded since boot**, up to
+above. And hours, switch cost and pools all **hear each day saved or loaded since boot**, up to
 today as the boot read is (a day on screen as midnight makes it today waits for its next save
 or load), or the next day created opens on an older answer.
 
@@ -619,9 +619,9 @@ day's inputs — today → tomorrow (edit it) → today fingerprints identically
 `#writeGenerations` counts landed session writes **per date** (every session write
 goes through `#persistSession`) and anything held across days keys on
 `writeGenerationFor(that day)`. Not one counter: today's own auto-save then withdrew
-a reading it cannot have affected. A `SvelteMap`, not a `Map`: mutated per write
-rather than replaced, a plain one would not re-derive its dependents. Where a defer
-sends is `deferDestinationDate`, read by the move, the preview and that key.
+what tomorrow holds. The preview adds `deferDestinationHours`, which earlier days move.
+A `SvelteMap`, not a `Map`: mutated per write, a plain one would not re-derive. Where a
+defer sends is `deferDestinationDate`, read by the move, the preview and that key.
 
 Its whole-past sibling is `pastWriteGeneration`, one counter over every day already
 past, because the reading it keeps fresh folds all of them in a single pass: no

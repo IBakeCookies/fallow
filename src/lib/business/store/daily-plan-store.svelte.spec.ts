@@ -654,10 +654,9 @@ describe('DailyPlanStore', () => {
 			expect(store.advice).not.toBeNull();
 		});
 
-		/* Only a write to the DESTINATION day can change what this line says. Keying it
-		   off every session write withdrew it on today's own autosave — so adding a task
-		   and pressing Check inside the 500 ms debounce silently produced no line at
-		   all, which is the common path. */
+		/* Keying it off every session write withdrew it on today's own autosave — so
+		   adding a task and pressing Check inside the 500 ms debounce silently produced
+		   no line at all, which is the common path. */
 		it('keeps the destination when the viewed day is the one written', async () => {
 			const store = setup();
 			mockSession.tasks = [task(1, 'tax return')];
@@ -667,6 +666,41 @@ describe('DailyPlanStore', () => {
 
 			mockSession.writeGenerations.set(mockSession.selectedDate, 1);
 			flushSync();
+
+			expect(store.deferDestination).toEqual(tomorrow);
+		});
+
+		/* A tomorrow with no record opens on the hours of the days before it, so
+		   correcting an earlier day moves what the defer writes while today's own
+		   inputs, and so the advice, still read fresh. */
+		it('withdraws the destination once the hours tomorrow would open on move', async () => {
+			const store = setup();
+			mockSession.tasks = [task(1, 'tax return')];
+			mockSession.deferDestination = tomorrow;
+			flushSync();
+			await store.computeAdvice();
+
+			mockSession.deferDestinationHours = 2;
+			flushSync();
+
+			expect(store.deferDestination).toBeNull();
+			expect(store.isAdviceStale).toBe(false);
+		});
+
+		// The read hears the pending edit itself, so the save that follows it moves
+		// nothing the reading was not already taken under.
+		it('keeps a destination read on hours still inside the debounce', async () => {
+			const store = setup();
+			mockSession.tasks = [task(1, 'tax return')];
+
+			vi.spyOn(mockSession, 'readDeferDestination').mockImplementationOnce(async () => {
+				mockSession.deferDestinationHours = 2;
+
+				return tomorrow;
+			});
+
+			flushSync();
+			await store.computeAdvice();
 
 			expect(store.deferDestination).toEqual(tomorrow);
 		});
