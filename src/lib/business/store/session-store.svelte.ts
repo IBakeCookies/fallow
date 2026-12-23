@@ -40,7 +40,7 @@ import {
 } from '#lib/business/model/tags.ts';
 import {
 	prefillBudgetFor,
-	summarizeBudgetHistory,
+	collectBudgetHistory,
 	type BudgetHistory,
 } from '#lib/business/model/budget-memory.ts';
 import {
@@ -174,7 +174,7 @@ export class SessionStore {
 	// showing nothing until the next keystroke.
 	// eslint-disable-next-line svelte/prefer-svelte-reactivity -- read-only lookup, replaced not mutated
 	#titleRatings = $state(new Map<string, TitleRating>());
-	#budgetHistory = $state<BudgetHistory>(summarizeBudgetHistory([]));
+	#budgetHistory = $state<BudgetHistory>(collectBudgetHistory([]));
 	#declaredConstraints = $state.raw<DeclaredConstraints>(summarizeDeclaredConstraints([]));
 	#tagVocabulary = $state<string[]>([]);
 
@@ -333,7 +333,7 @@ export class SessionStore {
 				// Before the write and not after it: `#declare` compares against the
 				// carry-over, and a value set back while the write is still landing would
 				// read as untouched and then be answered by the value it took back.
-				this.#hearConstraints(session);
+				this.#updatePrefillsFrom(session);
 
 				// Here for the same reason: a value the day has saved is its own from now on.
 				if (session.date === this.#loadedDate) this.#storedDay = session;
@@ -376,7 +376,7 @@ export class SessionStore {
 		// Yesterday is relative to the live clock and a tab can stay open across
 		// midnight, so re-read it on every rollover rather than caching whichever
 		// day the mount happened to see (the "import yesterday" action reads it), and
-		// on every write that lands on it: a tag rename reaches it as an edit does.
+		// on every write this tab lands on it: a tag rename reaches it as an edit does.
 		$effect(() => {
 			void this.#yesterdayKey;
 
@@ -387,6 +387,16 @@ export class SessionStore {
 				// Decoration, not the viewed day: log it rather than raising the
 				// banner, whose retry does not cover this read.
 				.catch((e) => logError('Failed to load yesterday’s session', e));
+		});
+
+		// A day planned ahead and still on screen counts from the midnight that makes it
+		// today: until then the prefills, which stop at today, passed it over.
+		$effect(() => {
+			void this.#today;
+
+			untrack(() => {
+				if (this.#storedDay) this.#updatePrefillsFrom(this.#storedDay);
+			});
 		});
 
 		// What tomorrow already holds, for the carry count. Re-read on that day's own
@@ -653,8 +663,8 @@ export class SessionStore {
 
 	/**
 	 * What tomorrow already looks like, for the reading the advice card shows over
-	 * its defer levers (ROADMAP item 21). Read-only — nothing here touches the
-	 * destination record.
+	 * its defer levers (ROADMAP item 21). Nothing here touches the destination
+	 * record.
 	 *
 	 * `null` wherever the move would refuse, on the move's own guards: a reading
 	 * about a day no button can send to is worse than no reading. A failed read is
@@ -672,7 +682,7 @@ export class SessionStore {
 		if (this.#isShowingDemo) return null;
 
 		// As the moves do, or the tile prints hours the defer would not write.
-		this.#hearPendingEdit();
+		this.flushPendingEdit();
 
 		try {
 			const destination = await this.#readDestination(this.#deferDestinationDate);
@@ -714,26 +724,16 @@ export class SessionStore {
 	// Both prefills are boot reads, and a day created or followed opens on them, so an
 	// answer older than a day saved or read since would be shown there. Bounded at
 	// today as the boot read is. Untracked: a flush runs this inside the day effect.
-	#hearConstraints(session: DailySession) {
+	#updatePrefillsFrom(session: DailySession) {
 		untrack(() => {
 			if (session.date > this.#today) return;
 
-			this.#budgetHistory = summarizeBudgetHistory([session], this.#budgetHistory);
+			this.#budgetHistory = collectBudgetHistory([session], this.#budgetHistory);
 
 			this.#declaredConstraints = summarizeDeclaredConstraints(
 				[session],
 				this.#declaredConstraints,
 			);
-		});
-	}
-
-	// Before a move: tomorrow opens on hours, pools or a switch cost still inside the
-	// debounce, too. With no edit pending the day ranks as it was last saved and not as now, or a
-	// move out of it would outrank what another tab has declared there since.
-	#hearPendingEdit() {
-		this.#hearConstraints({
-			...this.#buildSessionContent(),
-			updatedAt: this.#autoSave.pending ? Date.now() : (this.#storedDay?.updatedAt ?? 0),
 		});
 	}
 
@@ -774,8 +774,8 @@ export class SessionStore {
 	}
 
 	/** Everything a session write records except `updatedAt` — ONE definition for
-	 *  the auto-save payload and for the baseline it is compared against, so the two
-	 *  cannot disagree about what "unchanged" means (AGENTS.md R3). */
+	 *  the auto-save payload and for the baseline it is compared against (AGENTS.md
+	 *  R3), which departs from it only where `#loadSession` says so. */
 	#buildSessionContent(): Omit<DailySession, 'updatedAt'> {
 		return {
 			date: this.#selectedDate,
@@ -794,7 +794,8 @@ export class SessionStore {
 		};
 	}
 
-	/** Write an edit still inside the auto-save's debounce now, as a page is left. */
+	/** Write an edit still inside the auto-save's debounce now: as a page is left, and
+	 *  before a move or its preview, since tomorrow opens on what this day declares. */
 	flushPendingEdit() {
 		this.#autoSave.flush();
 	}
@@ -813,7 +814,7 @@ export class SessionStore {
 			if (session) {
 				this.#tasks = session.tasks;
 				this.#availableHours = session.availableHours;
-				this.#hearConstraints(session);
+				this.#updatePrefillsFrom(session);
 			} else {
 				// No data for this date: nothing here is answered, so the day shows what
 				// its weekday usually gets and how the last stored day worked, until the
@@ -1158,7 +1159,7 @@ export class SessionStore {
 		if (!task || task.completed || isPinned(task)) return undefined;
 
 		this.#moving = true;
-		this.#hearPendingEdit();
+		this.flushPendingEdit();
 
 		const tomorrow = this.#deferDestinationDate;
 		const date = this.#selectedDate;
@@ -1207,7 +1208,7 @@ export class SessionStore {
 		if (tasks.length === 0) return undefined;
 
 		this.#moving = true;
-		this.#hearPendingEdit();
+		this.flushPendingEdit();
 
 		const tomorrow = this.#deferDestinationDate;
 		const date = this.#selectedDate;

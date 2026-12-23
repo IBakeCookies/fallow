@@ -1549,7 +1549,8 @@ export const DRAIN_PRIOR_STRENGTH = 0.25;
 /**
  * Prior scale for drain-rating noise: 1.5 notches on the 0–10 scale (0.15 of
  * the drained fraction), blended with the residuals as ν₀ pseudo-observations
- * exactly like FLOW_NOISE_PRIOR_STD — "how drained do you feel" is far fuzzier
+ * the way FLOW_NOISE_PRIOR_STD is, without the ϕ fit's prior-distance term
+ * (MATH.md §8.7) — "how drained do you feel" is far fuzzier
  * than a stopwatch, so the floor is wider than the ϕ fit's 0.25h.
  */
 export const DRAIN_NOISE_PRIOR_STD = 0.15;

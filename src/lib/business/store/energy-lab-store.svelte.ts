@@ -119,6 +119,9 @@ export class EnergyLabStore {
 	// The params storage last gave or was sent, serialized. Null when neither is
 	// known to have worked, so a reset after a failed load or save is still written.
 	#storedContent: string | null = null;
+	// The params this tab last knew storage to hold. One that differs is an edit not
+	// saved yet, or one whose save failed.
+	#landedParams: EnergyParams = DEFAULT_ENERGY_PARAMS;
 
 	// Past days' stop decisions (MATH.md §8.10), re-read whenever the drain logs
 	// change. Loaded async, so a version guard keeps out-of-order completions
@@ -141,7 +144,10 @@ export class EnergyLabStore {
 		const reporter = status.register('energyLab');
 
 		this.#autoSave = createDebouncedWrite(
-			(params) => settingsRepository.$updateSetting(ENERGY_PARAMS_SETTING, params),
+			async (params) => {
+				await settingsRepository.$updateSetting(ENERGY_PARAMS_SETTING, params);
+				this.#landedParams = params;
+			},
 			(error) => {
 				this.#storedContent = null;
 				logError('Failed to save energy lab params', error);
@@ -225,10 +231,17 @@ export class EnergyLabStore {
 			await settingsRepository.$readSetting(ENERGY_PARAMS_SETTING),
 		);
 
-		// A slider moved during the read is newer than what it read.
 		for (const key of Object.keys(stored) as (keyof EnergyParams)[]) {
-			if (this.#params[key] === held[key]) this.#params[key] = stored[key];
+			const isMovedDuringRead = this.#params[key] !== held[key];
+
+			// Its save failed, and no other tab has saved that value since.
+			const isUnsaved =
+				this.#params[key] !== this.#landedParams[key] && stored[key] === this.#landedParams[key];
+
+			if (!isMovedDuringRead && !isUnsaved) this.#params[key] = stored[key];
 		}
+
+		this.#landedParams = stored;
 
 		// A save still pending was built on the params from before the read.
 		this.#autoSave.cancel();

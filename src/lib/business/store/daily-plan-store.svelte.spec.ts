@@ -705,8 +705,8 @@ describe('DailyPlanStore', () => {
 			expect(store.isAdviceStale).toBe(false);
 		});
 
-		// The read hears the pending edit itself, so the save that follows it moves
-		// nothing the reading was not already taken under.
+		// The read saves the pending edit itself, and the reading is taken under what
+		// that moved.
 		it('keeps a destination read on hours still inside the debounce', async () => {
 			const store = setup();
 			mockSession.tasks = [task(1, 'tax return')];

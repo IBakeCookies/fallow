@@ -13,6 +13,7 @@ import * as sessionHistory from '#lib/business/session-history.ts';
 import type { EnergyLabStore } from '#lib/business/store/energy-lab-store.svelte.ts';
 import { AUTOSAVE_DEBOUNCE_MS } from '#lib/business/store/debounced-write.svelte.ts';
 import { StorageStatusStore } from '#lib/business/store/storage-status.svelte.ts';
+import { setTabHidden } from '#lib/business/store/tab-visibility.test-utils.ts';
 import {
 	adviseStop,
 	DEFAULT_ENERGY_PARAMS,
@@ -86,15 +87,6 @@ async function setup(): Promise<EnergyLabStore> {
 	await vi.waitFor(() => expect(store.isLoaded).toBe(true));
 
 	return store;
-}
-
-function setHidden(hidden: boolean) {
-	Object.defineProperty(document, 'hidden', {
-		value: hidden,
-		configurable: true,
-	});
-
-	document.dispatchEvent(new Event('visibilitychange'));
 }
 
 function useFakeTimers() {
@@ -252,7 +244,7 @@ describe('EnergyLabStore', () => {
 		flushSync();
 		expect(updateSettingMock).not.toHaveBeenCalled();
 
-		setHidden(true);
+		setTabHidden(true);
 
 		expect(updateSettingMock).toHaveBeenCalledTimes(1);
 
@@ -275,10 +267,20 @@ describe('EnergyLabStore', () => {
 
 		/** Leave the tab and come back, with the re-read it starts settled. */
 		async function returnToTab() {
-			setHidden(true);
-			setHidden(false);
+			setTabHidden(true);
+			setTabHidden(false);
 			await new Promise((resolve) => setTimeout(resolve, 0));
 			flushSync();
+		}
+
+		/** Leave the tab on an edit whose save fails. Settled before any return: storage
+		 *  runs a write before the read queued after it. */
+		async function leaveOnFailedSave(edit: () => void) {
+			updateSettingMock.mockRejectedValueOnce(new Error('QuotaExceededError'));
+			edit();
+			flushSync();
+			setTabHidden(true);
+			await new Promise((resolve) => setTimeout(resolve, 0));
 		}
 
 		it('saves a slider moved here together with the fits another tab applied', async () => {
@@ -359,6 +361,40 @@ describe('EnergyLabStore', () => {
 			});
 		});
 
+		it('keeps a slider whose save failed, and saves it with what another tab saved', async () => {
+			readSettingMock.mockResolvedValue(opened);
+			const store = await setup();
+
+			await leaveOnFailedSave(() => store.setParam('satietyScale', 0.7));
+
+			readSettingMock.mockResolvedValue(fromOtherTab);
+			await returnToTab();
+			expect(store.params.satietyScale).toBe(0.7);
+
+			cleanup(); // flushes the pending save
+
+			expect(updateSettingMock).toHaveBeenCalledTimes(2);
+
+			expect(updateSettingMock.mock.calls[1][1]).toMatchObject({
+				alphaCog: 0.9,
+				satietyScale: 0.7,
+			});
+		});
+
+		it('takes a value another tab saved after this one failed to save its own', async () => {
+			readSettingMock.mockResolvedValue(opened);
+			const store = await setup();
+
+			await leaveOnFailedSave(() => store.setParam('alphaCog', 0.7));
+
+			readSettingMock.mockResolvedValue(fromOtherTab);
+			await returnToTab();
+			expect(store.params.alphaCog).toBe(0.9);
+
+			cleanup();
+			expect(updateSettingMock).toHaveBeenCalledTimes(1);
+		});
+
 		// The toast says the defaults are showing, which is false here.
 		it('keeps the held params, without the toast, when the re-read fails', async () => {
 			readSettingMock.mockResolvedValue(opened);
@@ -412,7 +448,7 @@ describe('EnergyLabStore', () => {
 		for (const attempt of [1, 2]) {
 			store.resetParams();
 			flushSync();
-			setHidden(true); // flushes the pending save
+			setTabHidden(true); // flushes the pending save
 			await new Promise((resolve) => setTimeout(resolve, 0));
 			expect(updateSettingMock).toHaveBeenCalledTimes(attempt);
 		}

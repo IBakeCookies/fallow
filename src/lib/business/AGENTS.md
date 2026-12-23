@@ -227,7 +227,8 @@ both stores skip content they just read (`energy-lab-store.svelte.spec.ts`).
 And the re-read when the tab becomes visible, which may not overwrite an
 unlanded edit. The session's asks the writer for `pending` first, since a hidden
 tab that rolls over midnight re-loads and re-arms the autosave; the Lab's keeps
-each param edited during the read and takes the rest from storage.
+each param edited during the read, or whose save failed with no other tab saving
+it since, and takes the rest from storage.
 
 ### Three writers carry the whole day, so a new field must reach each
 
@@ -559,8 +560,9 @@ changes nothing declares nothing, and a branch would guard nothing. Nor does it 
 declaration back ("keeps a declaration when the same value is entered again"). A write that
 creates an unplanned past day records that carry-over, as a created day does
 above. And hours, switch cost and pools all **hear each day saved or loaded since boot**, up to
-today as the boot read is (a day on screen as midnight makes it today waits for its next save
-or load), or the next day created opens on an older answer.
+today as the boot read is, or the next day created opens on an older answer. A day planned ahead
+and left before midnight waits until it is opened. A move and its preview save a pending edit
+first, so a save that fails takes back what they opened tomorrow on.
 
 The same read carries the title→rating map and the tag vocabulary, which are **boot
 snapshots**: `readHistoryPrefills(today)` runs once at load, so a title rated or a tag typed

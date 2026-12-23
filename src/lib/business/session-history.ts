@@ -63,7 +63,7 @@ import {
 import { summarizeSession, type DaySummary } from '#lib/business/model/metric/history.ts';
 import { latestRatingsByTitle, type TitleRating } from '#lib/business/model/title-memory.ts';
 import { collectTags } from '#lib/business/model/tags.ts';
-import { summarizeBudgetHistory, type BudgetHistory } from '#lib/business/model/budget-memory.ts';
+import { collectBudgetHistory, type BudgetHistory } from '#lib/business/model/budget-memory.ts';
 import {
 	summarizeDeclaredConstraints,
 	type DeclaredConstraints,
@@ -269,7 +269,7 @@ export async function readDaySummaries(startDate: string, endDate: string): Prom
 export interface HistoryPrefills {
 	/** What each task title was last rated (the add-task form's suggestions). */
 	titleRatings: Map<string, TitleRating>;
-	/** What each weekday's budget usually is (an unseen day's hours). */
+	/** The hours each budgeted day ran with (an unseen day's hours). */
 	budgets: BudgetHistory;
 	/** What the last day that declared them says the switch cost and pools are. */
 	constraints: DeclaredConstraints;
@@ -293,7 +293,7 @@ export async function readHistoryPrefills(today: string): Promise<HistoryPrefill
 
 	return {
 		titleRatings: latestRatingsByTitle(sessions),
-		budgets: summarizeBudgetHistory(sessions),
+		budgets: collectBudgetHistory(sessions),
 		constraints: summarizeDeclaredConstraints(sessions),
 		tags: collectTags(sessions),
 	};

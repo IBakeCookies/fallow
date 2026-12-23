@@ -431,14 +431,8 @@ const GH_NODES = [
  * the Gaussian posterior is a poor description of a positive quantity anyway
  * (mass at ϕ < 0), so clamping is a graceful degradation, not a distortion.
  *
- * DO NOT lower this to 0.35 to "close" that gap — measured and rejected
- * 2026-08-06, re-measured 2026-12-23 (`scripts/phi-cap-reachability.probe.ts`,
- * MATH.md §5.1). Habit-shaped histories never put ϕ̂ > 3.06h and σ/ϕ̂ > 0.35
- * together (0 of 576 000 fitted cells), and where a fit does — 12 of 28 800
- * extrapolated cells, or one slow log on an easy task — the menu cut forfeits
- * nothing until that log is 8.5h long, past the ⚡ form's 8h max. Lowering the cap
- * clamps 1.53% of realistic cells that hedge today, worth up to +7.031% of
- * conjured task value.
+ * DO NOT lower this to 0.35 to "close" that gap: measured and refused
+ * (model/AGENTS.md's settled decision, `scripts/phi-cap-reachability.probe.ts`).
  */
 const PHI_UNCERTAINTY_RELATIVE_CAP = 0.5;
 

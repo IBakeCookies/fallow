@@ -1,5 +1,6 @@
 <script lang="ts">
 	import * as m from '#lib/paraglide/messages.js';
+	import { FLOW_LOG_MAX_MINUTES } from '#lib/business/utils/flow-log-bounds.ts';
 	import { cn } from '#lib/presentation/utils/index.ts';
 	import MeasurementFormActions from '#lib/presentation/component/measurement-form-actions.svelte';
 	import {
@@ -44,13 +45,11 @@
 <form class={cn(MEASUREMENT_FORM_CLASS, className)} onsubmit={(e) => (e.preventDefault(), save())}>
 	<label class="flex items-center gap-grid-2xs">
 		<span class="text-ty-secondary">{m.task_flow_form_title()}</span>
-		<!-- Half the 🪫 form's: one ⚡ log much past 8h can make the planner stop a task short of
-		     its best hours (MATH.md §5.1). -->
 		<input
 			id="{id}-minutes"
 			type="number"
 			min="1"
-			max="480"
+			max={FLOW_LOG_MAX_MINUTES}
 			placeholder={m.task_minutes_placeholder()}
 			{@attach (node) => {
 				if (focusMinutes) node.focus();

@@ -1489,9 +1489,8 @@ The defects, strongest first.
   auto-save.**~~ Fixed 2026-12-22,
   [session-store.svelte.spec.ts](src/lib/business/store/session-store.svelte.spec.ts).
 - ~~**S13 — "Load → Yesterday" imports yesterday as boot read it.**~~ Fixed
-  2026-12-23 for this tab's own writes,
-  [session-store.svelte.spec.ts](src/lib/business/store/session-store.svelte.spec.ts);
-  another tab's edit still waits for the next read.
+  2026-12-23,
+  [session-store.svelte.spec.ts](src/lib/business/store/session-store.svelte.spec.ts).
 - ~~**S14 — undoing a carry deletes hours declared on tomorrow since.**~~ Fixed
   2026-12-23,
   [session-store.svelte.spec.ts](src/lib/business/store/session-store.svelte.spec.ts).
@@ -1508,9 +1507,8 @@ The defects, strongest first.
   2026-12-22,
   [number-input.svelte.spec.ts](src/lib/presentation/component/ui/number-input/number-input.svelte.spec.ts).
 - ~~**S19 — a tomorrow created first outranks what is declared today after it.**~~
-  Fixed 2026-12-23 for days stored from then on,
-  [session-store.svelte.spec.ts](src/lib/business/store/session-store.svelte.spec.ts);
-  an older record cannot say what it only carried, so it still reads as declared.
+  Fixed 2026-12-23,
+  [session-store.svelte.spec.ts](src/lib/business/store/session-store.svelte.spec.ts).
 - ~~**S20 — Calendar and Analytics can open on the day before its last edit.**~~
   Fixed 2026-12-23, [calendar.e2e.ts](e2e/calendar.e2e.ts).
 - **M134 — the localized home pages name a redirecting URL as their own — raised
@@ -1538,9 +1536,8 @@ The defects, strongest first.
   2026-12-22, traced.** `energy_curve_no_crossing_hint`, in all five catalogues;
   the curve is the page's last card.
 - ~~**M140 — a second tab overwrites the Energy Lab's saved parameters.**~~ Fixed
-  2026-12-23 for a tab the user returns to,
-  [energy-lab-store.svelte.spec.ts](src/lib/business/store/energy-lab-store.svelte.spec.ts);
-  two windows open side by side still save over each other.
+  2026-12-23,
+  [energy-lab-store.svelte.spec.ts](src/lib/business/store/energy-lab-store.svelte.spec.ts).
 - ~~**M141 — `/calendar` and `/analytics` can open without the last edit.**~~
   Fixed 2026-12-23 as S20, [calendar.e2e.ts](e2e/calendar.e2e.ts).
 - **M142 — three counts have no singular — raised 2026-12-22, traced.**

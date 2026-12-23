@@ -18,9 +18,10 @@ import { AUTOSAVE_DEBOUNCE_MS } from '#lib/business/store/debounced-write.svelte
 import { addDays, toISODate } from '#lib/business/utils/date.ts';
 import { DEFAULT_CAPACITY_POOLS, DEFAULT_USER_CONSTANTS } from '#lib/business/model/zenith.ts';
 import type { StorageStatusStore } from '#lib/business/store/storage-status.svelte.ts';
+import { setTabHidden } from '#lib/business/store/tab-visibility.test-utils.ts';
 import type { DailySession, SavedRoutine } from '#lib/business/type/index.ts';
 import type { TitleRating } from '#lib/business/model/title-memory.ts';
-import { summarizeBudgetHistory } from '#lib/business/model/budget-memory.ts';
+import { collectBudgetHistory } from '#lib/business/model/budget-memory.ts';
 import {
 	openConstraintsFor,
 	summarizeDeclaredConstraints,
@@ -65,7 +66,7 @@ const readSessionsByDateRangeMock = vi.mocked(sessionRepository.$readSessionsByD
 /** What the boot read answers before any day has been budgeted or rated. */
 const noPrefills = () => ({
 	titleRatings: new Map<string, TitleRating>(),
-	budgets: summarizeBudgetHistory([]),
+	budgets: collectBudgetHistory([]),
 	constraints: summarizeDeclaredConstraints([]),
 	tags: [],
 });
@@ -81,7 +82,19 @@ const readAllFlowObservationsMock = vi.mocked(flowObservationRepository.$readAll
 // imports and so cannot call the fold that defines an empty history.
 beforeEach(() => {
 	readHistoryPrefillsMock.mockImplementation(async () => noPrefills());
+	updateSessionMock.mockImplementation(async () => {});
 });
+
+/** Every write one day got: a move saves the day it leaves as well as tomorrow. */
+const writesTo = (date: string) =>
+	updateSessionMock.mock.calls.map(([session]) => session).filter((s) => s.date === date);
+
+/** Fail one day's writes and land every other's. */
+function failWritesTo(date: string) {
+	updateSessionMock.mockImplementation(async (session) => {
+		if (session.date === date) throw new Error('QuotaExceededError');
+	});
+}
 
 /**
  * Mount the store in a component context and wait for the initial load. The
@@ -104,15 +117,6 @@ async function setup(): Promise<{ store: SessionStore; status: StorageStatusStor
 		store,
 		status,
 	};
-}
-
-function setHidden(hidden: boolean) {
-	Object.defineProperty(document, 'hidden', {
-		value: hidden,
-		configurable: true,
-	});
-
-	document.dispatchEvent(new Event('visibilitychange'));
 }
 
 function useFakeTimers() {
@@ -175,6 +179,26 @@ describe('SessionStore persistence', () => {
 		});
 	});
 
+	// The payload from before the undo is still pending, and leaving the day would
+	// write it.
+	it('writes nothing for a day whose only task was taken off again before its save', async () => {
+		const { store } = await setup();
+
+		store.addTask({
+			title: 'ship it',
+			physicalDifficulty: 3,
+			mentalDifficulty: 5,
+			enjoyment: 5,
+		});
+
+		flushSync();
+		store.removeTask(store.tasks[0].id);
+		flushSync();
+		store.flushPendingEdit();
+
+		expect(updateSessionMock).not.toHaveBeenCalled();
+	});
+
 	it('flushes the pending save immediately when the tab hides', async () => {
 		const { store } = await setup();
 		useFakeTimers();
@@ -183,7 +207,7 @@ describe('SessionStore persistence', () => {
 		flushSync();
 		expect(updateSessionMock).not.toHaveBeenCalled();
 
-		setHidden(true);
+		setTabHidden(true);
 		expect(updateSessionMock).toHaveBeenCalledTimes(1);
 
 		expect(updateSessionMock.mock.calls[0][0]).toMatchObject({
@@ -204,9 +228,9 @@ describe('SessionStore persistence', () => {
 
 		readSessionByDateMock.mockResolvedValueOnce(otherTabSession);
 
-		setHidden(true); // nothing pending: no write
+		setTabHidden(true); // nothing pending: no write
 		expect(updateSessionMock).not.toHaveBeenCalled();
-		setHidden(false);
+		setTabHidden(false);
 
 		await vi.waitFor(() => expect(store.availableHours).toBe(9));
 		expect(readSessionByDateMock).toHaveBeenCalledWith(store.today);
@@ -234,7 +258,7 @@ describe('SessionStore persistence', () => {
 		};
 
 		readSessionByDateMock.mockResolvedValue(stored);
-		setHidden(false); // still inside the debounce: the edit has not landed
+		setTabHidden(false); // still inside the debounce: the edit has not landed
 
 		expect(readSessionByDateMock).not.toHaveBeenCalled();
 		expect(store.availableHours).toBe(4);
@@ -945,7 +969,7 @@ describe('SessionStore persistence', () => {
 		const { createdAt } = store.tasks[0];
 		await store.logFlow(id, 25); // a measurement keyed to today, which must NOT travel
 		vi.clearAllMocks();
-		useFakeTimers(); // freeze the auto-save so only the move writes
+		useFakeTimers();
 
 		expect(await store.moveTaskToTomorrow(id)).toBeTypeOf('function');
 
@@ -953,8 +977,7 @@ describe('SessionStore persistence', () => {
 		// the advisor's move edits a day still being planned, and has nothing to record.
 		expect(store.tasks).toHaveLength(0);
 
-		const write = updateSessionMock.mock.calls[0][0];
-		expect(write.date).toBe(addDays(store.today, 1));
+		const [write] = writesTo(addDays(store.today, 1));
 		expect(write.tasks).toHaveLength(1);
 
 		expect(write.tasks[0]).toMatchObject({
@@ -1014,7 +1037,7 @@ describe('SessionStore persistence', () => {
 
 		expect(await store.moveTaskToTomorrow(id)).toBeTypeOf('function');
 
-		const write = updateSessionMock.mock.calls[0][0];
+		const [write] = writesTo(addDays(store.today, 1));
 		expect(write.tasks.map((t) => t.title)).toEqual(['Migrate the database', 'already planned']);
 		expect(new Set(write.tasks.map((t) => t.id)).size).toBe(2);
 
@@ -1039,7 +1062,7 @@ describe('SessionStore persistence', () => {
 
 		flushSync();
 		useFakeTimers();
-		updateSessionMock.mockRejectedValueOnce(new Error('QuotaExceededError'));
+		failWritesTo(addDays(store.today, 1));
 
 		expect(await store.moveTaskToTomorrow(store.tasks[0].id)).toBeUndefined();
 		expect(store.tasks).toHaveLength(1);
@@ -1065,7 +1088,7 @@ describe('SessionStore persistence', () => {
 
 		flushSync();
 		useFakeTimers();
-		updateSessionMock.mockRejectedValueOnce(new Error('QuotaExceededError'));
+		failWritesTo(addDays(store.today, 1));
 
 		expect(await store.carryUnfinishedToTomorrow()).toBeUndefined();
 		expect(store.tasks).toHaveLength(2);
@@ -1088,15 +1111,16 @@ describe('SessionStore persistence', () => {
 
 		flushSync();
 		expect(store.carryableCount).toBe(3);
-		useFakeTimers(); // freeze the auto-save so only the carry writes
+		useFakeTimers();
 
 		expect(await store.carryUnfinishedToTomorrow()).toBeTypeOf('function');
 		expect(store.tasks).toHaveLength(3);
 		expect(store.carryableCount).toBe(0);
 
-		expect(updateSessionMock).toHaveBeenCalledTimes(1);
-		const write = updateSessionMock.mock.calls[0][0];
-		expect(write.date).toBe(addDays(store.today, 1));
+		const writes = writesTo(addDays(store.today, 1));
+		expect(writes).toHaveLength(1);
+		expect(writesTo(store.today)).toHaveLength(1);
+		const [write] = writes;
 		expect(write.tasks.map((t) => t.title)).toEqual(['file the return', 'write it up', 'ship it']);
 		expect(new Set(write.tasks.map((t) => t.id)).size).toBe(3);
 	});
@@ -1170,7 +1194,7 @@ describe('SessionStore persistence', () => {
 
 		// Tomorrow now holds what the move wrote, so the undo can read it back.
 		readSessionByDateMock.mockImplementation(async (date) =>
-			date === tomorrow ? updateSessionMock.mock.calls[0][0] : null,
+			date === tomorrow ? writesTo(tomorrow)[0] : null,
 		);
 
 		await undo!();
@@ -1199,17 +1223,18 @@ describe('SessionStore persistence', () => {
 		const undo = await store.carryUnfinishedToTomorrow();
 
 		expect(undo).toBeTypeOf('function');
-		expect(updateSessionMock).toHaveBeenCalledTimes(1);
+		expect(writesTo(tomorrow)).toHaveLength(1);
 
 		// Tomorrow now holds what the carry wrote.
 		readSessionByDateMock.mockImplementation(async (date) =>
-			date === tomorrow ? updateSessionMock.mock.calls[0][0] : null,
+			date === tomorrow ? writesTo(tomorrow)[0] : null,
 		);
 
 		await undo!();
 
 		expect(deleteSessionMock).toHaveBeenCalledWith(tomorrow);
-		expect(updateSessionMock).toHaveBeenCalledTimes(1);
+		expect(writesTo(tomorrow)).toHaveLength(1);
+		expect(writesTo(store.today)).toHaveLength(1);
 	});
 
 	it('gives a tomorrow that already existed its own tasks back, minus the copies', async () => {
@@ -1250,7 +1275,7 @@ describe('SessionStore persistence', () => {
 
 		expect(undo).toBeTypeOf('function');
 
-		const carried = updateSessionMock.mock.calls[0][0];
+		const [carried] = writesTo(tomorrow);
 		expect(carried.tasks.map((t) => t.title)).toEqual(['ship it', 'Dentist']);
 		readSessionByDateMock.mockImplementation(async (date) => (date === tomorrow ? carried : null));
 
@@ -1258,12 +1283,11 @@ describe('SessionStore persistence', () => {
 
 		expect(deleteSessionMock).not.toHaveBeenCalled();
 
-		expect(updateSessionMock.mock.calls[1][0]).toMatchObject({
-			date: tomorrow,
+		expect(writesTo(tomorrow)[1]).toMatchObject({
 			availableHours: 5,
 		});
 
-		expect(updateSessionMock.mock.calls[1][0].tasks.map((t) => t.title)).toEqual(['Dentist']);
+		expect(writesTo(tomorrow)[1].tasks.map((t) => t.title)).toEqual(['Dentist']);
 	});
 
 	// The two moves differ on the source row and agree on everything else: the same
@@ -1289,7 +1313,7 @@ describe('SessionStore persistence', () => {
 		expect(store.tasks).toHaveLength(0);
 
 		readSessionByDateMock.mockImplementation(async (date) =>
-			date === tomorrow ? updateSessionMock.mock.calls[0][0] : null,
+			date === tomorrow ? writesTo(tomorrow)[0] : null,
 		);
 
 		await undo!();
@@ -1318,9 +1342,7 @@ describe('SessionStore persistence', () => {
 
 		readSessionByDateMock.mockImplementation(async (date) => stored.get(date) ?? null);
 
-		// The day has to be STORED before the move: `#rewriteDay` reads the record back,
-		// and until the auto-save has landed one the day is not yet dirty, so the move's
-		// drop schedules nothing and the navigation flushes the PRE-move payload.
+		// Stored before the move, as a day in use is.
 		useFakeTimers();
 
 		store.addTask({
@@ -1350,10 +1372,9 @@ describe('SessionStore persistence', () => {
 		expect(stored.get(tomorrow)).toBeUndefined();
 	});
 
-	/* And on a day with no record yet, where the drop empties the plan: the day reads
-	   as pristine the moment the row leaves, so the auto-save would skip its own
-	   re-schedule and the navigation would flush the PRE-move payload — putting the
-	   row back in the record the undo is about to fold the restored row INTO. */
+	/* And on a day with no record yet: the move saves it with the row still there, so
+	   the drop has to be saved after it, or the undo folds the row into a record that
+	   still holds it. */
 	it('does not duplicate the row when the source day was never stored', async () => {
 		const { store } = await setup();
 		const today = store.today;
@@ -1378,7 +1399,7 @@ describe('SessionStore persistence', () => {
 
 		flushSync();
 
-		// No timer advanced: nothing has been written for today, which is the whole case.
+		// No timer advanced: only the move writes today, which is the whole case.
 		expect(stored.has(today)).toBe(false);
 		const undo = await store.moveTaskToTomorrow(store.tasks[0].id);
 
@@ -1530,7 +1551,7 @@ describe('SessionStore persistence', () => {
 
 		store.availableHours = 4;
 		flushSync();
-		setHidden(true); // flushes the pending write at once
+		setTabHidden(true); // flushes the pending write at once
 		vi.useRealTimers();
 
 		await vi.waitFor(() => expect(store.writeGenerationFor(store.today)).toBe(1));
@@ -1615,7 +1636,7 @@ describe('SessionStore persistence', () => {
 		mockPage.url = new URL(`http://localhost/?date=${lastWeek}`);
 
 		await vi.waitFor(() => expect(store.loadedDate).toBe(lastWeek));
-		setHidden(true); // flushes anything the load scheduled, at once
+		setTabHidden(true); // flushes anything the load scheduled, at once
 
 		expect(updateSessionMock).not.toHaveBeenCalled();
 		expect(store.pastWriteGeneration).toBe(0);
@@ -1627,7 +1648,7 @@ describe('SessionStore persistence', () => {
 
 		store.availableHours = 4;
 		flushSync();
-		setHidden(true); // flushes the pending write at once
+		setTabHidden(true); // flushes the pending write at once
 		vi.useRealTimers();
 
 		await vi.waitFor(() => expect(store.writeGenerationFor(store.today)).toBe(1));
@@ -1976,7 +1997,7 @@ describe('SessionStore budget prefill', () => {
 	// Today's weekday reads 6, tomorrow's 3, so an answer names which weekday it
 	// came from rather than falling out of one number for the whole history.
 	const prefilledBudgets = () =>
-		summarizeBudgetHistory([
+		collectBudgetHistory([
 			budgeted(lastWeek, 6),
 			budgeted(addDays(lastWeek, -7), 6),
 			budgeted(addDays(today, -6), 3),
@@ -1993,6 +2014,7 @@ describe('SessionStore budget prefill', () => {
 
 	afterEach(() => {
 		vi.useRealTimers();
+		window.dispatchEvent(new Event('focus')); // back from the midnight a test moved past
 		readSessionByDateMock.mockImplementation(async () => null);
 	});
 
@@ -2126,12 +2148,11 @@ describe('SessionStore budget prefill', () => {
 
 		flushSync();
 		const id = store.tasks[0].id;
-		useFakeTimers(); // freeze the auto-save so only the move writes
+		useFakeTimers();
 
 		expect(await store.moveTaskToTomorrow(id)).toBeTypeOf('function');
 
-		expect(updateSessionMock.mock.calls[0][0]).toMatchObject({
-			date: addDays(today, 1),
+		expect(writesTo(addDays(today, 1))[0]).toMatchObject({
 			availableHours: 3,
 		});
 	});
@@ -2159,11 +2180,11 @@ describe('SessionStore budget prefill', () => {
 		});
 
 		flushSync();
-		useFakeTimers(); // freeze the auto-save so only the move writes
+		useFakeTimers();
 
 		expect(await store.moveTaskToTomorrow(store.tasks[0].id)).toBeTypeOf('function');
 
-		expect(updateSessionMock.mock.calls[0][0]).toMatchObject({
+		expect(writesTo(addDays(today, 1))[0]).toMatchObject({
 			availableHours: 3,
 		});
 	});
@@ -2202,6 +2223,71 @@ describe('SessionStore budget prefill', () => {
 
 			expect(store.availableHours).toBe(0);
 		});
+
+		it('creates the next day on hours planned for the day midnight has reached', async () => {
+			const { store } = await setup();
+
+			mockPage.url = new URL(`http://localhost/?date=${tomorrow}`);
+			await vi.waitFor(() => expect(store.loadedDate).toBe(tomorrow));
+			useFakeTimers();
+
+			store.availableHours = 8;
+
+			store.addTask({
+				title: 'ship it',
+				physicalDifficulty: 3,
+				mentalDifficulty: 5,
+				enjoyment: 5,
+			});
+
+			flushSync();
+			store.flushPendingEdit();
+
+			vi.setSystemTime(Date.now() + 24 * 60 * 60 * 1000);
+			window.dispatchEvent(new Event('focus')); // liveToday refreshes on wake
+			flushSync();
+			expect(store.today).toBe(tomorrow);
+
+			await store.moveTaskToTomorrow(store.tasks[0].id);
+
+			expect(writesTo(addDays(tomorrow, 1))[0]).toMatchObject({
+				availableHours: 8,
+			});
+		});
+
+		it.each(['check', 'carry', 'defer'])(
+			'opens a later day without the hours of a failed save a %s was pressed before',
+			async (press) => {
+				const { store, status } = await setup();
+
+				failWritesTo(today);
+				store.availableHours = 8;
+
+				store.addTask({
+					title: 'ship it',
+					physicalDifficulty: 3,
+					mentalDifficulty: 5,
+					enjoyment: 5,
+				});
+
+				flushSync();
+
+				if (press === 'check') await store.readDeferDestination();
+				else if (press === 'carry') await store.carryUnfinishedToTomorrow();
+				else await store.moveTaskToTomorrow(store.tasks[0].id);
+
+				flushSync();
+				store.flushPendingEdit();
+				await vi.waitFor(() => expect(status.error).toBe('save-failed'));
+
+				const later = addDays(today, 2);
+
+				mockPage.url = new URL(`http://localhost/?date=${later}`);
+				await vi.waitFor(() => expect(store.loadedDate).toBe(later));
+
+				expect(store.availableHours).toBe(0);
+			},
+		);
 
 		// Pressed inside the debounce, so the hours have not been saved yet.
 		it.each(['carry', 'defer'])(
@@ -2672,12 +2758,11 @@ describe('SessionStore constraint carry-over', () => {
 		});
 
 		flushSync();
-		useFakeTimers(); // freeze the auto-save so only the move writes
+		useFakeTimers();
 
 		expect(await store.moveTaskToTomorrow(store.tasks[0].id)).toBeTypeOf('function');
 
-		expect(updateSessionMock.mock.calls[0][0]).toMatchObject({
-			date: addDays(today, 1),
+		expect(writesTo(addDays(today, 1))[0]).toMatchObject({
 			switchCost: 0.5,
 			cognitivePool: 3,
 			physicalPool: 7,
@@ -2767,14 +2852,13 @@ describe('SessionStore constraint carry-over', () => {
 		});
 
 		flushSync();
-		useFakeTimers(); // freeze the auto-save so only the move writes
+		useFakeTimers();
 		storeLegacyDay();
 
 		expect(await store.moveTaskToTomorrow(store.tasks[0].id)).toBeTypeOf('function');
 
-		const written = updateSessionMock.mock.calls[0][0];
+		const [written] = writesTo(addDays(today, 1));
 
-		expect(written.date).toBe(addDays(today, 1));
 		expect(written.cognitivePool).toBeUndefined();
 		expect(written.physicalPool).toBeUndefined();
 	});
@@ -2808,12 +2892,11 @@ describe('SessionStore constraint carry-over', () => {
 		});
 
 		flushSync();
-		useFakeTimers(); // freeze the auto-save so only the move writes
+		useFakeTimers();
 
 		expect(await store.moveTaskToTomorrow(store.tasks[0].id)).toBeTypeOf('function');
 
-		expect(updateSessionMock.mock.calls[0][0]).toMatchObject({
-			date: tomorrow,
+		expect(writesTo(tomorrow)[0]).toMatchObject({
 			cognitivePool: 2,
 			physicalPool: DEFAULT_CAPACITY_POOLS.physicalHours,
 		});
@@ -2936,7 +3019,7 @@ describe('SessionStore constraint carry-over', () => {
 		});
 
 		flushSync();
-		useFakeTimers(); // freeze the auto-save so only the carry writes
+		useFakeTimers();
 
 		const undo = await store.carryUnfinishedToTomorrow();
 
@@ -3204,10 +3287,6 @@ describe('SessionStore constraint carry-over', () => {
 		});
 	});
 
-	/** How often a day was written. */
-	const countWritesOf = (date: string) =>
-		updateSessionMock.mock.calls.filter(([session]) => session.date === date).length;
-
 	it('follows the later of two declarations made on one day', async () => {
 		const tomorrow = addDays(today, 1);
 
@@ -3321,7 +3400,30 @@ describe('SessionStore constraint carry-over', () => {
 		store.cognitivePool = 5;
 		await settleAutosave();
 
-		setHidden(false);
+		setTabHidden(false);
+		await vi.waitFor(() => expect(store.cognitivePool).toBe(2));
+		await carryOver(store);
+
+		expect(stored.get(addDays(today, 1))?.cognitivePool).toBe(2);
+	});
+
+	it('takes back a failed declaration the advice was checked on', async () => {
+		const stored = storeDays({
+			...buildFullDay(today, ['ship it']),
+			...declaredThere,
+		});
+
+		const { store } = await setup();
+
+		await vi.waitFor(() => expect(store.tasks).toHaveLength(1));
+		useFakeTimers();
+		updateSessionMock.mockRejectedValueOnce(new Error('QuotaExceededError'));
+		store.cognitivePool = 5;
+		flushSync();
+		await store.readDeferDestination();
+		await settleAutosave();
+
+		setTabHidden(false);
 		await vi.waitFor(() => expect(store.cognitivePool).toBe(2));
 		await carryOver(store);
 
@@ -3378,12 +3480,12 @@ describe('SessionStore constraint carry-over', () => {
 		store.toggleTask(store.tasks[0].id);
 		await settleAutosave();
 
-		const written = countWritesOf(tomorrow);
+		const written = writesTo(tomorrow).length;
 
 		await openDay(store, tomorrow);
 		await settleAutosave();
 
-		expect(countWritesOf(tomorrow)).toBe(written);
+		expect(writesTo(tomorrow).length).toBe(written);
 	});
 
 	it('keeps a carried day on what it followed once it turns past on screen', async () => {
@@ -3471,7 +3573,7 @@ describe('SessionStore constraint carry-over', () => {
 		await openDay(store, yesterday);
 		await settleAutosave();
 
-		expect(countWritesOf(yesterday)).toBe(0);
+		expect(writesTo(yesterday).length).toBe(0);
 	});
 
 	// Tomorrow follows today, so its constraints moving is not something it was given.
@@ -3887,10 +3989,10 @@ describe('SessionStore demo mode', () => {
 		vi.advanceTimersByTime(AUTOSAVE_DEBOUNCE_MS * 2);
 
 		// And the flush the writer forces when the tab goes away.
-		setHidden(true);
+		setTabHidden(true);
 
 		expect(updateSessionMock).not.toHaveBeenCalled();
-		setHidden(false); // this describe's own cleanup: the next test loads a day
+		setTabHidden(false); // this describe's own cleanup: the next test loads a day
 	});
 
 	// A tag rewrite touches every stored day, so it is the one write that does not
