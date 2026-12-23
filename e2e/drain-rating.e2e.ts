@@ -557,8 +557,8 @@ test('deleting the drain rating clears the calibration', async ({ page }) => {
 		})
 		.click();
 
-	// Wait for the drop to land before navigating. The store re-reads IndexedDB after the
-	// delete, and a `goto` fired into that gap aborts the transaction — so without this
+	// Wait for the drop to land before navigating. The row goes only once the delete has
+	// committed, and a `goto` fired before that aborts the transaction — so without this
 	// the test flaked on its own speed rather than on the behaviour it names.
 	await expect(page.getByText('No measurements logged in this range.')).toBeVisible();
 
