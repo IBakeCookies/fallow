@@ -21,7 +21,10 @@ import type { StorageStatusStore } from '#lib/business/store/storage-status.svel
 import type { DailySession, SavedRoutine } from '#lib/business/type/index.ts';
 import type { TitleRating } from '#lib/business/model/title-memory.ts';
 import { summarizeBudgetHistory } from '#lib/business/model/budget-memory.ts';
-import { summarizeDeclaredConstraints } from '#lib/business/model/constraint-memory.ts';
+import {
+	openConstraintsFor,
+	summarizeDeclaredConstraints,
+} from '#lib/business/model/constraint-memory.ts';
 
 vi.mock('#lib/business/session-history.ts', () => ({
 	initializeStorage: vi.fn(async () => {}),
@@ -2210,6 +2213,7 @@ describe('SessionStore constraint carry-over', () => {
 				switchCost: 0.5,
 				cognitivePool: 3,
 				physicalPool: 7,
+				updatedAt: 0,
 			},
 		]);
 
@@ -2224,6 +2228,7 @@ describe('SessionStore constraint carry-over', () => {
 
 	afterEach(() => {
 		vi.useRealTimers();
+		window.dispatchEvent(new Event('focus')); // roll the shared clock back
 		readSessionByDateMock.mockImplementation(async () => null);
 	});
 
@@ -2731,9 +2736,28 @@ describe('SessionStore constraint carry-over', () => {
 		});
 	});
 
+	/** A day that set both constraints itself. */
+	const declaredThere = {
+		switchCostSource: undefined,
+		poolsSource: undefined,
+	};
+
+	/** A day that set neither, and what it carried them from. */
+	const carriedFrom = (date: string, savedAt: number) => ({
+		switchCostSource: {
+			date,
+			savedAt,
+		},
+		poolsSource: {
+			date,
+			savedAt,
+		},
+	});
+
 	/** A stored day answering every field, none at a default or a carried value.
 	 *  `Required`, so a field `DailySession` gains will not compile here until it is
-	 *  given one — and then every whole-day write below has to carry it. */
+	 *  given one — and then every whole-day write below has to carry it. The sources
+	 *  outrank the carry-over, or a day still ahead would open on that instead. */
 	function buildFullDay(date: string, titles: string[] = []): Required<DailySession> {
 		return {
 			date,
@@ -2750,6 +2774,7 @@ describe('SessionStore constraint carry-over', () => {
 			switchCost: 0.75,
 			cognitivePool: 2,
 			physicalPool: 9,
+			...carriedFrom(lastWeek, 1),
 			updatedAt: 1,
 		};
 	}
@@ -2769,7 +2794,15 @@ describe('SessionStore constraint carry-over', () => {
 		const stored = new Map(days.map((day) => [day.date, day]));
 
 		updateSessionMock.mockImplementation(async (session) => {
-			stored.set(session.date, session);
+			// Cloned as IndexedDB does, so a `$state` proxy in the payload throws here too,
+			// and stamped as `$updateSession` does, later than the payload was built.
+			stored.set(
+				session.date,
+				structuredClone({
+					...session,
+					updatedAt: Date.now(),
+				}),
+			);
 		});
 
 		deleteSessionMock.mockImplementation(async (date) => {
@@ -2886,6 +2919,445 @@ describe('SessionStore constraint carry-over', () => {
 			[field]: value,
 			tasks: [],
 		});
+	});
+
+	const shipIt = {
+		title: 'ship it',
+		physicalDifficulty: 3,
+		mentalDifficulty: 5,
+		enjoyment: 5,
+	};
+
+	/** What the next boot will carry, read off the days as stored. */
+	const nextBoot = (stored: Map<string, DailySession>) =>
+		summarizeDeclaredConstraints([...stored.values()]);
+
+	/** Open a day by its link; leaving the last one flushes its auto-save. */
+	async function openDay(store: SessionStore, date: string) {
+		mockPage.url = new URL(`http://localhost/?date=${date}`);
+		await vi.waitFor(() => expect(store.loadedDate).toBe(date));
+	}
+
+	/** Create tomorrow on the carried 0.5 and 3/7, then declare others on today. */
+	async function declareAfterTomorrow(createTomorrow: (store: SessionStore) => Promise<unknown>) {
+		const tomorrow = addDays(today, 1);
+		const stored = storeDays();
+		const { store } = await setup();
+
+		await vi.waitFor(() => expect(store.switchCost).toBe(0.5));
+		useFakeTimers();
+		store.addTask(shipIt);
+		flushSync();
+
+		const created = await createTomorrow(store);
+
+		expect(stored.get(tomorrow)).toMatchObject({
+			cognitivePool: 3,
+			physicalPool: 7,
+		});
+
+		if (store.loadedDate !== today) await openDay(store, today);
+
+		store.cognitivePool = 5;
+		store.physicalPool = 4;
+		store.switchCost = 0.25;
+		await settleAutosave();
+
+		return {
+			store,
+			stored,
+			tomorrow,
+			created,
+		};
+	}
+
+	const carryOver = (store: SessionStore) => store.carryUnfinishedToTomorrow();
+
+	/* A day created ahead holds the constraints it opened on, which nobody set there.
+	   What today declares afterwards has to win over them: on tomorrow, and on every
+	   day after it. */
+	it.each([
+		['a carry', carryOver],
+		[
+			'a task added to it',
+			async (store: SessionStore) => {
+				await openDay(store, addDays(today, 1));
+				store.addTask(shipIt);
+				await settleAutosave();
+			},
+		],
+		[
+			'a carry, and its copy was edited',
+			async (store: SessionStore) => {
+				await carryOver(store);
+				await openDay(store, addDays(today, 1));
+
+				store.updateTask(store.tasks[0].id, {
+					title: 'ship it twice',
+				});
+
+				await settleAutosave();
+			},
+		],
+	])('lets today outrank a tomorrow created by %s', async (_, createTomorrow) => {
+		const { store, stored, tomorrow } = await declareAfterTomorrow(createTomorrow);
+
+		expect(nextBoot(stored)).toMatchObject({
+			switchCost: 0.25,
+			pools: {
+				cognitiveHours: 5,
+				physicalHours: 4,
+			},
+		});
+
+		await openDay(store, tomorrow);
+
+		expect(store.switchCost).toBe(0.25);
+
+		expect(store.pools).toEqual({
+			cognitiveHours: 5,
+			physicalHours: 4,
+		});
+	});
+
+	// Calendar and Analytics read the record, and it is all a day never edited leaves.
+	it('stores a carried tomorrow again on what it now opens on', async () => {
+		const { store, stored, tomorrow } = await declareAfterTomorrow(carryOver);
+
+		await openDay(store, tomorrow);
+		await settleAutosave();
+
+		expect(stored.get(tomorrow)).toMatchObject({
+			switchCost: 0.25,
+			cognitivePool: 5,
+			physicalPool: 4,
+		});
+
+		expect(nextBoot(stored).declaredBy).toMatchObject({
+			switchCost: {
+				date: today,
+			},
+			pools: {
+				date: today,
+			},
+		});
+	});
+
+	// Two declarations and not one: a switch cost set on tomorrow says nothing about
+	// the pools beside it.
+	it('keeps what tomorrow set for itself, and only that', async () => {
+		const { store, tomorrow } = await declareAfterTomorrow(async (created) => {
+			await carryOver(created);
+			await openDay(created, addDays(today, 1));
+			created.switchCost = 0.75;
+			await settleAutosave();
+		});
+
+		await openDay(store, tomorrow);
+
+		expect(store.switchCost).toBe(0.75);
+
+		expect(store.pools).toEqual({
+			cognitiveHours: 5,
+			physicalHours: 4,
+		});
+	});
+
+	// A saved declaration is what the field opens on from then on, so entering it again
+	// reads as untouched — and must not take the declaration back.
+	it('keeps a declaration when the same value is entered again', async () => {
+		const { store, stored } = await declareAfterTomorrow(carryOver);
+
+		store.cognitivePool = 5;
+		store.physicalPool = 4;
+		store.switchCost = 0.25;
+		store.availableHours = 2;
+		await settleAutosave();
+
+		expect(stored.get(today)).toMatchObject({
+			availableHours: 2,
+		});
+
+		expect(nextBoot(stored).declaredBy).toMatchObject({
+			switchCost: {
+				date: today,
+			},
+			pools: {
+				date: today,
+			},
+		});
+	});
+
+	// History ran on what it ran on, and correcting a row there declares nothing.
+	it('leaves a past day on the constraints it only carried', async () => {
+		const yesterday = addDays(today, -1);
+		// From before the standing declaration, so following would move it.
+		const source = carriedFrom(addDays(lastWeek, -7), 1);
+
+		const stored = storeDays({
+			...buildFullDay(yesterday, ['ship it']),
+			...source,
+		});
+
+		const { store } = await setup();
+
+		await vi.waitFor(() => expect(store.switchCost).toBe(0.5));
+		await openDay(store, yesterday);
+		useFakeTimers();
+
+		store.toggleTask(store.tasks[0].id);
+		await settleAutosave();
+
+		expect(stored.get(yesterday)).toMatchObject({
+			tasks: [
+				{
+					completed: true,
+				},
+			],
+			switchCost: 0.75,
+			cognitivePool: 2,
+			physicalPool: 9,
+			...source,
+		});
+	});
+
+	/** How often a day was written. */
+	const countWritesOf = (date: string) =>
+		updateSessionMock.mock.calls.filter(([session]) => session.date === date).length;
+
+	it('follows the later of two declarations made on one day', async () => {
+		const tomorrow = addDays(today, 1);
+
+		storeDays();
+		const { store } = await setup();
+
+		await vi.waitFor(() => expect(store.switchCost).toBe(0.5));
+		useFakeTimers();
+		store.addTask(shipIt);
+		store.cognitivePool = 2;
+		await settleAutosave();
+		await carryOver(store);
+
+		store.cognitivePool = 5;
+		await settleAutosave();
+		await openDay(store, tomorrow);
+
+		expect(store.cognitivePool).toBe(5);
+	});
+
+	// This tab's carry-over is its boot read and the days it touched since, so the
+	// record another tab wrote can know a later declaration — of the same day, even.
+	it('leaves a carried day on what another tab declared later', async () => {
+		const tomorrow = addDays(today, 1);
+		const stored = storeDays();
+		const { store } = await setup();
+
+		await vi.waitFor(() => expect(store.switchCost).toBe(0.5));
+		useFakeTimers();
+		store.cognitivePool = 2;
+		await settleAutosave();
+
+		const fromOtherTab = {
+			...buildFullDay(tomorrow, ['ship it']),
+			...carriedFrom(today, Date.now() + 1),
+			cognitivePool: 5,
+			physicalPool: 4,
+		};
+
+		stored.set(tomorrow, fromOtherTab);
+		await openDay(store, tomorrow);
+
+		expect(store.pools).toEqual({
+			cognitiveHours: 5,
+			physicalHours: 4,
+		});
+
+		await settleAutosave();
+		expect(stored.get(tomorrow)).toEqual(fromOtherTab);
+	});
+
+	// A carry declares nothing: tomorrow is stored on what this tab last knew of today,
+	// and says so, rather than on something set the moment it was pressed.
+	it('ranks a carry below what another tab declared since this one loaded', async () => {
+		const stored = storeDays({
+			...buildFullDay(today, ['ship it']),
+			...declaredThere,
+		});
+
+		const { store } = await setup();
+
+		await vi.waitFor(() => expect(store.tasks).toHaveLength(1));
+		useFakeTimers();
+
+		stored.set(today, {
+			...stored.get(today)!,
+			cognitivePool: 5,
+			updatedAt: 2,
+		});
+
+		await carryOver(store);
+
+		expect(stored.get(addDays(today, 1))?.cognitivePool).toBe(2);
+		expect(nextBoot(stored).pools.cognitiveHours).toBe(5);
+	});
+
+	// The other tab read today's last save, and storage stamped that later than the
+	// payload this tab holds.
+	it('ranks a carry above what was last saved when it holds a newer edit', async () => {
+		const stored = storeDays();
+		const { store } = await setup();
+
+		await vi.waitFor(() => expect(store.switchCost).toBe(0.5));
+		useFakeTimers();
+		store.addTask(shipIt);
+		store.cognitivePool = 5;
+		await settleAutosave();
+
+		const inOtherTab = summarizeDeclaredConstraints([stored.get(today)!]);
+
+		store.cognitivePool = 6;
+		flushSync();
+		await carryOver(store);
+
+		const tomorrow = stored.get(addDays(today, 1))!;
+
+		expect(openConstraintsFor(tomorrow, inOtherTab, false).pools.cognitiveHours).toBe(6);
+	});
+
+	it('takes back a declaration whose save failed once the day is read again', async () => {
+		const stored = storeDays({
+			...buildFullDay(today, ['ship it']),
+			...declaredThere,
+		});
+
+		const { store } = await setup();
+
+		await vi.waitFor(() => expect(store.tasks).toHaveLength(1));
+		useFakeTimers();
+		updateSessionMock.mockRejectedValueOnce(new Error('QuotaExceededError'));
+		store.cognitivePool = 5;
+		await settleAutosave();
+
+		setHidden(false);
+		await vi.waitFor(() => expect(store.cognitivePool).toBe(2));
+		await carryOver(store);
+
+		expect(stored.get(addDays(today, 1))?.cognitivePool).toBe(2);
+	});
+
+	// Ticking a task on the declaring day saves it again and declares nothing new.
+	it('writes nothing on opening a carried day whose constraints did not move', async () => {
+		const { store, tomorrow } = await declareAfterTomorrow(carryOver);
+
+		await openDay(store, tomorrow);
+		await settleAutosave();
+		await openDay(store, today);
+		store.toggleTask(store.tasks[0].id);
+		await settleAutosave();
+
+		const written = countWritesOf(tomorrow);
+
+		await openDay(store, tomorrow);
+		await settleAutosave();
+
+		expect(countWritesOf(tomorrow)).toBe(written);
+	});
+
+	it('keeps a carried day on what it followed once it turns past on screen', async () => {
+		const { store, stored, tomorrow } = await declareAfterTomorrow(carryOver);
+
+		await openDay(store, tomorrow);
+		await settleAutosave();
+
+		// A lid closed over tomorrow: the clock jumps past it with its link still open.
+		vi.setSystemTime(Date.now() + 2 * 24 * 60 * 60 * 1000);
+		window.dispatchEvent(new Event('focus'));
+		await settleAutosave();
+
+		expect(store.isViewingPast).toBe(true);
+
+		expect(stored.get(tomorrow)).toMatchObject({
+			switchCost: 0.25,
+			cognitivePool: 5,
+			physicalPool: 4,
+		});
+	});
+
+	// Once a value of its own is saved, going back to the carried one is an answer too.
+	it('keeps a pool set back on tomorrow after the first one was saved', async () => {
+		const { store, tomorrow } = await declareAfterTomorrow(async (created) => {
+			await carryOver(created);
+			await openDay(created, addDays(today, 1));
+			created.cognitivePool = 5;
+			await settleAutosave();
+			created.cognitivePool = 3;
+			await settleAutosave();
+		});
+
+		await openDay(store, tomorrow);
+
+		expect(store.pools).toEqual({
+			cognitiveHours: 3,
+			physicalHours: 7,
+		});
+	});
+
+	// The history read fails alone, so an older day opened next is all this tab knows.
+	it('keeps a carried today over an older day opened after a failed history read', async () => {
+		const lastMonth = addDays(today, -30);
+
+		readHistoryPrefillsMock.mockRejectedValue(new Error('IndexedDB unavailable'));
+
+		const stored = storeDays(
+			{
+				...buildFullDay(lastMonth),
+				...declaredThere,
+				cognitivePool: 1,
+				physicalPool: 1,
+			},
+			buildFullDay(today, ['ship it']),
+		);
+
+		const { store } = await setup();
+
+		useFakeTimers();
+		await openDay(store, lastMonth);
+		await openDay(store, today);
+		await settleAutosave();
+
+		expect(stored.get(today)).toMatchObject({
+			switchCost: 0.75,
+			cognitivePool: 2,
+			physicalPool: 9,
+		});
+	});
+
+	// Half a pair is corrupt; opening the day must not complete it into a declaration.
+	it('writes nothing on opening a day that holds one pool', async () => {
+		const yesterday = addDays(today, -1);
+
+		storeDays({
+			...buildFullDay(yesterday),
+			...declaredThere,
+			physicalPool: undefined,
+		});
+
+		const { store } = await setup();
+
+		useFakeTimers();
+		await openDay(store, yesterday);
+		await settleAutosave();
+
+		expect(countWritesOf(yesterday)).toBe(0);
+	});
+
+	// Tomorrow follows today, so its constraints moving is not something it was given.
+	it('deletes the tomorrow a carry created, undone after today declared others', async () => {
+		const { stored, tomorrow, created } = await declareAfterTomorrow(carryOver);
+
+		await (created as () => Promise<void>)();
+
+		expect(stored.has(tomorrow)).toBe(false);
 	});
 
 	it('keeps hours saved on a tomorrow the carry created, undone from today', async () => {

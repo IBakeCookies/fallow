@@ -20,6 +20,7 @@
  */
 
 import type {
+	ConstraintSource,
 	DailySession,
 	DrainObservationRecord,
 	FitSnapshotRecord,
@@ -126,6 +127,20 @@ export function sanitizeTask(raw: unknown, fallbackDate: string): Task | null {
 	return task;
 }
 
+/** Null reads as "set on that day", like the record from before the field existed. */
+function constraintSource(value: unknown): ConstraintSource | null {
+	const source = fields(value);
+	const date = source?.date === '' ? '' : isoDate(source?.date);
+	const savedAt = finite(source?.savedAt);
+
+	return date === null || savedAt === null
+		? null
+		: {
+				date,
+				savedAt,
+			};
+}
+
 /**
  * One stored day, or null when its `date` is not an ISO day — that field is the
  * store's key and every read, range query and join is keyed on it, so a record
@@ -159,6 +174,16 @@ export function sanitizeSession(raw: unknown): DailySession | null {
 	if (cognitivePool !== null) session.cognitivePool = Math.max(0, cognitivePool);
 
 	if (physicalPool !== null) session.physicalPool = Math.max(0, physicalPool);
+
+	const switchCostSource = constraintSource(source.switchCostSource);
+	const poolsSource = constraintSource(source.poolsSource);
+
+	if (switchCostSource) session.switchCostSource = switchCostSource;
+
+	// Only a whole pair was carried from anywhere.
+	if (poolsSource && cognitivePool !== null && physicalPool !== null) {
+		session.poolsSource = poolsSource;
+	}
 
 	return session;
 }
