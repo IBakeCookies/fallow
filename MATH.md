@@ -38,7 +38,7 @@ lines before it was cut back to its math.
 ## Section index
 
 Read a section, not the file: `Read MATH.md offset=<first line> limit=<span>`.
-The whole document is ~39k tokens at 4 chars/token; the largest
+The whole document is ~40k tokens at 4 chars/token; the largest
 single section is §8 at ~24k (§5 is ~6k), and most of the 28 rows below are
 under 2k. Every figure in this paragraph is regenerated with the table — none is
 retyped, and a re-wrap that splits one across lines fails the build rather than
@@ -56,29 +56,29 @@ retype a row, regenerate:
 §2          190-306  Productivity curve — v2 change
 §3          308-400  Optimal stopping — v2 change: per-task, no longer a univ…
 §4          402-492  Allocation — v2 change: discrete blocks, exact greedy, e…
-§5          494-879  Personalization — v2 change: full Bayesian posterior
-  §5.2      650-762  Recency weighting of the ϕ fit
-  §5.1      764-879  Posterior-aware allocation
-§6          881-893  Summary of v1 → v2 changes
-§7          895-922  Known approximations and deliberate non-changes
-§8         924-2481  Energy model (zenith-energy.ts) — fatigue-recovery exten…
-  §8.1      937-959  Intermittent-rest recovery correction
-  §8.2      961-983  Warm-up carryover instead of binary reset
-  §8.3     985-1003  Verified consequences and a calibration question, closed
-  §8.4    1005-1075  Per-task satiety — concave daily value
-  §8.5    1077-1117  Micro-recovery gate — a positive floor for full-demand t…
-  §8.6    1119-1183  Optimizer reliability — compound moves and drop-one seeds
-  §8.7    1185-1434  Drain-rate calibration from end-of-session ratings
-  §8.8    1436-1471  45-minute plan granularity
-  §8.9    1473-1569  Recovery-rate calibration from pre/post-rest pairs
-  §8.10   1571-1889  Stopping-value calibration from observed stop times
-  §8.11   1891-2052  Live stop advisor — §8.10 run forward mid-day
-  §8.12   2054-2208  The budget curve — what the day's LENGTH is worth
-  §8.13   2210-2303  Capacity from the fitted drain rate
-  §8.14   2305-2396  Per-title drain rate — which task costs more than its sl…
-  §8.15   2398-2481  Overnight carry-over — the morning level and its anchor
-§9        2483-2545  Plan-adherence reading and its verdict band
-§10       2547-2595  References
+§5          494-883  Personalization — v2 change: full Bayesian posterior
+  §5.2      654-766  Recency weighting of the ϕ fit
+  §5.1      768-883  Posterior-aware allocation
+§6          885-897  Summary of v1 → v2 changes
+§7          899-926  Known approximations and deliberate non-changes
+§8         928-2502  Energy model (zenith-energy.ts) — fatigue-recovery exten…
+  §8.1      941-963  Intermittent-rest recovery correction
+  §8.2      965-987  Warm-up carryover instead of binary reset
+  §8.3     989-1007  Verified consequences and a calibration question, closed
+  §8.4    1009-1080  Per-task satiety — concave daily value
+  §8.5    1082-1122  Micro-recovery gate — a positive floor for full-demand t…
+  §8.6    1124-1188  Optimizer reliability — compound moves and drop-one seeds
+  §8.7    1190-1439  Drain-rate calibration from end-of-session ratings
+  §8.8    1441-1476  45-minute plan granularity
+  §8.9    1478-1574  Recovery-rate calibration from pre/post-rest pairs
+  §8.10   1576-1894  Stopping-value calibration from observed stop times
+  §8.11   1896-2057  Live stop advisor — §8.10 run forward mid-day
+  §8.12   2059-2213  The budget curve — what the day's LENGTH is worth
+  §8.13   2215-2324  Capacity from the fitted drain rate
+  §8.14   2326-2417  Per-title drain rate — which task costs more than its sl…
+  §8.15   2419-2502  Overnight carry-over — the morning level and its anchor
+§9        2504-2566  Plan-adherence reading and its verdict band
+§10       2568-2616  References
 ```
 
 <!-- section-index:end -->
@@ -515,6 +515,10 @@ but a 2-log fit and a 200-log fit are no longer indistinguishable —
 grows with distance from the logged region). Intended uses: UI bands
 ("ϕ ≈ 1.4h ± 0.4h") and robust allocation — the latter is now implemented with
 the xᵀΣx half alone (`phiParameterStd`).
+
+λ = 4 is not worth four logs. One log at x closes |x|²/(λ + |x|²) of its own
+miss, and |x|² = E² + β² + 1 runs from 3 to 30, so the first log already moves
+the plane most of the way to its reading on all but the easiest tasks.
 
 **Why the noise estimate carries λ‖ĉ − c₀‖².** The prior's width is σ/√λ, so
 how far the fit moved from c₀ is itself evidence about σ. Integrating c out of
@@ -1058,10 +1062,11 @@ benefit that a drained, low-output session barely satiates.
 - **Rejected — multiplicative decay on cumulative task time,
   `p·e^(−S/κ)`.** Also breaks winner-take-all, and is analytically tidy (for
   contiguous work it stays in the curve family with `k′ = k + 1/κ`), but that
-  is exactly the problem: the effective peak moves to `ϕκ/(ϕ+κ)`, so a fitted
-  ϕ would no longer mean "time to peak", silently corrupting the shared
-  semantics with the classic model. κ is also knife-edgy (2ϕ strong, 4ϕ
-  nearly inert).
+  is exactly the problem: with §2's `r = p₀/a` the effective peak moves to
+  `κϕ/(ϕ + (1−r)κ) − rϕ/(1−r)`, or to 0 where that is negative. At r = 0 that
+  is `ϕκ/(ϕ+κ)`, and it falls as r grows. A fitted ϕ would no longer mean "time
+  to peak", silently corrupting the shared semantics with the classic model. κ
+  is also knife-edgy (2ϕ strong, 4ϕ nearly inert).
 - **Rejected — a third per-task "boredom" reservoir with within-day
   recovery.** Double-counts boredom relief (§8.2 already prices it via the
   above-peak region of the hump) and its recovery knob reintroduces the
@@ -2235,6 +2240,22 @@ That is `capacityFromDrainRate`. One floor plus one **fitted** parameter
 replaces two invented constants, and the floor is stated once here rather than
 fitted per user: choosing C* to maximize plan adherence would train the map
 on the only instrument that can audit it.
+
+**Exact at full demand, cautious below it.** The planner spends a pool in
+demand-weighted hours `u = w·t`, and per such hour §8.5's law reads
+
+```text
+dC/du = −α·C + r′·(g/w)·(1 − C),   g/w = 1/w − (1−b)
+```
+
+The drain half does not depend on w, and the recovery half is smallest at
+`w = 1`, where `g/w = b`. A day that starts full and spends the whole pool on
+any mix of demands, breaks included, therefore ends at or above C\*, and exactly
+at C\* only when every hour was at full demand without a break. So the pool and
+the reservoir agree about a hard day, and on a light one the pool runs out first,
+with the reservoir still well above its floor. That is the safe side to be wrong
+on, and it is what a linear constraint costs: `Σ wᵢ·tᵢ` has no term for how the
+hours were mixed.
 
 **Why C\* = 0.28.** It sits between the two readings the old constants imply at
 default α — the cognitive reservoir at 4 h and the physical one at 6 h — so at

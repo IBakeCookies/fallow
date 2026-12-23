@@ -11,7 +11,7 @@
  * task at ϕ̂ > 3.06h and σ/ϕ̂ > 0.35 AT THE SAME TIME.
  *
  * There is a structural reason to doubt it can. The ridge anchors ĉ to the
- * default with λ = RIDGE_PRIOR_STRENGTH = 4 pseudo-observations, so few logs
+ * default with λ = RIDGE_PRIOR_STRENGTH = 4, so few logs
  * (large σ) pull ϕ̂ back toward the clean ≤ 3.06h region, while many logs (ϕ̂
  * free to move past 3h) shrink σ. The two conditions fight each other, and two
  * mechanisms can satisfy both. EXTRAPOLATION: σ_ϕ = √(xᵀΣx) grows with distance
