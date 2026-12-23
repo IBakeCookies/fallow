@@ -285,10 +285,9 @@ export class EnergyLabStore {
  * The auto-save's `onDestroy` flush now fires on app teardown rather than on
  * leaving the route, which is not a loss — the store outliving the navigation
  * is exactly what keeps its pending debounce alive to fire on its own, and
- * `visibilitychange` still covers a tab that goes away first (the session
- * store has always been in the layout on those terms). `setContext` is here
- * for the guard it gives — it throws outside component initialisation, so no
- * `+page.ts` load can build this store.
+ * `visibilitychange` still covers a tab that goes away first. `setContext` is
+ * here for the guard it gives — it throws outside component initialisation, so
+ * no `+page.ts` load can build this store.
  */
 export function setEnergyLabStore(
 	session: SessionStore,
