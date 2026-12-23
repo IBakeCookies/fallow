@@ -239,9 +239,9 @@ and `#persistSession` cannot catch that: it takes the payload already built. A f
 only some of the writers once reset a past day's value when a task was ticked off there
 ([the-plan-that-had-no-clock.md](../../../docs/features/the-plan-that-had-no-clock.md)). A new field
 lands in the auto-save builder, in `#readDestination`, in `#rewriteDay`'s literal and, unless it is a
-task's, in `isSameConstraints`, or a carry's undo deletes a tomorrow that only declared it. That read
-takes a stored day's OWN values: a fallback added there for one stamps a value onto a day that never
-chose it. The two "keeps every stored field of…" specs (`session-store.svelte.spec.ts`) pin
+task's, in `isAsCreated`, or a carry's undo deletes a tomorrow that only declared it. That read
+takes a stored day's OWN values, but for a constraint it only carried: a fallback added there for
+one stamps a value onto a day that never chose it. The two "keeps every stored field of…" specs (`session-store.svelte.spec.ts`) pin
 `#rewriteDay` and not that comparison: their `Required<DailySession>` fixture will not compile
 until a new field is given a value. `#rewriteTagInHistory` carries every field for free, and
 only because it spreads the record it read RAW — a tag rewrite taken off `sanitizeSessions`'
@@ -513,8 +513,7 @@ without a second read. It is **not persisted until the day is saved for a reason
 of its own**: `#availableHours` is `number | null`, `null` is the untouched
 state, and the autosave's dirty test reads that raw field — a prefill in the
 dirty test writes a phantom session for every future day the user merely looks
-at, which the boot folds (`budget-memory.ts`, `constraint-memory.ts`) then read
-as hours, a switch cost and pools nobody declared. The two writes that _are_ saves for a
+at, which the boot fold (`budget-memory.ts`) then reads as hours nobody declared. The two writes that _are_ saves for a
 reason of their own — the autosave payload and `moveTaskToTomorrow`'s
 destination — record the effective hours, so "unset" is `null` in exactly one
 place. And it is **0 on a past day**, which no prefill may back-fill: an
@@ -534,17 +533,17 @@ The **switch cost and the capacity pools carry over the same way** (ROADMAP item
 that item. It is **last declared, not a weekday median** — hours are
 weekday-shaped, a switch cost and a capacity are properties of the person, and
 the calendar says nothing about those. Each field answers from **its own latest
-day**, because pools are optional in storage and the newest day may have none.
-And a **stored day keeps its own**: absent pools on a stored day are the
-constants that day ran with (`metric/history.ts`, `session-history.ts`), so
-carrying today's into it would re-score a day the user already worked — item 18
-depends on that. That absence is kept as absence, in memory (`#storedPools`, as
-READ, never as saved since) and through every write, a defer's destination too:
-writing the constants a day merely opens on would read as a declaration to
-`constraint-memory.ts` and outrank the user's own, older one, pinning untouched
-future days to 4/6. A day a write CREATES records the pools it opens on, the
-rule its hours follow — the difference is whether the day already existed
-without them ("keeps the carried pools once the save that creates the day has landed").
+day that set it**. A day a write CREATES records what it opens on and, for what it only
+carried, **the day that set it, as last saved** (`switchCostSource`, `poolsSource`; absent
+reads as set there). The value ranks as that save and follows a later one until its day is past, so what
+today sets wins over a tomorrow created first ("lets today outrank a tomorrow created by…"),
+and a tab that last read an older one loses to the record. A day that set its own, or is
+past, **keeps its own** (`openConstraintsFor`): absent pools are the constants
+it ran with (`metric/history.ts`, `session-history.ts`), and carrying today's in would
+re-score a day already worked — item 18 depends on that. That absence is kept as absence,
+in memory (`#storedDay`) and through every write, a defer's destination too: the constants
+written there would outrank the user's own, older declaration and pin untouched future days
+to 4/6.
 The fitted-pool offer under each field (`DailyPlanStore.fittedPools`) is a declaration
 through the pool setter, never a prefill — nothing moves until the user presses it.
 A **blur is not a declaration**, and that rule is one method for all four fields:
@@ -556,14 +555,13 @@ hours field too, which is where the hole was open before the other three existed
 There is **no past-day rule** here either. A past day is correctable
 ([the-day-you-could-not-correct.md](../../../docs/features/the-day-you-could-not-correct.md)),
 and `#declare` compares against each field's own prefill — 0 for the hours of a
-past day nobody planned, the carry-over for its switch cost and pools, a stored
-day's own pools or the constants for them (`#openingPools`) — so a blur that
-changes nothing declares nothing, and a branch would guard nothing. A write that
+past day nobody planned, `#opening` for its switch cost and pools — so a blur that
+changes nothing declares nothing, and a branch would guard nothing. Nor does it take a saved
+declaration back ("keeps a declaration when the same value is entered again"). A write that
 creates an unplanned past day records that carry-over, as a created day does
-above. The switch cost that carries is the one the last stored day _ran with_: it is
-not optional there. And the carry-over **hears each day saved or loaded since boot**, up to
+above. And the carry-over **hears each day saved or loaded since boot**, up to
 today as the boot read is (a day on screen as midnight makes it today waits for its next save
-or load), or the next day created records an older answer over it.
+or load), or the next day created opens on an older answer.
 
 The same read carries the title→rating map and the tag vocabulary, which are **boot
 snapshots**: `readHistoryPrefills(today)` runs once at load, so a title rated or a tag typed

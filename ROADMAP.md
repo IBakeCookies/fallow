@@ -1507,11 +1507,10 @@ The defects, strongest first.
 - ~~**S18 — hours left focused at midnight are stored on the new day.**~~ Fixed
   2026-12-22,
   [number-input.svelte.spec.ts](src/lib/presentation/component/ui/number-input/number-input.svelte.spec.ts).
-- **S19 — a tomorrow created first outranks what is declared today after it —
-  raised 2026-12-22, reproduced.** Carry a task over on a carried 3/7, then set
-  today to 5/5: tomorrow holds the 3/7 it opened on, and every day after carries
-  that. A record cannot say whether its pools and switch cost were declared or only
-  carried, so `constraint-memory.ts` reads both as a declaration.
+- ~~**S19 — a tomorrow created first outranks what is declared today after it.**~~
+  Fixed 2026-12-23 for days stored from then on,
+  [session-store.svelte.spec.ts](src/lib/business/store/session-store.svelte.spec.ts);
+  an older record cannot say what it only carried, so it still reads as declared.
 - ~~**S20 — Calendar and Analytics can open on the day before its last edit.**~~
   Fixed 2026-12-23, [calendar.e2e.ts](e2e/calendar.e2e.ts).
 - **M134 — the localized home pages name a redirecting URL as their own — raised
