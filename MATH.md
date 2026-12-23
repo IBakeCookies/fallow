@@ -38,8 +38,8 @@ lines before it was cut back to its math.
 ## Section index
 
 Read a section, not the file: `Read MATH.md offset=<first line> limit=<span>`.
-The whole document is ~38k tokens at 4 chars/token; the largest
-single section is §8 at ~23k (§5 is ~5k), and most of the 28 rows below are
+The whole document is ~39k tokens at 4 chars/token; the largest
+single section is §8 at ~24k (§5 is ~5k), and most of the 28 rows below are
 under 2k. Every figure in this paragraph is regenerated with the table — none is
 retyped, and a re-wrap that splits one across lines fails the build rather than
 freezing it. Ranges shift whenever a section is inserted, and the table has
@@ -56,29 +56,29 @@ retype a row, regenerate:
 §2          190-306  Productivity curve — v2 change
 §3          308-400  Optimal stopping — v2 change: per-task, no longer a univ…
 §4          402-492  Allocation — v2 change: discrete blocks, exact greedy, e…
-§5          494-852  Personalization — v2 change: full Bayesian posterior
-  §5.2      629-741  Recency weighting of the ϕ fit
-  §5.1      743-852  Posterior-aware allocation
-§6          854-866  Summary of v1 → v2 changes
-§7          868-895  Known approximations and deliberate non-changes
-§8         897-2388  Energy model (zenith-energy.ts) — fatigue-recovery exten…
-  §8.1      910-932  Intermittent-rest recovery correction
-  §8.2      934-956  Warm-up carryover instead of binary reset
-  §8.3      958-976  Verified consequences and a calibration question, closed
-  §8.4     978-1048  Per-task satiety — concave daily value
-  §8.5    1050-1090  Micro-recovery gate — a positive floor for full-demand t…
-  §8.6    1092-1156  Optimizer reliability — compound moves and drop-one seeds
-  §8.7    1158-1362  Drain-rate calibration from end-of-session ratings
-  §8.8    1364-1399  45-minute plan granularity
-  §8.9    1401-1497  Recovery-rate calibration from pre/post-rest pairs
-  §8.10   1499-1817  Stopping-value calibration from observed stop times
-  §8.11   1819-1980  Live stop advisor — §8.10 run forward mid-day
-  §8.12   1982-2136  The budget curve — what the day's LENGTH is worth
-  §8.13   2138-2230  Capacity from the fitted drain rate
-  §8.14   2232-2303  Per-title drain rate — which task costs more than its sl…
-  §8.15   2305-2388  Overnight carry-over — the morning level and its anchor
-§9        2390-2452  Plan-adherence reading and its verdict band
-§10       2454-2502  References
+§5          494-853  Personalization — v2 change: full Bayesian posterior
+  §5.2      630-742  Recency weighting of the ϕ fit
+  §5.1      744-853  Posterior-aware allocation
+§6          855-867  Summary of v1 → v2 changes
+§7          869-896  Known approximations and deliberate non-changes
+§8         898-2454  Energy model (zenith-energy.ts) — fatigue-recovery exten…
+  §8.1      911-933  Intermittent-rest recovery correction
+  §8.2      935-957  Warm-up carryover instead of binary reset
+  §8.3      959-977  Verified consequences and a calibration question, closed
+  §8.4     979-1049  Per-task satiety — concave daily value
+  §8.5    1051-1091  Micro-recovery gate — a positive floor for full-demand t…
+  §8.6    1093-1157  Optimizer reliability — compound moves and drop-one seeds
+  §8.7    1159-1407  Drain-rate calibration from end-of-session ratings
+  §8.8    1409-1444  45-minute plan granularity
+  §8.9    1446-1542  Recovery-rate calibration from pre/post-rest pairs
+  §8.10   1544-1862  Stopping-value calibration from observed stop times
+  §8.11   1864-2025  Live stop advisor — §8.10 run forward mid-day
+  §8.12   2027-2181  The budget curve — what the day's LENGTH is worth
+  §8.13   2183-2276  Capacity from the fitted drain rate
+  §8.14   2278-2369  Per-title drain rate — which task costs more than its sl…
+  §8.15   2371-2454  Overnight carry-over — the morning level and its anchor
+§9        2456-2518  Plan-adherence reading and its verdict band
+§10       2520-2568  References
 ```
 
 <!-- section-index:end -->
@@ -611,8 +611,9 @@ the square of the history, and where ϕ's walk pays one closed-form solve per
 date these fits pay a grid-and-golden-section minimization each. The records
 cost two things. Only a rating dated on a day Analytics was opened, or today,
 is graded, and the count says how many were. And a record grades whatever
-estimator stamped it, so a history spanning §8.7's row filter grades two. No
-date guard separates them: it would be permanent code for a closed window.
+estimator stamped it, so a history spanning a change of §8.7's row rule grades
+more than one. No date guard separates them: it would be permanent code for a
+closed window.
 
 The rest is §5's rule in this unit. The default side of α is α₀ under the
 DAY's r, which is what a user who never rated 🪫 was predicted with. The default
@@ -1191,13 +1192,45 @@ it enters the observable D only jointly with α through ρ and C_eq, and its
 own signature (how fast a _rest_ refills the tank) never appears in a rating
 taken at the end of _work_. Separating it needs pre/post-REST rating pairs —
 a different instrument, out of scope HERE (built later as §8.9; this fit now
-conditions on the fitted r rather than a hand-set one). Observations with
-`w = 0` (or `H = 0`) are dropped entirely: D is then constant in α, so the
-rating says nothing about this reservoir's drain rate, and keeping it would
-only pollute the noise estimate — which is also what "informative" means in the
-row filter below, and why that filter is per reservoir and not per day. The fit
+conditions on the fitted r rather than a hand-set one). The fit
 was deliberately sequenced AFTER the §8.5 gate fix, so α doesn't absorb gate
 mis-specification.
+
+**A row is read only when the law expects a notch of drain from it**, which is
+what "informative" means in the row filter below:
+
+```text
+D(w, H; α_ref) ≥ 0.1        α_ref = the default α_cog, at the default recovery
+```
+
+`w = 0` and `H = 0` fall out first: D is then constant in α and the rating says
+nothing about this reservoir. Between those and one notch the 0–10 scale is the
+problem. It cannot answer below 0 and its first step is 0.1, so where the law
+expects a few hundredths the answer is either nothing or several times too much.
+Rating noise, or a habit of never answering 0, pushes the mean up; answers that
+round to 0 pull it down. α̂ then has to move a long way for D to move a little,
+since dD/dα vanishes with `w·H`, so either error arrives amplified. Neither is
+scatter, so σ̂ cannot price it and more rows settle on the wrong value. The same
+vanishing slope is why the rows are cheap to lose: they are the ones that say
+least about α.
+
+The line is the instrument's own step and not a tuned constant. It is read at one
+default rate for both reservoirs and never at a fitted one, because a line that
+moved with α̂ would let an estimate choose the rows it is made from. Two things
+follow. A demand whose equilibrium drain `1 − C_eq = α_ref·w/ρ` stays under a notch
+is never read however long the session runs, which takes in tasks rated 1 or 2.
+And a reservoir the user only ever loads lightly keeps the default α, with no
+§8.13 offer, instead of a rate read off the bottom of the scale.
+
+_Rejected: predicting the floored rating's mean and keeping every row._ It needs
+the rater's noise as a known number, and a rater whose noise fades toward 0 is
+then read far too low, §8.9's reason for refusing the latent rate. _Also
+rejected: picking the day's row first and dropping it if light_, which spends the
+day on a row no fit reads. _And reaching past any number of light rows_, whose
+drains add up until the row after them started well below full. What the line
+does not reach is the rater who never answers 0, whose rows just above it still
+read high. `scripts/drain-notch-line.probe.ts` reads all three against it, and
+keeping every row.
 
 **The fit** (`fitDrainRate`, the `fitUserConstants` pattern in 1-D):
 
@@ -1212,6 +1245,18 @@ minimize  Σᵢ (dᵢ − D(wᵢ, Hᵢ; α))² + λ·(α − α₀)²   over α 
   reservoir and not the day because the law itself says so: at `w = 0` it gives
   `g = 1`, `ρ = r′`, `C_eq = 1` and hence `C(H) = 1`, so a session that never
   loaded a reservoir leaves it full and the row after it still started fresh.
+  Sessions under the notch line are passed over too, but only while the drain
+  they leave behind is itself under a notch. The law carries that drain from
+  session to session at `α_ref`, each one starting on the level the last left,
+  and if the day's first informative row would start a notch down or more, the
+  day gives this reservoir no row. A later one is not read instead, whatever
+  refilled the reservoir in between: it follows a full session, and only the
+  default recovery rate says how much of that was undone. Breaks are not
+  credited, which can only overstate the drain. So at `α_ref`, on a morning that
+  began full and a day logged in full, a kept row began within a notch of full.
+  Adding up what each session takes from full would bound it too, but loosely: at
+  a low demand the sum grows with every session while the drain levels off at
+  `1 − C_eq`, and days whose next row did start nearly full would be thrown away.
   One filter for both reservoirs instead is simpler and wrong in a reachable
   way — a user whose day opens with a walk would spend every day's slot on a row
   the cognitive fit cannot read, and would never get a cognitive α̂ at all.
@@ -1245,13 +1290,14 @@ minimize  Σᵢ (dᵢ − D(wᵢ, Hᵢ; α))² + λ·(α − α₀)²   over α 
 - **Fresh-start assumption, to the extent the row filter does not carry it.** D
   assumes the session began at C = 1, like `refOutput`'s standardized yardstick
   — the rating carries no information about the pre-session level. The kept row
-  is the day's first, so what remains is overnight: it began fresh only as far
-  as the night refilled the reservoirs, and this fit does not read the
-  carry-over that would say how far.
+  is the day's first the scale can read, so what remains is the light sessions
+  before it — under a notch at `α_ref`, more for a user who drains faster — and
+  whatever the night left: it began fresh only as far as the night refilled the
+  reservoirs, and this fit does not read the carry-over that would say how far.
 
-  **What the filter removed is the within-day part, and the ± is why it removed
-  it.** A mid-day session starts drained, rates higher than the model predicts,
-  and biases α upward — one-signed, so σ̂ cannot price it: σ̂ enters the reported
+  **What the filter removed is the rest of the within-day part, and the ± is why
+  it removed it.** A mid-day session starts drained, rates higher than the model
+  predicts, and biases α upward — one-signed, so σ̂ cannot price it: σ̂ enters the reported
   std alone and the point never (the ν₀ note above), so a fit that is wrong the
   same way on every row earns a tighter band on a number that is not moving —
   the shape §8.10 names common-mode for λ₀, and here an artifact whose sign is
@@ -1272,13 +1318,11 @@ minimize  Σᵢ (dᵢ − D(wᵢ, Hᵢ; α))² + λ·(α − α₀)²   over α 
   did not refill and a first session nobody logged each start the kept row below
   full, the same one-signed displacement comes back on the filtered fit, and its
   band's coverage falls with volume again — which is why §8.13's offer carries
-  no band. `scripts/capacity-from-drain.probe.ts` arm E reads it, and on its own
-  generator finds the physical fits at low α losing coverage even on full
-  mornings and a complete log, a remainder it does not attribute. An α̂
-  snapshotted before this filter and one after are two estimators' answers to
-  the same question, so a `fitSnapshots` history spanning the change is not a
-  series; that is recorded in `business/model/AGENTS.md` and not repaired in
-  stored data.
+  no band. `scripts/capacity-from-drain.probe.ts` arm E reads it. An α̂
+  snapshotted under another row rule, before this filter or before the notch line,
+  is another estimator's answer to the same question, so a `fitSnapshots` history
+  spanning either change is not a series; that is recorded in
+  `business/model/AGENTS.md` and not repaired in stored data.
 
   **Rejected, both of them chained start levels.** Chaining the whole day's
   reservoir trajectory needs a complete work log. The cheaper chaining the next
@@ -1323,8 +1367,8 @@ generator carrying none, and tested against zero it would confirm a new
 parameter off a known defect. The stored rows allow exactly two corrections
 and both are trades, not fixes. The row filter is the one now shipped, and it
 pays in the only design that could identify a 24-hour term: the kept rows sit
-where the user starts work, so the clock spread the coefficient would be read
-from is gone. Chaining each row onto the previous row's own
+near where the user starts work, so most of the clock spread the coefficient
+would be read from is gone. Chaining each row onto the previous row's own
 rating, recovered over the idle hours between the two `createdAt`s, is the
 only chained start level a per-session rating can supply; it pays in that
 rating's own noise and in assuming nothing unlogged drained the reservoir in
@@ -1333,9 +1377,10 @@ large a true modulation must be to clear it are measurements, not
 derivations: `scripts/circadian-residual.probe.ts`. The same file reads those
 two corrections a second time on α̂ itself, where the verdict inverts — what
 prices the clock reading out repairs the drain rate, because the amplitude
-needs the clock spread the filter destroys and α does not. No hour-of-day term
-is readable from this fit's own rows at all now, which is the settled answer
-and not a pending one.
+needs the clock spread the filter destroys and α does not. This fit's own rows
+now show an hour-of-day term only when it is far stronger than the whole log
+would need, and only where the start of work varies from day to day. So none is
+fitted, which is the settled answer and not a pending one.
 
 **Does it predict?** Graded by §5's prequential walk on held-out 🪫 rows — fitted
 on the filtered rows and scored on every row of the held-out day, which is the
@@ -2213,11 +2258,12 @@ in place of a fixed multiple of the pole. It does neither, because σ̂ is the
 wrong width for the error this map inherits. It prices the ratings' scatter
 around the law, which is real, and it is blind to the start deficit §8.7's row
 filter cannot reach: a kept row began below full whenever the night did not
-refill the reservoir or the day's first session went unlogged, such a row rates
-higher than the law predicts at the true α, and every one of them pushes α̂ the
-same way. σ̂ therefore narrows with the log while α̂ stays displaced, and a band
-read through this monotone map covers the true pool less the longer someone
-logs — the shape §8.7 refused for the whole-log fit, back through the mornings.
+refill the reservoir, light sessions came before it, or the day's first session
+went unlogged. Such a row rates higher than the law predicts at the true α, and
+every one of them pushes α̂ the same way. σ̂ therefore narrows with the log while
+α̂ stays displaced, and a band read through this monotone map covers the true pool
+less the longer someone logs — the shape §8.7 refused for the whole-log fit, back
+through the mornings.
 
 A gate at `α̂ − σ̂ ≥ α_pole` would do harm rather than nothing. As σ̂ shrinks it
 converges on the pole itself, which is no margin at all, and every α̂ it admits
@@ -2245,9 +2291,10 @@ consequences, and both are the reason. The comparison becomes "against your
 other tasks" rather than "against the population", which is the only sentence
 the reading can honestly make. And the ridge `λ·(α − α̂)²` then does the
 protective work: a title with one informative row sits near α̂ and a title with
-many sits where its rows put it, so **evidence, not noise, is what moves a
-title toward an end of the ranking**. λ stays §8.7's `DRAIN_PRIOR_STRENGTH`;
-nothing about the fit is retuned for this.
+many sits where its rows put it. That damps the noise at the ends without
+removing it — some title is always the highest — which is what the separation
+gate below is for. λ stays §8.7's `DRAIN_PRIOR_STRENGTH`; nothing about the fit
+is retuned for this.
 
 **Whatever that anchor gets wrong, the ranking barely feels it.** The gates and
 the printed pair read the DIFFERENCE between two ends, and a shift in the prior
@@ -2257,8 +2304,8 @@ and the filtered one it is anchored to now —
 which differ by most of the fresh-start bias — the qualifying share and the
 share naming both true ends barely move
 (`scripts/drain-fit-day-first.probe.ts` carries how little). What the ranking IS sensitive to is
-how many days its filter leaves per title, which is why the log count and not
-the anchor is what the three gates are written around.
+how many days its filter leaves per title and how many titles it ranks, which is
+why the three gates are written around those two counts and not the anchor.
 
 **Only each day's earliest informative 🪫 row is eligible, and that filter is
 §8.7's, not this section's.** Both fits read the same rows through the same
@@ -2278,22 +2325,41 @@ ships a biased order and asks the reader to invert it.
 
 **Three gates, because a ranking is acted on.** A title needs
 `DRAIN_RANKING_MIN_LOGS` informative rows — informative in §8.7's sense, so
-`w = 0` and `H = 0` rows are already gone and a reservoir the user never
-loads has no ranking rather than an empty one. Two distinct titles must
-qualify, since one title has no ends. And the ends must separate:
+sessions under its notch line are already gone, a task too light to read is never
+ranked, and a reservoir the user never loads has no ranking rather than an empty
+one. Two distinct titles must qualify, since one title has no ends. And the ends
+must separate, where K is the number of titles that qualified:
 
 ```text
-α̂_max − α̂_min  >  σ̂_max + σ̂_min
+α̂_max − α̂_min  >  c_K · √(σ̂²_max + σ̂²_min)
+c_K = √(2·(1 + ln m)),   m = K(K − 1)/2 pairs
 ```
 
-The two ends are independent 1-D fits, so the difference's own posterior std is
-√(σ̂²_max + σ̂²_min), which the sum bounds above. Testing the gap against the
-**sum** is therefore strictly stricter than a 1σ test on the difference — it
-sits between 1σ and √2σ of it — and that asymmetry is deliberate: withholding a
-real ordering costs the user a card, while printing a spurious one costs them a
-task they should have kept. §8.7 reports σ̂ only for a fit that
-converged, so the gate is written to fail closed on its absence rather than
-read that absence as certainty.
+The two ends are independent 1-D fits, so the root is their difference's own
+posterior std. The factor is there because the ends were not named in advance:
+they are the extremes of K fits, so with enough titles some pair sits far apart
+even when every title drains alike. A pair whose true rates agree lands more
+than c of its own stds apart with probability at most e^(−c²/2), so any of the m
+pairs does with probability at most m·e^(−c²/2). Holding that bound at one value
+for every K gives c² = 2·ln m plus a constant. The constant is 2, which puts two
+titles at √2σ of the difference, exactly where σ̂_max + σ̂_min lands when the two
+stds agree.
+
+Rejected: that plain sum on its own. It never reads K, so its false pairs climb
+with every title the user logs. Also rejected: the exact distribution of the
+range of K normals, which c_K stays close to and which would cost a numerical
+integral. The gate leans strict on purpose: withholding a real ordering costs the
+user a card, while printing a spurious one costs them a task they should have
+kept. §8.7 reports σ̂ only for a fit that converged, so the gate is written to
+fail closed on its absence rather than read that absence as certainty.
+
+**σ̂ prices scatter and not bias.** The bias that would settle a ranking is a
+light title's, and §8.7's notch line takes those rows out before any title is
+fitted. What is left is a rater who never answers 0: their sessions just over the
+line still read high and more rows tighten σ̂ around that, so their false pairs
+climb with the log and no c_K covers it. `scripts/drain-ranking-null.probe.ts`
+reads the false-pair rate against K under both gates, for that rater and for one
+who uses the whole scale.
 
 **A reading, never an input.** The per-title α̂ is displayed and nothing else:
 `calibrateEnergyParams` keeps fitting one α per reservoir and the allocator

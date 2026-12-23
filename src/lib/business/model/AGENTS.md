@@ -160,10 +160,10 @@ its allocation code, so the main page is unaffected by changes here.
   then fitted **conditioned on that recovery**, which is what makes α
   identifiable at all; `recoveryRate` is _not_ identifiable from
   end-of-session ratings — don't try. λ₀ is fitted last, conditioned on
-  everything else. Each fit is a 1-D ridge toward the **defaults**, not toward
-  current inputs. Both α fits read one 🪫 row a day **per reservoir** — the
-  earliest with demand and hours above 0 (`keepDayFirstDrainRows`, shared with
-  §8.14 and the Lab); an α snapshotted before it is another estimator's.
+  everything else. Each fit is a 1-D ridge toward the **defaults**, not toward current
+  inputs. Both α fits read one 🪫 row a day **per reservoir** (as do §8.14 and the
+  Lab): the first the DEFAULT law expects a notch of drain from, and none if lighter ones
+  had left it a notch down (`keepDayFirstDrainRows`). An α snapshotted before is another's.
 - `capacityFromDrainRate` runs the reservoir law backwards at full demand: the
   hours at which a fitted α drains one reservoir to a shared floor, which is a
   capacity pool in hours. Its domain is a `CAPACITY_MAP_POLE_MARGIN` multiple of
@@ -177,10 +177,10 @@ its allocation code, so the main page is unaffected by changes here.
   inside the domain and under the field's `CAPACITY_POOL_MAX_HOURS` is offered.
   The offer carries no ± band, and the margin takes no σ̂ term (§8.13).
 - `rankDrainByTask` re-runs the §8.7 drain fit per **task title**, anchored to
-  the user's own fitted α — which is what makes the ridge protective, so a thin
-  title cannot reach an end of the ranking. Both ends must
-  clear `DRAIN_RANKING_MIN_LOGS` and separate by more than the sum of their
-  posterior stds, or that reservoir is unranked. A **reading, never an input**:
+  the user's own fitted α, so the ridge holds a thin title near the middle. Both
+  ends must clear `DRAIN_RANKING_MIN_LOGS` and separate by a multiple of their
+  joint posterior std that grows with the titles ranked, or that reservoir is
+  unranked (`drain-ranking-null.probe.ts`). A **reading, never an input**:
   nothing allocates on it, and the per-title α is the drain analogue of the
   per-task ϕ offsets refused below. §8.14.
 - Both stop readings — the λ₀ fit (§8.10) and the live advisor (§8.11) — read
@@ -654,10 +654,10 @@ not fit precision: RMSE outside the bracket half-width is no defect (M105).
 
 ### The α row filter is unconditional and keyed on the reservoir
 
-Not gated on a log count, and not keyed on the day: a session at demand 0 leaves
-that reservoir full, so one row a day for both fits would leave the user whose
-day opens with a walk without a cognitive α̂ at all. Both refusals are argued in
-MATH.md §8.7 and measured in `drain-fit-day-first.probe.ts`.
+Not gated on a log count, nor keyed on the day: one row a day for both fits would
+leave the user whose day opens with a walk without a cognitive α̂. Nor is the 0–10
+floor modelled so that light rows can stay. MATH.md §8.7,
+`drain-fit-day-first.probe.ts` and `drain-notch-line.probe.ts`.
 
 ### The α and r fits carry no log-count floor
 

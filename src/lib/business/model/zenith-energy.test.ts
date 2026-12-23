@@ -6,6 +6,7 @@ import {
 	DEFAULT_STEP_HOURS,
 	evaluateSchedule,
 	fitDrainRate,
+	isInformativeDrainObservation,
 	fitRecoveryRate,
 	fitStoppingValue,
 	normalizeSchedule,
@@ -1443,6 +1444,39 @@ describe('Zenith Energy Model', () => {
 			expect(idle.alpha).toBe(0.35);
 		});
 
+		it('reads a session only once the law expects a notch of drain from it', () => {
+			const isRead = (demand: number, hours: number) =>
+				isInformativeDrainObservation({
+					demand,
+					hours,
+					drainedFraction: 0.1,
+				});
+
+			// The default law puts these at 0.101 and 0.097 of the reservoir.
+			expect(isRead(0.5, 0.75)).toBe(true);
+			expect(isRead(0.4, 1)).toBe(false);
+		});
+
+		it('a session too light for the scale leaves the fit where it was', () => {
+			const real: DrainObservation = {
+				demand: 1,
+				hours: 2,
+				drainedFraction: drained(1, 2, 0.35),
+			};
+
+			// Half an hour at demand 0.2 drains a few hundredths, so a 1 on the 0–10
+			// scale is the nearest thing to "a little" and several times too much.
+			const light: DrainObservation = {
+				demand: 0.2,
+				hours: 0.5,
+				drainedFraction: 0.1,
+			};
+
+			expect(fitDrainRate([real, light, light, light], 0.35, lawParams)).toEqual(
+				fitDrainRate([real], 0.35, lawParams),
+			);
+		});
+
 		it('demand-0 observations carry no signal even when mixed with real ones', () => {
 			const real: DrainObservation = {
 				demand: 1,
@@ -1535,7 +1569,7 @@ describe('Zenith Energy Model', () => {
 					},
 					() => ({
 						demand: 1,
-						hours: 0.25,
+						hours: 0.35,
 						drainedFraction: 1,
 					}),
 				),

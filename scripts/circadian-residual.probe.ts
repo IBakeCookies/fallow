@@ -35,14 +35,14 @@
  * which is a synthetic epoch's UTC hour here, where a reading on real rows has
  * to be the user's LOCAL hour or the axis is shifted by their offset.
  *
- * Figures below are read off THIS file's own run (2026-09-15). Every one of
+ * Figures below are read off THIS file's own run (2026-12-23). Every one of
  * them is printed by the run; none is computed by hand.
  *
  * SELF-CHECK, printed first and the only assertions: at a = 0 with one session
  * a day from a full reservoir and no rating noise — §8.7's own model exactly —
- * the fit recovers α_cog 0.3361 against 0.35 (4.0%) and α_phys 0.3087 against
- * 0.3 (2.9%), and the amplitude it recovers reads 0.0072 / 0.0079 against the
- * jittered fresh-start ceilings 0.0276 / 0.0341. If they miss, the generator
+ * the fit recovers α_cog 0.3341 against 0.35 (4.5%) and α_phys 0.3081 against
+ * 0.3 (2.7%), and the amplitude it recovers reads 0.0072 / 0.0080 against the
+ * jittered fresh-start ceilings 0.0278 / 0.0341. If they miss, the generator
  * and the fit disagree and every cell below is noise.
  *
  * READING 1 — the artifact, measured first because it IS the ceiling. The truth
@@ -54,14 +54,14 @@
  * three a single logger could compute for themselves):
  *
  *                      ceiling  median  intercept         peak   near16
- *     fixed    α_cog    0.0551  0.0210     0.0051 17.4h R=0.71      73%
- *              α_phys   0.0418  0.0168     0.0084 17.4h R=0.68      70%
- *     jittered α_cog    0.0276  0.0138     0.0118 19.1h R=0.41      35%
- *              α_phys   0.0341  0.0130     0.0107 18.5h R=0.42      50%
+ *     fixed    α_cog    0.0551  0.0210     0.0070 17.4h R=0.72      73%
+ *              α_phys   0.0421  0.0171     0.0105 17.4h R=0.69      70%
+ *     jittered α_cog    0.0278  0.0136     0.0148 19.1h R=0.42      35%
+ *              α_phys   0.0341  0.0131     0.0133 18.5h R=0.43      50%
  *
  * 779 rows a seed at 53 distinct clock hours under the fixed routine, 773 at 69
  * under the jittered one. The same a = 0 cell reads the α̂ the app would publish
- * as 0.3881 / 0.3378 (fixed) and 0.3905 / 0.3370 (jittered) against a true
+ * as 0.3818 / 0.3319 (fixed) and 0.3832 / 0.3312 (jittered) against a true
  * 0.35 / 0.3 — with no circadian term anywhere in the generator.
  *
  * TWO SOURCES PUSH THE SAME WAY, so the inflation is split before it is
@@ -70,11 +70,11 @@
  * rows against 0.0394 on the rest (fixed; 0.0141 against 0.0376 jittered).
  * Turn the rating noise off and the 0-notch clamp becomes unreachable — the
  * earliest-row residual falls to −0.0063 / 0.0031 while the rest holds at
- * 0.0252 / 0.0257, and α̂ reads 0.3730 / 0.3325 instead of 0.3881 / 0.3378. So
+ * 0.0252 / 0.0257, and α̂ reads 0.3705 / 0.3297 instead of 0.3818 / 0.3319. So
  * the clamp carries part of the inflation and the fresh-start deficit the rest.
  * The hour term is the deficit's: noiseless it does not vanish, it SHARPENS —
- * ceiling 0.0337, median 0.0250, peak 16.9h R=0.99 with 100% of seeds within
- * ±3 h of 16:00 (fixed α_cog; jittered 0.0232 / 0.0145 / 17.8h R=0.96 / 80%).
+ * ceiling 0.0337, median 0.0252, peak 16.9h R=0.99 with 100% of seeds within
+ * ±3 h of 16:00 (fixed α_cog; jittered 0.0233 / 0.0145 / 17.8h R=0.96 / 80%).
  * Rating noise is what blurs the artifact's phase, not what creates it.
  *
  * READING 2 — the smallest true amplitude that clears it. Median recovered
@@ -82,90 +82,91 @@
  * peak each cell recovers against a truth peaking at 16:00:
  *
  *     a                    0.00         0.10         0.20         0.35         0.50
- *     fixed  α_cog   0.0210 (0%)  0.0316 (3%) 0.0431 (13%) 0.0596 (63%) 0.0751 (88%)
- *            peak   17.4h R=0.71 17.4h R=0.94 17.4h R=0.97 17.4h R=0.98 17.4h R=0.99
+ *     fixed  α_cog   0.0210 (0%)  0.0318 (3%) 0.0432 (13%) 0.0598 (65%) 0.0752 (88%)
+ *            peak   17.4h R=0.72 17.4h R=0.95 17.4h R=0.97 17.4h R=0.99 17.4h R=0.99
  *            near16          73%          90%          95%          98%         100%
- *            α_phys  0.0168 (0%) 0.0273 (10%) 0.0388 (28%) 0.0527 (83%) 0.0676(100%)
- *            peak   17.4h R=0.68 17.5h R=0.90 17.5h R=0.95 17.5h R=0.98 17.4h R=0.99
- *            near16          70%          85%          88%          95%          98%
- *     jitt.  α_cog   0.0138 (0%) 0.0226 (35%) 0.0360 (83%) 0.0533 (98%) 0.0713(100%)
- *            peak   19.1h R=0.41 18.0h R=0.81 17.7h R=0.94 17.6h R=0.98 17.5h R=0.99
- *            near16          35%          65%          85%          95%          98%
- *            α_phys  0.0130 (0%) 0.0231 (15%) 0.0333 (45%) 0.0508 (98%) 0.0677(100%)
- *            peak   18.5h R=0.42 18.0h R=0.84 17.8h R=0.93 17.6h R=0.97 17.5h R=0.99
+ *            α_phys  0.0171 (0%) 0.0276 (10%) 0.0390 (30%) 0.0529 (83%) 0.0679(100%)
+ *            peak   17.4h R=0.69 17.5h R=0.91 17.5h R=0.95 17.5h R=0.98 17.4h R=0.99
+ *            near16          70%          88%          88%          98%          98%
+ *     jitt.  α_cog   0.0136 (0%) 0.0228 (35%) 0.0362 (83%) 0.0533 (98%) 0.0712(100%)
+ *            peak   19.1h R=0.42 18.0h R=0.82 17.7h R=0.94 17.6h R=0.98 17.5h R=0.99
+ *            near16          35%          68%          85%          95%          98%
+ *            α_phys  0.0131 (0%) 0.0233 (15%) 0.0334 (45%) 0.0509 (98%) 0.0680(100%)
+ *            peak   18.5h R=0.43 18.0h R=0.84 17.8h R=0.93 17.6h R=0.97 17.5h R=0.99
  *            near16          50%          68%          85%          95%          98%
  *
  * The smallest a whose MEDIAN clears the ceiling is 0.35 on both reservoirs
- * under the fixed routine (63% / 83% of seeds clear it) and 0.2 on α_cog / 0.35
+ * under the fixed routine (65% / 83% of seeds clear it) and 0.2 on α_cog / 0.35
  * on α_phys under the jittered one (83% / 98%). a = 0.1 clears nothing
- * anywhere: its best cell is jittered α_cog at 0.0226 against a 0.0276 ceiling,
+ * anywhere: its best cell is jittered α_cog at 0.0228 against a 0.0278 ceiling,
  * with 35% of seeds over it.
  *
  * And the phase does not rescue what the amplitude cannot see. The artifact's
  * own peak lands at 17.4h–19.1h and a TRUE 16:00 term recovers at 17.4h–18.0h,
  * so the signal's band sits INSIDE the artifact's; only the concentration
- * differs (R 0.41–0.71 against R 0.81–0.99). Per logger it is worse than that:
+ * differs (R 0.42–0.72 against R 0.82–0.99). Per logger it is worse than that:
  * 73% of fixed-routine loggers peak within ±3 h of 16:00 with NO term in the
  * truth at all, against 98% at a = 0.35. In the reading the app actually has,
  * an afternoon peak is the approximation's signature, not evidence.
  *
  * READING 3 — the two corrections the stored rows already allow, priced and
  * changed in neither direction: (a) the earliest-row-per-day filter, whose
- * every row satisfies the fresh-start assumption the fit makes about it; (b)
+ * every row began within a notch of the fresh start the fit assumes; (b)
  * chaining each row onto the previous row's OWN rating (1 − d_prev/10)
  * recovered over the idle hours between the two `createdAt`s. Both read
  * residuals at the whole-log α̂, so a constant bias in it lands on the
  * intercept and never in the amplitude:
  *
  *                             ceiling  ×fresh   smallest a   rows  |design|
- *     fixed    day-first α_cog  1.7667  32.05×  0.35 → none    260   1.69e-5
- *                        α_phys 0.9164  21.91×  0.35 → none    260   1.69e-5
- *              chained   α_cog  0.0392   0.71×  0.35 → 0.50    779   4.23e-2
- *                        α_phys 0.0361   0.86×  0.35 → 0.50    779   4.23e-2
- *     jittered day-first α_cog  0.1539   5.58×  0.20 → none    260   4.01e-3
- *                        α_phys 0.1718   5.04×  0.35 → none    260   4.01e-3
- *              chained   α_cog  0.0292   1.06×  0.20 → 0.35    773   7.16e-2
+ *     fixed    day-first α_cog  0.1610   2.92×  0.35 → none    250   3.53e-3
+ *                        α_phys 0.1399   3.32×  0.35 → none    250   3.80e-3
+ *              chained   α_cog  0.0390   0.71×  0.35 → 0.50    779   4.23e-2
+ *                        α_phys 0.0358   0.85×  0.35 → 0.50    779   4.23e-2
+ *     jittered day-first α_cog  0.0823   2.96×  0.20 → 0.50    249   1.69e-2
+ *                        α_phys 0.1012   2.97×  0.35 → none    250   1.80e-2
+ *              chained   α_cog  0.0290   1.04×  0.20 → 0.35    773   7.16e-2
  *                        α_phys 0.0350   1.03×  0.35 → 0.35    773   7.16e-2
  *
  * |design| is the determinant of the NORMALIZED [1, cos, sin] normal equations,
- * which the run prints at 0.2500 for rows spread uniformly around the clock —
- * the most the mean-normalized form can reach — and → 0 as they crowd into one
- * arc. It measures CONDITIONING, not rank: every one of the 40 seeds in all 20
- * cells was solvable, and what filter (a) costs is conditioning. §8.14 leaves
- * 260 rows at 4 distinct clock hours under a fixed routine (|design| 1.69e-5
- * against the whole log's 4.23e-2) and at 34 under a jittered one (4.01e-3), so
- * under a fixed routine what it reads is a near-collinear fit's amplitude:
- * 0.3959 / 0.3367 at a = 0, where the whole log reads 0.0210 / 0.0168. The
- * jittered filter is better conditioned and still 3× the whole log's
- * (0.0449 / 0.0533 against 0.0138 / 0.0130). Its ceiling rises 5.04×–32.05× and
- * no a up to 0.5 clears it on either routine. Every row satisfying §8.7's
- * assumption does not buy the reading; it prices the reading out. The filter is
- * right for what §8.14 asks of it — a per-title ranking never reads the clock —
- * and wrong as an hour-of-day instrument.
+ * which the run prints at 0.2500 for rows spread uniformly around the clock — the
+ * most the mean-normalized form can reach — and → 0 as they crowd into one arc.
+ * It measures CONDITIONING, not rank: every one of the 40 seeds in all 20 cells
+ * was solvable, and what filter (a) costs is conditioning. It leaves 250 rows at
+ * 27 distinct clock hours under a fixed routine (|design| 3.53e-3 / 3.80e-3
+ * against the whole log's 4.23e-2) and 249 / 250 at 45 / 46 under a jittered one
+ * (1.69e-2 / 1.80e-2), so under a fixed routine what it reads is a poorly
+ * conditioned fit's amplitude: 0.0536 / 0.0494 at a = 0, where the whole log
+ * reads 0.0210 / 0.0171. The jittered filter is better conditioned and still over
+ * twice the whole log's (0.0315 / 0.0324 against 0.0136 / 0.0131). Its ceiling
+ * rises 2.92×–3.32×, and of the four cells only jittered α_cog has an a up to 0.5
+ * that clears it: 0.5 itself, on 60% of seeds, where the whole log needs 0.2.
+ * Rows that all but satisfy §8.7's assumption do not buy the reading; they price
+ * it out. The filter is right for what §8.14 asks of it — a per-title ranking
+ * never reads the clock — and wrong as an hour-of-day instrument.
  *
  * Chaining is the only correction that lowers anything, and it buys no
- * visibility: the ceiling reads 0.71× / 0.86× (fixed) and 1.06× / 1.03×
+ * visibility: the ceiling reads 0.71× / 0.85× (fixed) and 1.04× / 1.03×
  * (jittered) of the fresh-start one, while the smallest visible a rises to 0.5
  * on both fixed reservoirs and to 0.35 on jittered α_cog. It takes the signal
  * down with the artifact:
  *
  *     a                    0.00         0.10         0.20         0.35         0.50
- *     fixed  α_cog   0.0141 (0%)  0.0142 (3%)  0.0211 (8%) 0.0371 (45%) 0.0527 (85%)
- *            peak    4.4h R=0.27 18.8h R=0.46 18.2h R=0.77 17.7h R=0.95 17.5h R=0.98
+ *     fixed  α_cog   0.0138 (0%)  0.0142 (3%)  0.0213 (8%) 0.0372 (45%) 0.0527 (85%)
+ *            peak    4.3h R=0.26 18.8h R=0.46 18.2h R=0.77 17.7h R=0.95 17.5h R=0.98
  *            near16          18%          48%          65%          88%          98%
- *            α_phys  0.0121 (0%)  0.0107 (0%)  0.0175 (8%) 0.0305 (20%) 0.0456 (78%)
- *            peak    4.3h R=0.56 20.3h R=0.36 18.4h R=0.73 17.9h R=0.94 17.6h R=0.97
- *            near16          13%          40%          63%          78%          95%
- *     jitt.  α_cog   0.0139 (0%)  0.0141 (0%) 0.0237 (23%) 0.0401 (88%) 0.0588(100%)
- *            peak    4.8h R=0.31 18.0h R=0.46 17.6h R=0.81 17.3h R=0.96 17.2h R=0.98
- *            near16          20%          53%          73%          90%          98%
- *            α_phys  0.0114 (0%)  0.0137 (3%) 0.0212 (10%) 0.0373 (53%) 0.0546 (98%)
- *            peak    5.0h R=0.27 18.2h R=0.47 17.7h R=0.84 17.4h R=0.96 17.3h R=0.98
- *            near16          18%          55%          78%          95%          95%
+ *            α_phys  0.0119 (0%)  0.0107 (0%)  0.0178 (8%) 0.0305 (23%) 0.0457 (80%)
+ *            peak    4.2h R=0.55 20.3h R=0.37 18.3h R=0.74 17.9h R=0.94 17.6h R=0.97
+ *            near16          15%          40%          65%          78%          95%
+ *     jitt.  α_cog   0.0138 (0%)  0.0143 (0%) 0.0238 (23%) 0.0400 (88%) 0.0585(100%)
+ *            peak    4.7h R=0.31 18.0h R=0.46 17.6h R=0.81 17.3h R=0.96 17.2h R=0.98
+ *            near16          18%          53%          73%          90%          98%
+ *            α_phys  0.0113 (0%)  0.0137 (3%) 0.0213 (10%) 0.0373 (53%) 0.0546 (98%)
+ *            peak    5.0h R=0.26 18.2h R=0.48 17.7h R=0.84 17.4h R=0.96 17.3h R=0.98
+ *            near16          18%          55%          80%          95%          95%
  *
  * What chaining buys is the PHASE, the one thing the app's own reading cannot
  * give, and it buys it per logger rather than across an ensemble: at a = 0 an
- * afternoon peak is rare — 18% / 13% (fixed) and 20% / 18% (jittered) of seeds
+ * afternoon peak is rare — 18% / 15% (fixed) and 18% / 18% (jittered) of seeds
  * land within ±3 h of 16:00, against the 73% / 70% the fresh-start reading puts
  * there with no term in the truth — and at a = 0.35 it is the rule, 88% / 78%
  * and 90% / 95%. Under chaining an afternoon peak is evidence even when the
@@ -178,81 +179,82 @@
  * the whole-log α̂:
  *
  *                      ceiling  median  intercept         peak   over perfect
- *     fixed    α_cog    0.0449  0.0141     0.0008 19.3h R=0.11        3%
- *              α_phys   0.0479  0.0122     0.0011  1.3h R=0.10        8%
- *     jittered α_cog    0.0339  0.0170     0.0022  2.0h R=0.15        8%
- *              α_phys   0.0315  0.0111     0.0017  0.8h R=0.05        0%
+ *     fixed    α_cog    0.0449  0.0141     0.0029 19.4h R=0.13        3%
+ *              α_phys   0.0483  0.0121     0.0038  0.9h R=0.09        8%
+ *     jittered α_cog    0.0337  0.0171     0.0045  1.8h R=0.15        8%
+ *              α_phys   0.0314  0.0112     0.0039  0.4h R=0.04        0%
  *
  * "over perfect" is the share of control seeds above the PERFECT logger's
- * chained ceiling (0.0392 / 0.0361 fixed, 0.0292 / 0.0350 jittered). Every
+ * chained ceiling (0.0390 / 0.0358 fixed, 0.0290 / 0.0350 jittered). Every
  * median stays under it and every peak stays scattered, so missing rows do not
  * manufacture an afternoon term out of chaining. But three of the four control
- * ceilings sit ABOVE the perfect logger's — α_phys 0.0479 against 0.0361 — so
+ * ceilings sit ABOVE the perfect logger's — α_phys 0.0483 against 0.0358 — so
  * the ceiling a chained reading has to clear belongs to the logger it was
  * measured on. The artifact itself is not an artifact of perfect logging
  * either: under the same missing rows the fresh-start medians read
- * 0.0209 / 0.0194 (fixed) and 0.0175 / 0.0162 (jittered).
+ * 0.0211 / 0.0194 (fixed) and 0.0177 / 0.0163 (jittered).
  *
  * READING 4 — what the chaining repair buys α ITSELF, which reading 3 never
  * asked. That reading scores chaining as a residual correction read AT the
  * whole-log α̂; it never re-fits α under a chained start. This one does:
  * `fitDrainRate`'s own ridge with the start level exposed — same λ, same prior
- * mean, same bounds, same minimizer, the start level the only difference the
- * reading can be measuring — scored against the rate the generator actually
- * used. a = 0 throughout, so every bit of the error below is the approximation's
- * and the quantizer's rather than a circadian term's. `day-first` is §8.14's
- * filter handed to the GLOBAL fit, the one correction that needs no new
- * estimator at all. `pool` is §8.13's map at that α̂ — where the chain actually
- * spends the bias, the map being monotone in α and near its own pole. Medians
- * over the same 40 seeds; true α 0.35 / 0.3, true pool 4.37 h / 5.31 h:
+ * mean, same bounds, same minimizer, same notch line, so against the whole-log
+ * fit the start level is the only difference — scored against the rate the
+ * generator actually used. a = 0 throughout, so every bit of the error below is
+ * the approximation's and the quantizer's rather than a circadian term's.
+ * `day-first` is §8.14's filter handed to the GLOBAL fit, the one correction that
+ * needs no new estimator at all. `pool` is §8.13's map at that α̂ — where the
+ * chain actually spends the bias, the map being monotone in α and near its own
+ * pole. Medians over the same 40 seeds; true α 0.35 / 0.3, true pool 4.37 h /
+ * 5.31 h:
  *
  *                              median α̂  median err    RMSE    pool   Δ pool
- *     fixed  α_cog  whole-log    0.3881     +0.0381  0.0400  3.88 h  −0.49 h
- *                   day-first    0.3562     +0.0062  0.0175  4.31 h  −0.06 h
- *                   chained      0.3550     +0.0050  0.0119  4.30 h  −0.07 h
- *            α_phys whole-log    0.3378     +0.0378  0.0376  4.57 h  −0.74 h
- *                   day-first    0.3105     +0.0105  0.0196  5.09 h  −0.21 h
- *                   chained      0.3084     +0.0084  0.0123  5.13 h  −0.18 h
- *     jitt.  α_cog  whole-log    0.3905     +0.0405  0.0397  3.86 h  −0.52 h
- *                   day-first    0.3556     +0.0056  0.0190  4.31 h  −0.06 h
- *                   chained      0.3583     +0.0083  0.0110  4.27 h  −0.11 h
- *            α_phys whole-log    0.3370     +0.0370  0.0384  4.58 h  −0.72 h
- *                   day-first    0.3121     +0.0121  0.0198  5.05 h  −0.25 h
- *                   chained      0.3102     +0.0102  0.0139  5.12 h  −0.19 h
+ *     fixed  α_cog  whole-log    0.3818     +0.0318  0.0342  3.96 h  −0.42 h
+ *                   day-first    0.3552     +0.0052  0.0157  4.30 h  −0.08 h
+ *                   chained      0.3517     +0.0017  0.0102  4.36 h  −0.02 h
+ *            α_phys whole-log    0.3319     +0.0319  0.0327  4.68 h  −0.63 h
+ *                   day-first    0.3118     +0.0118  0.0173  5.08 h  −0.23 h
+ *                   chained      0.3045     +0.0045  0.0100  5.23 h  −0.08 h
+ *     jitt.  α_cog  whole-log    0.3832     +0.0332  0.0337  3.92 h  −0.45 h
+ *                   day-first    0.3576     +0.0076  0.0146  4.28 h  −0.09 h
+ *                   chained      0.3536     +0.0036  0.0091  4.32 h  −0.05 h
+ *            α_phys whole-log    0.3312     +0.0312  0.0334  4.69 h  −0.62 h
+ *                   day-first    0.3109     +0.0109  0.0175  5.12 h  −0.19 h
+ *                   chained      0.3048     +0.0048  0.0117  5.21 h  −0.10 h
  *
- * Chaining wins, and it is the first correction in this file that wins
- * anything: it takes 78%–87% of the bias off α̂, the RMSE with it, and the pool
- * error from about half an hour to a tenth of one on α_cog. So the same repair
- * reads two opposite ways on the two axes this file measures — it cannot buy an
+ * Chaining wins, and it is the first correction in this file that wins anything:
+ * it takes most of the bias off α̂, the RMSE with it, and the pool error from
+ * about half an hour to under a tenth of one on α_cog. So the same repair reads
+ * two opposite ways on the two axes this file measures — it cannot buy an
  * hour-of-day term (reading 3) and it can buy α.
  *
  * §8.14's filter buys most of the same thing for free. Handed to the global fit
- * it leaves +0.0062 / +0.0105 of bias against chaining's +0.0050 / +0.0084 and
- * pays in variance instead — RMSE 0.0175–0.0198 against 0.0110–0.0139, 260 rows
- * against 779 — which is the exact opposite of what it does on the clock axis,
- * where dropping those rows raised the ceiling 5.04×–32.05×. The filter is not
- * an hour-of-day instrument and IS an almost-unbiased α one.
+ * it leaves +0.0052 / +0.0118 of bias against chaining's +0.0017 / +0.0045 and
+ * pays in variance too — RMSE 0.0146–0.0175 against 0.0091–0.0117, on one row a
+ * day at most — which is the exact opposite of what it does on the clock axis,
+ * where dropping those rows raised the ceiling 2.92×–3.32×. The filter is not an
+ * hour-of-day instrument and IS an almost-unbiased α one.
  *
  * Both trades §8.7 names are priced here, and neither overturns the reading.
  * The previous rating's OWN noise: turn the rating noise off and the chained fit
- * reads −0.0070 / +0.0056 (fixed) where the whole-log one reads +0.0230 / +0.0325,
+ * reads −0.0081 / +0.0045 (fixed) where the whole-log one reads +0.0205 / +0.0297,
  * so chaining slightly UNDERSHOOTS once the 0-notch clamp is unreachable, and
  * with the noise on the two errors point opposite ways and partly cancel — which
- * is why the noised chained bias (+0.0050) is the smaller of the two. That
+ * is why the noised chained bias (+0.0017) is the smaller of the two. That
  * cancellation is this generator's arithmetic and not a property to lean on; what
- * survives it is the RMSE, 0.0119 against 0.0400. And assuming nothing unlogged
+ * survives it is the RMSE, 0.0102 against 0.0342. And assuming nothing unlogged
  * drained the reservoir in between — the control, 30% of each day's worked
  * sessions never logged and the truth still draining through them:
  *
  *                    whole-log      day-first          chained
- *     fixed  α_cog   +0.0332 0.0399  +0.0182 0.0268  +0.0144 0.0205
- *            α_phys  +0.0361 0.0380  +0.0216 0.0260  +0.0161 0.0198
- *     jitt.  α_cog   +0.0408 0.0413  +0.0228 0.0277  +0.0188 0.0209
- *            α_phys  +0.0347 0.0377  +0.0207 0.0254  +0.0160 0.0203
+ *     fixed  α_cog   +0.0275 0.0343  +0.0167 0.0234  +0.0100 0.0170
+ *            α_phys  +0.0299 0.0330  +0.0186 0.0230  +0.0115 0.0162
+ *     jitt.  α_cog   +0.0329 0.0353  +0.0126 0.0212  +0.0131 0.0172
+ *            α_phys  +0.0294 0.0326  +0.0180 0.0215  +0.0126 0.0170
  *
- * (median err, then RMSE; pool errors −0.44 h → −0.16 h and −0.68 h → −0.34 h on
- * the fixed routine.) The repair keeps over half its win on a logger who skips
- * three sessions in ten and still beats the filter, which degrades further
+ * (median err, then RMSE; pool errors −0.38 h → −0.12 h and −0.59 h → −0.24 h on
+ * the fixed routine.) The repair keeps over half its RMSE win on a logger who
+ * skips three sessions in ten and still beats the filter's, which degrades too
  * because the day's earliest LOGGED row is then often not the day's earliest
  * WORKED one. So the missing-log trade is a price, not a barrier.
  *
@@ -267,7 +269,7 @@
  *
  * WHAT WOULD FALSIFY WHAT. If the a = 0 ceiling had come out at ≈ 0, residual
  * structure could be tested against zero and any nonzero amplitude would be a
- * finding; instead the app's own reading puts 0.0276–0.0551 there, at a phase
+ * finding; instead the app's own reading puts 0.0278–0.0551 there, at a phase
  * inside the band a true term recovers at. If the hour term had gone with the
  * rating noise, it would have been the quantizer's rather than the
  * approximation's; instead it sharpens to 16.9h R=0.99 with every seed in the
@@ -275,7 +277,7 @@
  * alone would identify a circadian term with no correction at all — it does not
  * under the app's reading, and does under chaining. If either correction had
  * lowered the ceiling by more than it lowered the signal, the correction would
- * be the way in; neither does — (a) raises the ceiling 5.04×–32.05× and (b)
+ * be the way in; neither does — (a) raises the ceiling 2.92×–3.32× and (b)
  * pushes the smallest visible a up. And if the control had left the chained
  * ceiling where the perfect logger's sat, chaining would hold for any logger
  * rather than for the one it was measured on. And if reading 4's chained re-fit
@@ -295,8 +297,8 @@
  * moving one moves both. The 16:00 phase is a choice, not a finding, and the
  * amplitudes are in drained-fraction units, so only the a column crosses to
  * another phase. The ceiling is a MAX over 40 seeds, the noisiest statistic
- * here: fixed α_phys reads a lower day-first ceiling (0.9164) than α_cog
- * (1.7667) on the same rows, which is that estimator moving and not the ceiling.
+ * here: fixed α_phys reads a lower day-first ceiling (0.1399) than α_cog
+ * (0.1610) at the same volume, which is that estimator moving and not the ceiling.
  * Reading 4's pool column moves with two more: `CAPACITY_FLOOR` and
  * `CAPACITY_MAP_POLE_MARGIN`, the §8.13 map's own constants, which is why the
  * α columns are printed beside it rather than only the hours.
@@ -306,7 +308,7 @@
  * logger with their row structure — their routine's jitter, their sessions a
  * day, their volume, their fitted α̂ — and never when it clears zero. None of
  * the ceilings above can stand in for that one: two routines at the same volume
- * already move it from 0.0276 to 0.0551 and the smallest visible a with it
+ * already move it from 0.0278 to 0.0551 and the smallest visible a with it
  * (0.2 to 0.35), and the control moves it again for a logger who skips rows.
  * These tables are a best case at this row structure — 260 days and ≈ 780 rows,
  * more than a real user reaches — and volume itself is never swept here, so
@@ -318,6 +320,7 @@
 
 import { describe, expect, it } from 'vitest';
 import {
+	keepDayFirstDrainRows,
 	toCognitiveDrainObservations,
 	toPhysicalDrainObservations,
 } from '#lib/business/model/energy-calibration.ts';
@@ -327,6 +330,7 @@ import {
 	DRAIN_NOISE_PRIOR_STD,
 	DRAIN_PRIOR_STRENGTH,
 	fitDrainRate,
+	isInformativeDrainObservation,
 	simulateReservoirs,
 	type ReservoirDemand,
 	type ScheduleBlock,
@@ -553,14 +557,17 @@ function synthesize(arm: Arm, seed: number): DrainObservationRecord[] {
 }
 
 /** One whole-log α̂ per reservoir at the TRUE recovery rate. */
-const fitOf = (rows: DrainObservationRecord[]): { cog: number; phys: number } => ({
+const fitOf = (
+	rows: DrainObservationRecord[],
+	keep: typeof keepDayFirstDrainRows = (all) => all,
+): { cog: number; phys: number } => ({
 	cog: fitDrainRate(
-		toCognitiveDrainObservations(rows),
+		toCognitiveDrainObservations(keep(rows, toCognitiveDrainObservations)),
 		DEFAULT_ENERGY_PARAMS.alphaCog,
 		DEFAULT_ENERGY_PARAMS,
 	).alpha,
 	phys: fitDrainRate(
-		toPhysicalDrainObservations(rows),
+		toPhysicalDrainObservations(keep(rows, toPhysicalDrainObservations)),
 		DEFAULT_ENERGY_PARAMS.alphaPhys,
 		DEFAULT_ENERGY_PARAMS,
 	).alpha,
@@ -587,8 +594,8 @@ const predict = (
 		initialPhys,
 	});
 
-/** §8.14's filter, re-read on the clock axis: each day's earliest row by `createdAt`. */
-function dayFirstRows(rows: DrainObservationRecord[]): DrainObservationRecord[] {
+/** Each day's earliest row by `createdAt`, whatever it weighs: it started full. */
+function earliestRows(rows: DrainObservationRecord[]): DrainObservationRecord[] {
 	const earliest = new Map<string, DrainObservationRecord>();
 
 	for (const row of rows) {
@@ -662,25 +669,32 @@ function residualsOf(
 	rows: DrainObservationRecord[],
 	fit: { cog: number; phys: number },
 ): { cog: Point[]; phys: Point[] } {
-	const eligible = construction === 'day-first' ? dayFirstRows(rows) : rows;
-	const starts = construction === 'chained' ? startLevelsOf(eligible) : undefined;
+	const starts = construction === 'chained' ? startLevelsOf(rows) : undefined;
+
+	const eligibleFor = (toObservations: typeof toCognitiveDrainObservations) =>
+		new Set(construction === 'day-first' ? keepDayFirstDrainRows(rows, toObservations) : rows);
+
+	const cogRows = eligibleFor(toCognitiveDrainObservations);
+	const physRows = eligibleFor(toPhysicalDrainObservations);
 	const cog: Point[] = [];
 	const phys: Point[] = [];
 
-	for (const [index, row] of eligible.entries()) {
+	for (const [index, row] of rows.entries()) {
 		const start = starts?.[index] ?? FULL;
 		const end = predict([sessionBlock(row)], row, fit, start.cog, start.phys);
 		const hour = clockHour(row);
 
-		cog.push({
-			hour,
-			residual: row.mindDrain / 10 - (1 - end.endCog),
-		});
+		if (cogRows.has(row))
+			cog.push({
+				hour,
+				residual: row.mindDrain / 10 - (1 - end.endCog),
+			});
 
-		phys.push({
-			hour,
-			residual: row.bodyDrain / 10 - (1 - end.endPhys),
-		});
+		if (physRows.has(row))
+			phys.push({
+				hour,
+				residual: row.bodyDrain / 10 - (1 - end.endPhys),
+			});
 	}
 
 	return {
@@ -913,7 +927,7 @@ const drainedUnder = (alpha: number, o: ChainedObservation): number =>
  * The MAP alone: a rival's posterior ± would be its own reading.
  */
 function fitChainedDrainRate(observations: ChainedObservation[], prior: number): number {
-	const used = observations.filter((o) => o.demand > 0 && o.hours > 0);
+	const used = observations.filter(isInformativeDrainObservation);
 
 	if (used.length === 0) return prior;
 
@@ -955,7 +969,7 @@ function alphasOf(
 
 	return {
 		'whole-log': fitOf(rows),
-		'day-first': fitOf(dayFirstRows(rows)),
+		'day-first': fitOf(rows, keepDayFirstDrainRows),
 		chained: {
 			cog: chained(
 				(row) => row.cognitiveDemand,
@@ -1011,7 +1025,7 @@ function runSeed(arm: Arm, seed: number, rivals: boolean): SeedRun {
 			};
 
 	const fit = alphas['whole-log'];
-	const earliest = new Set(dayFirstRows(rows));
+	const earliest = new Set(earliestRows(rows));
 	// `fresh-start` predicts each row on its own, so a subset's residuals are
 	// the same rows' residuals — the split costs nothing but the partition.
 	const first = residualsOf('fresh-start', [...earliest], TRUE_FIT);

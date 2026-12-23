@@ -7,6 +7,8 @@
 import {
 	capacityFromDrainRate,
 	DEFAULT_ENERGY_PARAMS,
+	DRAIN_RATING_NOTCH,
+	expectedDrain,
 	fitDrainRate,
 	fitRecoveryRate,
 	isInformativeDrainObservation,
@@ -53,23 +55,30 @@ export function toPhysicalDrainObservations(records: DrainObservationRecord[]): 
  * biases α̂ upward. The axis is the reservoir and not the day because a session
  * at demand 0 leaves that reservoir full (g = 1, ρ = r′, C_eq = 1, so C(H) = 1),
  * which makes the row after it eligible — a user whose day opens with a walk
- * would otherwise never get a cognitive α̂ at all.
+ * would otherwise never get a cognitive α̂ at all. A session too light to rate is
+ * passed over the same way, but the drain it leaves is carried forward: a day whose
+ * first informative row would start a notch down or more gives this reservoir none.
  */
 export function keepDayFirstDrainRows(
 	records: DrainObservationRecord[],
 	toObservations: (records: DrainObservationRecord[]) => DrainObservation[],
 ): DrainObservationRecord[] {
-	const dayFirst = new Map<string, DrainObservationRecord>();
+	const dayFirst = new Map<string, DrainObservationRecord | null>();
+	const drainedByDate = new Map<string, number>();
 
-	for (const row of records) {
-		if (!isInformativeDrainObservation(toObservations([row])[0])) continue;
+	for (const row of [...records].sort((a, b) => a.createdAt - b.createdAt)) {
+		if (dayFirst.has(row.date)) continue;
 
-		const held = dayFirst.get(row.date);
+		const [session] = toObservations([row]);
+		const drainedBefore = drainedByDate.get(row.date) ?? 0;
 
-		if (held === undefined || row.createdAt < held.createdAt) dayFirst.set(row.date, row);
+		if (isInformativeDrainObservation(session))
+			dayFirst.set(row.date, drainedBefore < DRAIN_RATING_NOTCH ? row : null);
+
+		drainedByDate.set(row.date, expectedDrain(session, drainedBefore));
 	}
 
-	return [...dayFirst.values()];
+	return [...dayFirst.values()].filter((row) => row !== null);
 }
 
 /** Both reservoirs' pairs feed the ONE shared recovery rate, so this flattens. */
@@ -315,7 +324,13 @@ function rankReservoir(
 	// here fails the gate closed rather than reading its absence as certainty.
 	if (most.fit.alphaStd === undefined || least.fit.alphaStd === undefined) return null;
 
-	if (most.fit.alpha - least.fit.alpha <= most.fit.alphaStd + least.fit.alphaStd) return null;
+	// The ends are the extremes of every qualifying title, so the gap that counts
+	// as separation grows with the pairs they were picked from (MATH.md §8.14).
+	const pairCount = (fits.length * (fits.length - 1)) / 2;
+	const gapStd = Math.hypot(most.fit.alphaStd, least.fit.alphaStd);
+	const requiredGap = gapStd * Math.sqrt(2 * (1 + Math.log(pairCount)));
+
+	if (most.fit.alpha - least.fit.alpha <= requiredGap) return null;
 
 	return {
 		most: {

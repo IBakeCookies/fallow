@@ -15,9 +15,9 @@
  * app could hold, and every 🪫 row starts from a FULL reservoir, exactly as
  * §8.7's fit assumes, so the run measures the estimator and not the model's
  * fresh-start approximation. §8.7's row filter still applies, and it discards
- * rows this generator made fresh: the light logger writes at most one 🪫 a day
- * and loses nothing, the heavy one writes ~1.7 and loses the rest — which is
- * why every light cell below is the pre-filter one and the heavy cells moved. The truth starts AT the defaults (r 0.7,
+ * rows this generator made fresh: both loggers lose the sessions under the notch
+ * line, and the heavy one, who writes ~1.7 🪫 a day, every row after a day's first.
+ * The truth starts AT the defaults (r 0.7,
  * α_cog 0.35, α_phys 0.3) and drifts θ(t) = θ₀·(1 + δ·s(t)) by the same share δ
  * on all three rates, so the ridge prior sits on the START of the drift: the
  * case in which a whole-history fit hides it best. The history is cut at its
@@ -28,13 +28,13 @@
  * per cell of shape × δ × volume; the row structure is the seed's, so the same
  * logger is re-rated under every drift.
  *
- * Figures below are read off THIS file's own run (2026-09-18). Every one of
+ * Figures below are read off THIS file's own run (2026-12-23). Every one of
  * them is printed by the run; none is computed by hand.
  *
  * SELF-CHECK, printed first and load-bearing (the phi-prequential-skill.probe.ts
  * convention). At δ = 0 and the heavy volume the whole-history fit recovers
- * r 0.7110 against 0.7 (1.6%), α_cog 0.3372 against 0.35 (3.7%) and α_phys
- * 0.3109 against 0.3 (3.6%), all inside the 10% the self-check asserts. If they
+ * r 0.7110 against 0.7 (1.6%), α_cog 0.3353 against 0.35 (4.2%) and α_phys
+ * 0.3102 against 0.3 (3.4%), all inside the 10% the self-check asserts. If they
  * miss, the generator and the fits disagree and every cell below is noise; they
  * are the only assertions here.
  *
@@ -44,32 +44,31 @@
  *
  *                   ceiling      linear          step
  *     light r          1.13    δ 0.25  95%   δ 0.10  83%
- *           α_cog      1.38    δ 0.10  98%   δ 0.10 100%
- *           α_phys     1.87    δ 0.50 100%   δ 0.25  98%
+ *           α_cog      1.21    δ 0.10 100%   δ 0.10 100%
+ *           α_phys     1.93    δ 0.50 100%   δ 0.25  95%
  *     heavy r          1.91    δ 0.10  93%   δ 0.10 100%
- *           α_cog      1.71    δ 0.10 100%   δ 0.10 100%
- *           α_phys     1.88    δ 0.25 100%   δ 0.10  60%
+ *           α_cog      1.61    δ 0.10 100%   δ 0.10 100%
+ *           α_phys     1.66    δ 0.25 100%   δ 0.10  75%
  *
  * A 10% drift is already visible on α_cog at both volumes and both shapes; the
  * last rate to surface is α_phys, at 50% under a light logger's linear ramp
- * (median z 5.10 against a 1.87 ceiling — δ 0.25 reads 1.76 and misses). The
+ * (median z 4.69 against a 1.93 ceiling — δ 0.25 reads 1.63 and misses). The
  * light logger is 102 ☕ / 158 🪫 over the year, the heavy one 417 ☕ / 628 🪫.
  *
  * The ceiling is not the ceiling of a calibrated z. If each half-fit's std
  * matched its own sampling spread, a stationary z would be |N(0,1)| at every
  * volume, whose median the run prints as its nominal 0.674. Measured, the
- * stationary median z reads r 0.30 / α_cog 0.45 / α_phys 0.73 light and
- * r 0.54 / α_cog 0.49 / α_phys 0.64 heavy: every cell is under the nominal, the
- * heavy ones nearest it (0.49–0.64) and light r and α_cog furthest under
- * (0.30, 0.45). The mechanism is the same ν₀ blend toward σ₀ that
- * §8.7 shares across the three fits — at the smaller n of a light half it
- * widens s past the fits' real spread, while the one ridge prior pulls both
- * halves toward the same point and narrows the numerator. z runs compressed at
- * light volume, and the 40-seed max inherits that compression, which is why the
- * light ceilings sit BELOW the heavy ones on r (1.13 against 1.91) and α_cog
- * (1.38 against 1.71). So volume does not buy a lower z ceiling; what it buys
- * is the z at a given δ — heavy/step α_cog reads 6.79 where light/step reads
- * 3.34 — which is what drops the smallest visible δ in the table above.
+ * stationary median z reads r 0.30 / α_cog 0.41 / α_phys 0.62 light and r 0.54 /
+ * α_cog 0.65 / α_phys 0.62 heavy: every cell is under the nominal, and light r
+ * and α_cog furthest under (0.30, 0.41). The mechanism is the same ν₀ blend
+ * toward σ₀ that §8.7 shares across the three fits — at the smaller n of a light
+ * half it widens s past the fits' real spread, while the one ridge prior pulls
+ * both halves toward the same point and narrows the numerator. z runs compressed
+ * at light volume, and the 40-seed max inherits that compression, which is why
+ * the light ceilings sit BELOW the heavy ones on r (1.13 against 1.91) and α_cog
+ * (1.21 against 1.61). So volume does not buy a lower z ceiling; what it buys is
+ * the z at a given δ — heavy/step α_cog reads 7.26 where light/step reads 3.02 —
+ * which is what drops the smallest visible δ in the table above.
  *
  * READING 2 — median |θ̂ − θ(day 365)| for the whole-history fit and for the
  * late half, printed as late ÷ whole. Under 1× is where halving the history
@@ -77,26 +76,26 @@
  *
  *     δ                 0.00   0.10   0.25   0.50   1.00
  *     light linear r    1.04×  0.60×  0.58×  0.46×  0.47×
- *                α_cog  1.11×  0.21×  0.33×  0.55×  0.49×
- *                α_phys 1.00×  0.94×  0.71×  0.51×  0.52×
+ *                α_cog  1.08×  0.27×  0.33×  0.53×  0.49×
+ *                α_phys 1.12×  1.01×  0.71×  0.52×  0.52×
  *           step   r    1.04×  0.25×  0.25×  0.06×  0.04×
- *                α_cog  1.11×  0.19×  0.16×  0.18×  0.14×
- *                α_phys 1.00×  0.45×  0.48×  0.06×  0.05×
+ *                α_cog  1.08×  0.16×  0.15×  0.19×  0.13×
+ *                α_phys 1.12×  0.45×  0.51×  0.07×  0.05×
  *     heavy linear r    1.05×  0.68×  0.54×  0.45×  0.46×
- *                α_cog  1.03×  0.23×  0.30×  0.50×  0.45×
- *                α_phys 0.98×  0.73×  0.69×  0.48×  0.49×
+ *                α_cog  1.02×  0.29×  0.31×  0.49×  0.45×
+ *                α_phys 0.98×  0.83×  0.70×  0.50×  0.50×
  *           step   r    1.05×  0.21×  0.11×  0.05×  0.06×
- *                α_cog  1.03×  0.15×  0.22×  0.14×  0.07×
- *                α_phys 0.98×  0.35×  0.43×  0.06×  0.05×
+ *                α_cog  1.02×  0.12×  0.23×  0.15×  0.08×
+ *                α_phys 0.98×  0.50×  0.48×  0.05×  0.05×
  *
- * The crossover is not at a positive drift: every one of the forty-eight δ > 0
- * cells is under 1×, and the δ = 0 column — the pure price of halving the mass,
- * with nothing to find — runs 0.98×–1.11×. The late half is never the worse of
- * the two once the drift is real, and the step shape, the best case for a
- * midpoint split, is where it runs furthest (0.04× on r at δ = 1 against the
- * linear ramp's 0.47× on the same rate and volume). The absolute errors under
- * those ratios are in rate units: at δ = 1, light/linear r reads 0.3802 for the
- * whole history against 0.1796 for the late half.
+ * The crossover is not at a positive drift: forty-seven of the forty-eight δ > 0
+ * cells are under 1× and the other reads 1.01×, and the δ = 0 column — the pure
+ * price of halving the mass, with nothing to find — runs 0.98×–1.12×. The late
+ * half is never clearly the worse of the two once the drift is real, and the step
+ * shape, the best case for a midpoint split, is where it runs furthest (0.04× on
+ * r at δ = 1 against the linear ramp's 0.47× on the same rate and volume). The
+ * absolute errors under those ratios are in rate units: at δ = 1, light/linear r
+ * reads 0.3802 for the whole history against 0.1796 for the late half.
  *
  * THE δ = 0 CONTROL. That ≈1× column is measured with the truth sitting exactly
  * on the ridge prior both halves shrink toward, which is the friendliest
@@ -105,29 +104,29 @@
  * either:
  *
  *                        r    α_cog   α_phys
- *     light ceiling   1.67     1.76     1.44
- *           median z  0.48     0.57     0.47
- *           whole   0.0049   0.0176   0.0052
- *           late    0.0117   0.0207   0.0048
- *           ratio    2.40×    1.18×    0.92×
- *     heavy ceiling   1.98     3.51     1.84
- *           median z  0.79     0.71     0.80
- *           whole   0.0098   0.0153   0.0034
- *           late    0.0094   0.0152   0.0043
- *           ratio    0.96×    0.99×    1.27×
+ *     light ceiling   1.67     1.65     1.48
+ *           median z  0.48     0.45     0.39
+ *           whole   0.0049   0.0183   0.0045
+ *           late    0.0117   0.0213   0.0055
+ *           ratio    2.40×    1.17×    1.22×
+ *     heavy ceiling   1.98     3.48     1.83
+ *           median z  0.79     0.64     0.71
+ *           whole   0.0098   0.0160   0.0028
+ *           late    0.0094   0.0165   0.0039
+ *           ratio    0.96×    1.03×    1.39×
  *
  * Halving does cost more than ≈1× on r and α_cog when the prior is wrong AND
- * the logger is light — 2.40× and 1.18× there, against 0.96× and 0.99× at the
+ * the logger is light — 2.40× and 1.17× there, against 0.96× and 1.03× at the
  * heavy volume, where the data outvotes the prior in each half on its own. So
  * on those two rates the crossover a light logger has to clear is not at δ ≈ 0
  * if their rates sit off the defaults, and reading 2's δ = 0 column understates
- * it. α_phys is the exception and inverts the contrast: 0.92× light against
- * 1.27× heavy, the only control cell where halving pays at the light volume.
+ * it. α_phys is the exception and costs at both volumes: 1.22× light and 1.39×
+ * heavy.
  *
- * The ceiling moves with WHERE the truth sits, too, and mostly upward: four of
- * the six cells above are higher than their on-prior twins (heavy α_cog 3.51
- * against 1.71, light r 1.67 against 1.13), the exceptions being both α_phys
- * cells (light 1.44 against 1.87, heavy 1.84 against 1.88). A ceiling measured at the defaults is therefore not a
+ * The ceiling moves with WHERE the truth sits, too, and mostly upward: five of
+ * the six cells above are higher than their on-prior twins (heavy α_cog 3.48
+ * against 1.61, light r 1.67 against 1.13), the exception being light α_phys
+ * (1.48 against 1.93). A ceiling measured at the defaults is therefore not a
  * ceiling for a user whose rates sit elsewhere, which is what the closing rule
  * below has to be read against.
  *
@@ -137,38 +136,38 @@
  * ratio:
  *
  *     δ                 0.00   0.10   0.25   0.50   1.00
- *     light linear      0.96×  1.45×  1.47×  1.31×  1.43×
- *           step        0.96×  0.99×  0.80×  2.78×  3.89×
- *     heavy linear      0.98×  1.48×  1.65×  1.38×  1.52×
- *           step        0.98×  1.20×  0.22×  3.36×  6.69×
+ *     light linear      0.98×  1.34×  1.44×  1.34×  1.44×
+ *           step        0.98×  0.87×  0.87×  2.70×  3.95×
+ *     heavy linear      0.99×  1.24×  1.61×  1.39×  1.51×
+ *           step        0.99×  1.78×  0.23×  3.11×  6.47×
  *
- * Crossing the conditioner costs 1.31×–1.65× on every linear cell at δ > 0 and
- * up to 6.69× on the step at δ = 1, where the whole-history r is an average of
+ * Crossing the conditioner costs 1.24×–1.61× on every linear cell at δ > 0 and
+ * up to 6.47× on the step at δ = 1, where the whole-history r is an average of
  * two regimes and α bends to absorb it. The third reason is therefore not a
  * theoretical worry: weighting α without weighting r is measurably worse than
  * weighting neither. At δ = 0.1 and 0.25 on the step both errors sit between
- * 0.0023 and 0.0102, and the four ratios there — 0.99× and 0.80× light, 1.20×
- * and 0.22× heavy — read as noise at those magnitudes rather than as a cost.
+ * 0.0025 and 0.0110, and the four ratios there — 0.87× and 0.87× light, 1.78×
+ * and 0.23× heavy — read as noise at those magnitudes rather than as a cost.
  *
  * WHAT WOULD FALSIFY WHAT. If the smallest visible δ had come out above 1.0 at
  * the light volume, a year of a real logger's ☕/🪫 rows could not see drift at
  * all and §5.2's first reason would stand on its own. If the δ = 0 columns of
  * reading 2 and of the control had both been far above 1×, halving the mass
  * would cost more than the bias it removes and §5.2's second reason would be
- * the binding one — instead only light r and α_cog are, so the second reason
- * binds on those two rates at the light volume and nowhere else. If reading 3's
+ * the binding one — instead only light r and α_cog and both α_phys cells of
+ * the control are, so the second reason binds there and nowhere else. If reading 3's
  * ratio had been ≈ 1×, weighting α alone would be safe and the three fits would
  * not need to be weighted together (§5.2).
  *
  * A probe, not a test. Every figure moves with the two ridge priors
- * (`DRAIN_PRIOR_STRENGTH`, `RECOVERY_PRIOR_STRENGTH`), the noise priors and
- * ν₀ that set the stds z divides by, the fit bounds, the 0–10 notch
- * quantization and the linear rating map, and with `DEFAULT_ENERGY_PARAMS`
- * themselves — the drifting arms' truth is drawn from them, so moving a default
- * moves the generator and the prior together. The ceiling is a MAX over 40
- * seeds, the noisiest statistic here: on-prior α_phys reads 1.87 light and 1.88
- * heavy, indistinguishable across a twelvefold difference in logging volume,
- * which is the estimator of the ceiling moving and not the ceiling.
+ * (`DRAIN_PRIOR_STRENGTH`, `RECOVERY_PRIOR_STRENGTH`), the noise priors and ν₀
+ * that set the stds z divides by, the fit bounds, the 0–10 notch quantization and
+ * the linear rating map, and with `DEFAULT_ENERGY_PARAMS` themselves — the
+ * drifting arms' truth is drawn from them, so moving a default moves the
+ * generator and the prior together. The ceiling is a MAX over 40 seeds, the
+ * noisiest statistic here: on-prior α_phys reads 1.93 light and 1.66 heavy, the
+ * opposite order to the other two rates, which is the estimator of the ceiling
+ * moving and not the ceiling.
  *
  * The rule for a user's own logs: revisit §5.2's deferral when their split
  * reading clears the ceiling at their volume AND the drift it implies is past

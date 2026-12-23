@@ -27,31 +27,31 @@
  *
  * THE POPULATION IS THE MODEL'S OWN PRIOR, drawn at 0.5× / 1× / 2× the width
  * σ₀/√λ each fit's band assumes and held inside that fit's bounds — at 1× the
- * draw is exactly the prior, where coverage is a property of the ESTIMATOR
- * rather than of a chosen spread. Skill is not: it reads how far the population
- * sits from the defaults, so the three arms are the reading and no single one of
- * them is. Every row is one the app could hold — 40 logged days a user, 1–3
- * chained sessions a day (so §8.7's fresh-start artifact is IN the data, which
- * is the point: what is graded is the app's fit on the rows the app holds). The
- * α walk therefore FITS on §8.7's filtered rows and SCORES on every row of the
- * held-out day, mid-day sessions included — the app's own asymmetry, a user
- * reading one α̂ against sessions it never fitted on. Demands on the ten slider notches, ratings noised at each fit's own σ₀ and
- * quantized to the stored 0–10 notches. 60 users for α and r, 40 × 12 finished
- * days for λ₀, seeded.
+ * draw is exactly the prior, where coverage is a property of the ESTIMATOR rather
+ * than of a chosen spread. Skill is not: it reads how far the population sits
+ * from the defaults, so the three arms are the reading and no single one of them
+ * is. Every row is one the app could hold — 40 logged days a user, 1–3 chained
+ * sessions a day (so §8.7's fresh-start artifact is IN the data, which is the
+ * point: what is graded is the app's fit on the rows the app holds). The α walk
+ * therefore FITS on §8.7's filtered rows and SCORES on every row of the held-out
+ * day, mid-day sessions included — the app's own asymmetry, a user reading one α̂
+ * against sessions it never fitted on. Demands on the ten slider notches, ratings
+ * noised at each fit's own σ₀ and quantized to the stored 0–10 notches. 60 users
+ * for α and r, 40 × 12 finished days for λ₀, seeded.
  *
- * Figures below are read off THIS file's own run (2026-09-18). Every one of them
+ * Figures below are read off THIS file's own run (2026-12-23). Every one of them
  * is printed by the run; the only arithmetic done on them here is reading a
  * drained fraction as a share of a 0–10 notch.
  *
  * SELF-CHECK, printed first and the only assertions: at n ≥ 30 the α walk's
- * prequential MAE reads 0.1077 against the σ₀ = 0.15 the ratings were noised at,
- * over 2424 held-out observations. Every `obs` count in this file is in
+ * prequential MAE reads 0.1078 against the σ₀ = 0.15 the ratings were noised at,
+ * over 1327 held-out observations. Every `obs` count in this file is in
  * OBSERVATIONS, which is not the number of logs: one 🪫 row is two observations,
  * its mind rating and its body one, and so is one ☕ pair. The `n` AXIS is each
- * fit's own `usedCount`, and for α that now counts DAYS (§8.7's row filter), so
- * a 40-day user cannot reach past the 30-44 bin — which is why α's table is
- * three columns shorter than r's. A Gaussian's MAE is 0.798σ and the 0–10 quantizer
- * pulls it below that, so the band is wide; miss it and the fit and the
+ * fit's own `usedCount`, and for α that counts DAYS with a row over §8.7's notch
+ * line, so a 40-day user cannot reach past the 30-44 bin — which is why α's table
+ * is three columns shorter than r's. A Gaussian's MAE is 0.798σ and the 0–10
+ * quantizer pulls it below that, so the band is wide; miss it and the fit and the
  * generator are not the same model.
  *
  * α (§8.7) at 1× the prior width — truth rms 0.2602 from the default, 13% of
@@ -59,26 +59,26 @@
  * are drained fractions, so 0.01 is a tenth of a 0–10 notch:
  *
  *     n            0      1      2    3-4    5-7    8-9  10-14  15-19  20-29  30-44
- *     fitted  0.1370 0.1340 0.1213 0.1230 0.1137 0.1113 0.1149 0.1112 0.1095 0.1077
- *     default 0.1370 0.1314 0.1394 0.1433 0.1392 0.1373 0.1451 0.1471 0.1415 0.1414
- *     Δ       0.0000 0.0026 -.0182 -.0204 -.0255 -.0260 -.0302 -.0359 -.0320 -.0337
- *     cover    80.5%  71.1%  70.9%  66.7%  69.6%  67.1%  66.0%  67.9%  69.1%  68.1%
- *     obs        246    256    230    472    714    484   1184   1206   2334   2424
+ *     fitted  0.1352 0.1286 0.1169 0.1213 0.1097 0.1095 0.1161 0.1083 0.1076 0.1078
+ *     default 0.1352 0.1314 0.1385 0.1429 0.1433 0.1339 0.1507 0.1404 0.1415 0.1414
+ *     Δ       0.0000 -.0028 -.0216 -.0216 -.0336 -.0244 -.0346 -.0321 -.0339 -.0337
+ *     cover    80.8%  70.2%  70.9%  68.6%  71.8%  69.9%  67.2%  70.3%  70.9%  69.7%
+ *     obs        292    285    258    542    806    559   1379   1370   2732   1327
  *
  * **The α fit predicts, and it is worth about a third of a notch.** The fitted
- * curve falls below the default one from n = 2 and settles ≈0.034 drained
+ * curve falls below the default one from n = 1 and settles ≈0.034 drained
  * fraction better — a third of one 0–10 rating notch, against ratings the user
  * enters in whole notches. It saturates by n ≈ 10–15 and buys nothing after.
  *
- * **The first day's sign is this sample's.** Δ reads +0.0095 at n = 1 at 0.5×
- * the prior width and +0.0026 at 1×, a fit worse than no fit.
+ * **The first day's sign is this sample's.** Δ reads +0.0063 at n = 1 at 0.5×
+ * the prior width, a fit worse than no fit, and −0.0028 at 1×.
  * `energy-fit-floor.probe.ts` reads ten times the users, finds that loss only
  * nearer the defaults, and holds whether to withhold a young fit.
  *
- * **α's band is calibrated.** Coverage sits between 65.9% and 73.4% at every
+ * **α's band is calibrated.** Coverage sits between 66.6% and 71.8% at every
  * n ≥ 1 in all three arms against 68.3% nominal, with no drift in n. Only n = 0
- * departs, and the direction is the prior's: 89.0% at 0.5× the prior width,
- * 80.5% at 1×, 72.0% at 2× — a user closer to the defaults than λ believes is
+ * departs, and the direction is the prior's: 88.7% at 0.5× the prior width,
+ * 80.8% at 1×, 71.9% at 2× — a user closer to the defaults than λ believes is
  * over-covered by a band that is all prior, and the excess is gone by the first
  * fit. That the ± is honest about SCATTER is not a contradiction of ROADMAP item
  * 43's finding that it cannot see the fresh-start DISPLACEMENT: this walk scores
@@ -138,12 +138,12 @@
  * the bins a real user reaches, that fit would have no measured skill and the
  * card that prints it would be printing nothing — none does past n = 3-4. If
  * skill had arrived only at 2× the prior width, it would be an artifact of
- * placing the population far from the defaults; α and r both show it at 0.5×
- * too, at an onset 60 users cannot place. If coverage had drifted with n, the ± would be
- * mis-specified in the way a band that ignores parameter uncertainty is; α's
+ * placing the population far from the defaults; α and r both show it at 0.5× too,
+ * at an onset 60 users cannot place. If coverage had drifted with n, the ± would
+ * be mis-specified in the way a band that ignores parameter uncertainty is; α's
  * does not move and r's converges from above. If the n = 0 column had departed
  * from nominal in the SAME direction at every spread, the prior width would be
- * simply wrong rather than a statement about distance; it runs 89.0% → 72.0% as
+ * simply wrong rather than a statement about distance; it runs 88.7% → 71.9% as
  * the population moves out. And if the two grades had agreed on λ₀ — high skill
  * with calibrated coverage — the fit would be the strongest of the three rather
  * than the one whose instrument this generator cannot exercise.

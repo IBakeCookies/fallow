@@ -33,11 +33,11 @@
  * pool that is too generous is priced by the hours the true day could not hold.
  *
  * SELF-CHECK, printed first and the only assertion: every α̂ below is the app's
- * only if the row each α fit keeps is the day's first session. On a fixture
- * logging every session it is, on all 297 cognitive and 249 physical days (157
- * and 66 of them with more than one row to order).
+ * only if the row each α fit keeps is the day's first over §8.7's notch line. On a
+ * fixture logging every session it is, on all 272 cognitive and 45 physical days
+ * (86 and 1 of them with more than one row to order).
  *
- * What arm A's seed sweep found (run 2026-09-24, seeds 42–53, today's
+ * What arm A's seed sweep found (run 2026-12-23, seeds 42–53, today's
  * constants): every one of those four-decimal Δ is smaller than the spread of
  * its own cell across seeds, so none of them carries a sign. Per point, the
  * range of the truth−4/6 Δ against the seed-42 cell the sentence above quotes:
@@ -45,33 +45,33 @@
  * very nearly 4/6, and it binds on 9 of 60 days); −0.0035 over 0.0044, positive
  * at 2 of 12 seeds; −0.0024 over 0.0129, positive at 6 of 12; +0.0116 over
  * 0.0403, ranging −0.0170 to +0.0232 and positive at 9 of 12. The derived−4/6
- * Δ moves further still — at α 0.7/0.45 it runs −0.0072 to +0.0084 (positive at
- * 4 of 12), and the +0.0204 headline at α 0.95/0.6 runs −0.0315 to +0.0467
- * (positive at 9 of 12). So "the control ranks the correct pool below 4/6" is
+ * Δ moves further still — at α 0.7/0.45 it runs −0.0069 to +0.0085 (positive at
+ * 6 of 12), and the +0.0203 headline at α 0.95/0.6 runs −0.0221 to +0.0331
+ * (positive at 8 of 12). So "the control ranks the correct pool below 4/6" is
  * one draw of a quantity centred near zero, not a property of the instrument,
  * and the one favourable point is not a favourable point either. The sweep
  * prints only seed 42's blocks, so it says nothing about how the binding counts
  * beside them move; what it decides is the Δ, and the Δ decides nothing.
  *
- * What arm D found (run 2026-09-24, seed 42, same four α pairs): planning under
- * 4/6 loses 1.757% of the objective on average against planning under the
- * truth, and the derived pool loses 0.784% — so the map roughly halves the cost
- * of the constants it would replace. The two are not uniformly ordered: 4/6
- * wins by 0.024 and 0.327 pp at the two points where it happens to be nearly
- * right (truth 4.00/5.97 h and 2.89/4.78 h) and loses by 1.081 and 3.165 pp as
- * the truth moves away from it. The asymmetry is the reading: α̂ comes back high
- * at every point, so the derived pool is 0.27–0.79 h SMALL, and an
- * under-declared pool leaves value unspent (worst day 1.452–10.227%) while an
- * over-declared one plots a day that cannot be worked (worst day 14.880–48.272%
- * once the truth moves off 4/6). The reference holds empirically as well as by
- * design: the best day is 0.000% at every point and under both pools, so the
- * greedy's inexactness never let a wrong pool score above the right one here.
- * It stays a reading about the estimator on a law it was given — arm B, the
- * loss when that law is false, still returns no derived pool at any point.
+ * What arm D found (run 2026-12-23, seed 42, same four α pairs): planning under
+ * 4/6 loses 1.757% of the objective on average against planning under the truth,
+ * and the derived pool loses 0.588% — so the map cuts the cost of the constants
+ * it would replace to about a third. The two are not uniformly ordered: 4/6 wins
+ * by 0.024 and 0.327 pp at the two points where it happens to be nearly right
+ * (truth 4.00/5.97 h and 2.89/4.78 h) and loses by 1.219 and 3.812 pp as the
+ * truth moves away from it. The asymmetry is the reading: α̂ comes back high at
+ * every point, so the derived pool is 0.06–0.78 h SMALL, and an under-declared
+ * pool leaves value unspent (worst day 1.452–10.227%) while an over-declared one
+ * plots a day that cannot be worked (worst day 14.880–48.272% once the truth
+ * moves off 4/6). The reference holds empirically as well as by design: the best
+ * day is 0.000% at every point and under both pools, so the greedy's inexactness
+ * never let a wrong pool score above the right one here. It stays a reading about
+ * the estimator on a law it was given — arm B, the loss when that law is false,
+ * still returns no derived pool at any point.
  *
- * What arm C found (run 2026-09-24, seed 42): sweeping the 🪫 opt-in rate from
- * 0.15 to 1.56 logs per day leaves α̂_cog wandering 0.5365–0.7013 with no
- * trend, and the derived cognitive pool 2.21–2.27 h where it is defined at all. It does
+ * What arm C found (run 2026-12-23, seed 42): sweeping the 🪫 opt-in rate from
+ * 0.15 to 1.56 logs per day leaves α̂_cog wandering 0.5375–0.7045 with no trend,
+ * and the derived cognitive pool 2.25–2.27 h where it is defined at all. It does
  * NOT reproduce the "α̂ drifts upward with the logging rate, so the pool shrinks
  * the more diligently you log" direction ROADMAP item 18 recorded on 2026-08-04
  * from an uncommitted variant; that direction is unsupported here. At three of
@@ -79,43 +79,40 @@
  * to answer — as it does at every point of arm B, which is therefore a reading
  * about the gate rather than about the pools it was built to sweep.
  *
- * What arm E found (run 2026-09-24, seeds 42–81, arm A's five α pairs at 60,
- * 150 and 365 days and at opt-in rates 0.4 and 1). The band the offer would
- * carry — the pool at α̂ + σ̂ and at α̂ − σ̂ — does NOT cover the pool a known α
- * maps to, and covers less the longer someone logs. Pooled over both
- * reservoirs, α̂ ± σ̂ holds the true α on 68.8%, 43.0% and 17.0% of fits at 60,
- * 150 and 365 days and the default rate, and on 54.5%, 26.5% and 11.5% for a
- * complete logger; the pool band follows at 62.2%, 39.8%, 15.8% and 52.5%,
- * 27.8%, 12.6%, against the 68.3% a 1σ band is worth. It is a displacement σ̂
- * tightens around, not scatter it prices — at 365 days the median α̂ sits above
- * α at every point and the median banded offer below the true pool — and it is
- * not r̂'s: fitted at the generator's own r, α's band holds 67.0%, 43.0%, 19.0%
- * and 58.3%, 37.0%, 12.3%. The same seeds started on full reservoirs, at that
- * r, split it. For a complete logger they hold 63.3%, 63.3% and 55.5%, so most
- * of it is the mornings the night did not refill; the cognitive fits there hold
- * 26–31 of 40 per point at 365 days — the control `drain-fit-day-first.probe.ts`
- * reads on its own generator — while the physical ones at low α still lose
- * coverage with volume (29, 18 and 12 of 40 at α 0.25), a remainder this arm
- * does not attribute. At the default rate full mornings fall to 74.3%, 67.8%
- * and 36.5%, and the cognitive fits carry the fall (4–10 of 40 per point at 365
- * days, the physical 18–27): there the earliest LOGGED row is often not the
- * day's first worked session, and the unlogged ones before it drained the
- * reservoir.
+ * What arm E found (run 2026-12-23, seeds 42–81, arm A's five α pairs at 60, 150
+ * and 365 days and at opt-in rates 0.4 and 1). The band the offer would carry —
+ * the pool at α̂ + σ̂ and at α̂ − σ̂ — does NOT cover the pool a known α maps to,
+ * and covers less the longer someone logs. Pooled over both reservoirs, α̂ ± σ̂
+ * holds the true α on 74.6%, 61.8% and 38.0% of fits at 60, 150 and 365 days and
+ * the default rate, and on 63.0%, 45.8% and 28.3% for a complete logger; the pool
+ * band follows at 64.1%, 54.5%, 33.4% and 60.6%, 42.9%, 27.7%, against the 68.3%
+ * a 1σ band is worth. It is a displacement σ̂ tightens around, not scatter it
+ * prices — at 365 days the median α̂ sits above α at every point and the median
+ * banded offer below the true pool — and it is not r̂'s: fitted at the
+ * generator's own r, α's band holds 74.9%, 63.3%, 42.0% and 70.5%, 55.3%, 30.8%.
+ * The same seeds started on full reservoirs, at that r, split it. For a complete
+ * logger they hold 71.5%, 74.5% and 66.5%, so the fall is the mornings the night
+ * did not refill; at 365 days the cognitive fits there hold 23–30 of 40 per point
+ * — the control `drain-fit-day-first.probe.ts` reads on its own generator — and
+ * the physical ones 23–29. At the default rate full mornings fall to 79.9%, 79.3%
+ * and 58.0%, and the cognitive fits carry the fall (7–17 of 40 per point at 365
+ * days, the physical 29–37): there the earliest LOGGED row is often not the day's
+ * first worked session, and the unlogged ones before it drained the reservoir.
  *
- * Spent as a withhold BESIDE the margin — no offer once α̂ − σ̂ is below the
- * gate — the posterior fires where the margin does not: of 382–390 offers per
- * volume and rate it would hold back 69, 35 and 19 at the default rate and 33,
- * 14 and 11 for a complete logger (α̂ − σ̂ past the pole itself on 10, all at 60
- * days and the default rate), and only ever at α up to 2.46 × the true pole. At
- * physical α 0.25, 1.36 × the pole, where there is no true pool and the margin
- * still offers on 25–33 of 40 seeds, it holds back 22 of 33 at 60 days and the
- * default rate but only 9 of 29 at 365 days and a complete logger, because σ̂
+ * Spent as a withhold BESIDE the margin — no offer once α̂ − σ̂ is below the gate
+ * — the posterior fires where the margin does not: of 361–374 offers per volume
+ * and rate it would hold back 96, 54 and 30 at the default rate and 41, 37 and 21
+ * for a complete logger (α̂ − σ̂ past the pole itself on 37 at 60 days and 2 at
+ * 150, all at the default rate), and only ever at α up to 3.27 × the true pole.
+ * At physical α 0.25, 1.36 × the pole, where there is no true pool and the margin
+ * still offers on 12–26 of 40 seeds, it holds back 23 of 26 at 60 days and the
+ * default rate but only 8 of 12 at 365 days and a complete logger, because σ̂
  * shrinks around the displaced α̂: the withhold thins out as the band stops
- * covering. Spent as a REPLACEMENT for the margin — offer wherever α̂ − σ̂
- * clears the pole — it would drop the 10 offers past the pole, and its gate
- * would admit 5, 12 and 16 fits the margin refuses at the default rate and 11,
- * 10 and 11 for a complete logger, 2, 10, 13 and 6, 9, 11 of them at that
- * α 0.25, where no offer is right. So the margin stays and no band ships. Whether a withhold beside the
+ * covering. Spent as a REPLACEMENT for the margin — offer wherever α̂ − σ̂ clears
+ * the pole — it would drop the offers past the pole, and its gate would admit 3,
+ * 18 and 33 fits the margin refuses at the default rate and 14, 23 and 31 for a
+ * complete logger, 0, 10, 20 and 8, 17, 27 of them at that α 0.25, where no offer
+ * is right. So the margin stays and no band ships. Whether a withhold beside the
  * margin is worth the offers it drops is a plan-value question — arm D's
  * instrument, not this arm's.
  *
