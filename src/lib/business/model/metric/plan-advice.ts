@@ -28,7 +28,7 @@ import {
 	type DailyQuadrant,
 	type SuggestedTask,
 } from '#lib/business/model/metric/calculation.ts';
-import { BLOCK_HOURS, importanceWeightOf } from '#lib/business/model/zenith.ts';
+import { BLOCK_HOURS, importanceWeightOf, type CapacityPools } from '#lib/business/model/zenith.ts';
 import { clampSwitchCost } from '#lib/business/utils/switch-cost.ts';
 
 /** One honest change to today's inputs (pools and switch cost are not levers). */
@@ -614,13 +614,13 @@ function calculateSwitchCostPrice(
 	};
 }
 
-// The allocator holds the plan to the pools, so a binding pool at its ceiling is
-// the only reading that says "full" (`calculateHumanCapacity` rounds to whole percent).
+// The allocator holds the plan to the pools, so above 0 h a binding pool at its ceiling
+// is the only reading that says "full" (`calculateHumanCapacity` rounds to whole percent).
 const POOL_FULL_PERCENT = 100;
 
 /**
  * Why this task got nothing, in the order a user can act: the cheapest single
- * removal that funds it, then the extra hour, then the pool that is full, then
+ * removal that funds it, then the extra hour, then the pool that stops it, then
  * the reading that nothing on offer reaches it. Reads only the candidates the
  * frontier already solved — the attribution costs no further solve.
  */
@@ -628,6 +628,7 @@ function attributeUnfunded(
 	target: SuggestedTask,
 	candidates: { lever: AdviceLever; metrics: DailyMetrics }[],
 	baseline: DailyMetrics,
+	pools: CapacityPools,
 ): UnfundedReason {
 	const funds = (metrics: DailyMetrics) =>
 		(metrics.suggestedTasks.find((task) => task.id === target.id)?.suggestedHours ?? 0) > 0;
@@ -654,6 +655,20 @@ function attributeUnfunded(
 		return {
 			kind: 'budget',
 			hours: wider.lever.hours,
+		};
+
+	// Before the binding pool: a 0 h pool reads 0%, never full, and no plan can
+	// fund a task that draws on it.
+	if (pools.cognitiveHours <= 0 && target.mentalDifficulty > 0)
+		return {
+			kind: 'pool',
+			limitType: 'cognitive',
+		};
+
+	if (pools.physicalHours <= 0 && target.physicalDifficulty > 0)
+		return {
+			kind: 'pool',
+			limitType: 'physical',
 		};
 
 	const { limitType, percent } = baseline.humanCapacity;
@@ -715,7 +730,7 @@ export function suggestPlanAdjustments(
 				taskId: task.id,
 				title: task.title,
 				pinned: isPinned(task),
-				reason: attributeUnfunded(task, candidates, baseline),
+				reason: attributeUnfunded(task, candidates, baseline, input.pools),
 			})),
 		budgetMarginal: calculateBudgetMarginal(input, baseline),
 		switchCostPrice: calculateSwitchCostPrice(input, baseline),

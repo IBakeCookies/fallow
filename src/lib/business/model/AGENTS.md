@@ -594,9 +594,9 @@ first match wins.
 - **budget** — the `set-budget` candidate above today's budget. NOT
   `budgetMarginal`, whose block is open-scoped: two branches of one sentence on
   two scopes read as a contradiction.
-- **pool** — `baseline.humanCapacity` at `POOL_FULL_PERCENT` on a pool the task
-  draws on. No solve at all, and no prescription: the pools are measurements of
-  the user.
+- **pool** — a 0 h pool the task draws on (it reads 0%, never full), else
+  `baseline.humanCapacity` at `POOL_FULL_PERCENT` on one it draws on. No solve,
+  and no prescription: the pools are measurements of the user.
 - **none** — nothing on offer reaches it.
 
 One reason, never every reason that applies: a task with three of them has told

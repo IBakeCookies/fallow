@@ -641,7 +641,8 @@ describe('suggestPlanAdjustments', () => {
 	/**
 	 * Days lifted from `plan-advice.probe.ts`'s seeded 600 and kept by value, one
 	 * per branch: the sweep reaches configurations — a pool at its ceiling, a task
-	 * no lever moves — that no hand-built fixture landed on.
+	 * no lever moves — that no hand-built fixture landed on. The 0 h days are
+	 * hand-built: the sweep draws no pool below 0.5 h.
 	 */
 	const seededDay = (
 		sliders: [number, number, number][],
@@ -798,6 +799,59 @@ describe('suggestPlanAdjustments', () => {
 				limitType: 'physical',
 			});
 		});
+
+		/* A task that draws on a pool declared at 0 h is told that pool is the
+		   reason, whatever the other pool reads. */
+		it('names the 0 h pool a task draws on, not the full one beside it', () => {
+			const advice = suggestPlanAdjustments(
+				seededDay(
+					[
+						[0, 10, 5],
+						[8, 3, 5],
+					],
+					8,
+					0.25,
+					{
+						cognitiveHours: 0,
+						physicalHours: 1,
+					},
+				),
+			);
+
+			expect(reasonFor(advice, 2)).toEqual({
+				kind: 'pool',
+				limitType: 'cognitive',
+			});
+		});
+
+		it.each([
+			{
+				limitType: 'cognitive',
+				sliders: [8, 0, 5] as [number, number, number],
+				pools: {
+					cognitiveHours: 0,
+					physicalHours: 4,
+				},
+			},
+			{
+				limitType: 'physical',
+				sliders: [0, 8, 5] as [number, number, number],
+				pools: {
+					cognitiveHours: 4,
+					physicalHours: 0,
+				},
+			},
+		])(
+			'names the 0 h $limitType pool when the day has no other task',
+			({ limitType, sliders, pools }) => {
+				const advice = suggestPlanAdjustments(seededDay([sliders], 8, 0.25, pools));
+
+				expect(reasonFor(advice, 1)).toEqual({
+					kind: 'pool',
+					limitType,
+				});
+			},
+		);
 
 		// 45 minutes for six tasks, with both pools far from full: nothing on offer
 		// reaches t5, and there is no pool to blame for it either.
