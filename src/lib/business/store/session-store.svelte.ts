@@ -60,6 +60,7 @@ import {
 	createDebouncedWrite,
 	type DebouncedWrite,
 } from '#lib/business/store/debounced-write.svelte.ts';
+import { ObservationLog } from '#lib/business/store/observation-log.svelte.ts';
 import type {
 	StorageReporter,
 	StorageStatusStore,
@@ -166,7 +167,7 @@ export class SessionStore {
 	#isLoading = $state(true);
 	#yesterdaySession = $state<DailySession | null>(null);
 	#routines = $state<SavedRoutine[]>([]);
-	#flowObservations = $state<Persisted<FlowObservationRecord>[]>([]);
+	#flow!: ObservationLog<FlowObservationRecord>;
 	// `$state` but not a SvelteMap: it is replaced wholesale when the read lands and
 	// never mutated, so tracking the reference is the whole of it. Tracking it at all
 	// matters because the banner's Retry lands a second read behind a form that is
@@ -304,7 +305,7 @@ export class SessionStore {
 	});
 
 	// business/model/AGENTS.md, "A plan for day D is fitted from logs dated strictly BEFORE D".
-	#constantsFit = $derived(fitFrom(this.#flowObservations, this.#selectedDate));
+	#constantsFit = $derived(fitFrom(this.#flow.records, this.#selectedDate));
 
 	/** Logged but not yet counted — dated on or after the planned day. Both ⚡ lines
 	 *  on /analytics say so rather than printing a total the fit did not use. */
@@ -323,6 +324,13 @@ export class SessionStore {
 		// A failed read leaves #loadedDate null, which blocks the auto-save guard
 		// forever — so this store is one the banner's retry has to cover.
 		this.#reporter = status.register('session', () => this.retryLoad());
+
+		this.#flow = new ObservationLog('flow', this.#reporter, {
+			read: () => this.#readFlowObservations(),
+			delete: flowObservationRepository.$deleteFlowObservation,
+			restore: flowObservationRepository.$restoreFlowObservation,
+			deleteAll: flowObservationRepository.$deleteAllFlowObservations,
+		});
 
 		this.#autoSave = createDebouncedWrite(
 			async (session) => {
@@ -552,7 +560,7 @@ export class SessionStore {
 			const prefills = this.#readHistoryPrefills();
 
 			this.#routines = await this.#readRoutines();
-			this.#flowObservations = await this.#readFlowObservations();
+			this.#flow.records = await this.#readFlowObservations();
 			await prefills;
 			await this.#loadSession(this.#selectedDate);
 		} catch (e) {
@@ -935,7 +943,7 @@ export class SessionStore {
 		return this.#routines;
 	}
 	get flowObservations() {
-		return this.#flowObservations;
+		return this.#flow.records;
 	}
 	get pools() {
 		return this.#pools;
@@ -1443,7 +1451,7 @@ export class SessionStore {
 	/** One task's ⚡ measurement for a day, or undefined. One per (task, date) by
 	 *  construction — `$createOrUpdateFlowObservation` upserts on that key. */
 	#flowLogFor(taskId: number, date: string) {
-		return this.#flowObservations.find((o) => o.taskId === taskId && o.date === date);
+		return this.#flow.records.find((o) => o.taskId === taskId && o.date === date);
 	}
 
 	/**
@@ -1463,7 +1471,7 @@ export class SessionStore {
 		// eslint-disable-next-line svelte/prefer-svelte-reactivity -- derived, never mutated
 		const byTask = new Map<number, number>();
 
-		for (const log of this.#flowObservations) {
+		for (const log of this.#flow.records) {
 			if (log.date !== date) continue;
 
 			byTask.set(log.taskId, Math.round(log.phiHours * 60));
@@ -1515,8 +1523,8 @@ export class SessionStore {
 			beta: mapEnjoyability(task.enjoyment),
 		};
 
-		try {
-			await flowObservationRepository.$createOrUpdateFlowObservation({
+		await this.#flow.write(() =>
+			flowObservationRepository.$createOrUpdateFlowObservation({
 				date,
 				taskId: id,
 				taskTitle: measured.taskTitle,
@@ -1525,15 +1533,8 @@ export class SessionStore {
 				E: measured.E,
 				beta: measured.beta,
 				phiHours: minutes / 60,
-			});
-
-			// The re-read IS the badge: it lands only once the write did, so the row
-			// never shows success for a failed persist.
-			this.#flowObservations = await this.#readFlowObservations();
-		} catch (e) {
-			logError('Failed to save flow observation', e);
-			this.#reporter.report('save-failed');
-		}
+			}),
+		);
 	}
 
 	// Correct one measurement by its RECORD rather than by its row (2026-08-10). The
@@ -1546,65 +1547,18 @@ export class SessionStore {
 	// the list read it, where the upsert's not-found branch would re-insert it with a
 	// fresh stamp. `$updateFlowObservation` no-ops instead.
 	async editFlowLog(recordId: number, minutes: number) {
-		try {
-			await flowObservationRepository.$updateFlowObservation(recordId, {
+		await this.#flow.write(() =>
+			flowObservationRepository.$updateFlowObservation(recordId, {
 				phiHours: minutes / 60,
-			});
-
-			this.#flowObservations = await this.#readFlowObservations();
-		} catch (e) {
-			logError('Failed to save flow observation', e);
-			this.#reporter.report('save-failed');
-		}
+			}),
+		);
 	}
 
-	// Remove one measured data point; the constants refit automatically since
+	// Remove one measured data point, undoably; the constants refit automatically since
 	// they are derived from the observations, and so does the ⚡ badge of whatever
 	// day it belonged to.
-	//
-	// Hands back the way to put it back, as `removeTask` does: the list's ✕ drops the
-	// measurement at once and offers an undo for as long as its toast lives
-	// (`removeLogWithUndo`). A closure, because only the store knows what restoring
-	// means — the whole record under the id and stamp it was dropped with, a re-log
-	// being a second measurement rather than the same one.
-	//
-	// Nothing to offer back in two cases, and `undefined` says so for both: a record
-	// this store does not hold (a second click on a ✕ whose row is already gone, which
-	// must not delete blind either), and a delete that failed — the record is still
-	// there, and the banner already says the write did not land.
 	async deleteFlowLog(id: number): Promise<Undo | undefined> {
-		const dropped = this.#flowObservations.find((observation) => observation.id === id);
-
-		if (!dropped) return undefined;
-
-		// Snapshotted before the delete, for the reason every write out of a store's
-		// state is: what reaches IndexedDB must be a plain record, not a proxy.
-		const record = $state.snapshot(dropped);
-
-		try {
-			await flowObservationRepository.$deleteFlowObservation(id);
-
-			this.#flowObservations = this.#flowObservations.filter(
-				(observation) => observation.id !== id,
-			);
-		} catch (e) {
-			logError('Failed to delete flow observation', e);
-			this.#reporter.report('save-failed');
-
-			return undefined;
-		}
-
-		return () => this.#restoreFlowLog(record);
-	}
-
-	async #restoreFlowLog(record: Persisted<FlowObservationRecord>) {
-		try {
-			await flowObservationRepository.$restoreFlowObservation(record);
-			this.#flowObservations = await this.#readFlowObservations();
-		} catch (e) {
-			logError('Failed to restore flow observation', e);
-			this.#reporter.report('save-failed');
-		}
+		return this.#flow.drop(id);
 	}
 
 	// Drop the ⚡ measurement a row is showing. The same delete as above, addressed
@@ -1625,13 +1579,7 @@ export class SessionStore {
 
 	// Delete all measured data points → model reverts to the article defaults.
 	async resetFlowLogs() {
-		try {
-			await flowObservationRepository.$deleteAllFlowObservations();
-			this.#flowObservations = [];
-		} catch (e) {
-			logError('Failed to reset flow observations', e);
-			this.#reporter.report('save-failed');
-		}
+		await this.#flow.reset();
 	}
 
 	/**

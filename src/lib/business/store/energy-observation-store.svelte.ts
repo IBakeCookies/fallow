@@ -18,6 +18,7 @@ import {
 	sanitizeRestObservations,
 } from '#lib/business/model/persisted.ts';
 import { applyCausalWindow } from '#lib/business/model/causal-window.ts';
+import { ObservationLog } from '#lib/business/store/observation-log.svelte.ts';
 import type {
 	StorageReporter,
 	StorageStatusStore,
@@ -50,8 +51,8 @@ export type ReadLoadedDay = () => { date: string | null; tasks: Task[] };
  * can leak between SSR requests.
  */
 export class EnergyObservationStore {
-	#drainObservations = $state<Persisted<DrainObservationRecord>[]>([]);
-	#restObservations = $state<Persisted<RestObservationRecord>[]>([]);
+	#drain!: ObservationLog<DrainObservationRecord>;
+	#rest!: ObservationLog<RestObservationRecord>;
 	/** Whether the first read is still in flight — see the getter. */
 	#isLoading = $state(true);
 
@@ -61,6 +62,20 @@ export class EnergyObservationStore {
 	constructor(readDay: ReadLoadedDay, status: StorageStatusStore) {
 		this.#readDay = readDay;
 		this.#reporter = status.register('energyObservations', () => this.retryLoad());
+
+		this.#drain = new ObservationLog('drain', this.#reporter, {
+			read: () => this.#readDrain(),
+			delete: drainObservationRepository.$deleteDrainObservation,
+			restore: drainObservationRepository.$restoreDrainObservation,
+			deleteAll: drainObservationRepository.$deleteAllDrainObservations,
+		});
+
+		this.#rest = new ObservationLog('rest', this.#reporter, {
+			read: () => this.#readRest(),
+			delete: restObservationRepository.$deleteRestObservation,
+			restore: restObservationRepository.$restoreRestObservation,
+			deleteAll: restObservationRepository.$deleteAllRestObservations,
+		});
 
 		// No `initializeStorage()` here: the localStorage migration it runs writes
 		// only sessions and the energy params, never these two stores, so this read
@@ -88,8 +103,8 @@ export class EnergyObservationStore {
 			// load-failed banner. Independent stores, so they read in parallel.
 			const [drain, rest] = await Promise.all([this.#readDrain(), this.#readRest()]);
 
-			this.#drainObservations = drain;
-			this.#restObservations = rest;
+			this.#drain.records = drain;
+			this.#rest.records = rest;
 			// Both logs are readable again, so this store's own failure is over —
 			// which nothing else can say for it, and nothing else may say for it.
 			this.#reporter.clearLoadFailure();
@@ -122,7 +137,7 @@ export class EnergyObservationStore {
 	}
 
 	get drainObservations() {
-		return this.#drainObservations;
+		return this.#drain.records;
 	}
 
 	/**
@@ -144,7 +159,7 @@ export class EnergyObservationStore {
 		// eslint-disable-next-line svelte/prefer-svelte-reactivity -- derived, never mutated
 		const byTask = new Map<number, Persisted<DrainObservationRecord>[]>();
 
-		for (const log of this.#drainObservations) {
+		for (const log of this.#drain.records) {
 			if (log.date !== date) continue;
 
 			const logs = byTask.get(log.taskId);
@@ -158,18 +173,18 @@ export class EnergyObservationStore {
 
 	// What the identity fits defer: windowed at the live clock's today, never the
 	// loaded day (business/AGENTS.md, "Being a today-only instrument…").
-	#drainWindow = $derived(applyCausalWindow(this.#drainObservations, liveToday.value));
+	#drainWindow = $derived(applyCausalWindow(this.#drain.records, liveToday.value));
 	get pendingDrainLogCount() {
 		return this.#drainWindow.pendingCount;
 	}
 
-	#restWindow = $derived(applyCausalWindow(this.#restObservations, liveToday.value));
+	#restWindow = $derived(applyCausalWindow(this.#rest.records, liveToday.value));
 	get pendingRestLogCount() {
 		return this.#restWindow.pendingCount;
 	}
 
 	get restObservations() {
-		return this.#restObservations;
+		return this.#rest.records;
 	}
 
 	// ----- Drain observations (energy-model α calibration) -----
@@ -195,8 +210,8 @@ export class EnergyObservationStore {
 		// raise the banner.
 		if (!date || date > liveToday.value || !task) return;
 
-		try {
-			await drainObservationRepository.$createDrainObservation({
+		await this.#drain.write(() =>
+			drainObservationRepository.$createDrainObservation({
 				date,
 				taskId: id,
 				taskTitle: task.title,
@@ -205,13 +220,8 @@ export class EnergyObservationStore {
 				physicalDemand: task.physicalDifficulty / 10,
 				mindDrain,
 				bodyDrain,
-			});
-
-			this.#drainObservations = await this.#readDrain();
-		} catch (e) {
-			logError('Failed to save drain observation', e);
-			this.#reporter.report('save-failed');
-		}
+			}),
+		);
 	}
 
 	// Correct one already-logged session in place. Separate from logDrain
@@ -227,69 +237,25 @@ export class EnergyObservationStore {
 	// correction addressable by record id alone — the analytics history corrects a
 	// rating whose task no day in view holds, or that no day holds at all.
 	async editDrainLog(recordId: number, hours: number, mind: number, body: number) {
-		try {
-			await drainObservationRepository.$updateDrainObservation(recordId, {
+		await this.#drain.write(() =>
+			drainObservationRepository.$updateDrainObservation(recordId, {
 				hours,
 				mindDrain: mind,
 				bodyDrain: body,
-			});
-
-			this.#drainObservations = await this.#readDrain();
-		} catch (e) {
-			logError('Failed to save drain observation', e);
-			this.#reporter.report('save-failed');
-		}
+			}),
+		);
 	}
 
-	// Remove one drain rating; any fitted α values are derived from the
+	// Remove one drain rating, undoably; any fitted α values are derived from the
 	// observations, so consumers refit automatically.
-	//
-	// Hands back the way to put it back, on the contract `deleteFlowLog` documents:
-	// the whole record under its own id and stamp, `undefined` when there is nothing
-	// to offer back. A re-log would be a second session for §8.7 to fit α against.
 	async deleteDrainLog(id: number): Promise<Undo | undefined> {
-		const dropped = this.#drainObservations.find((observation) => observation.id === id);
-
-		if (!dropped) return undefined;
-
-		const record = $state.snapshot(dropped);
-
-		try {
-			await drainObservationRepository.$deleteDrainObservation(id);
-
-			this.#drainObservations = this.#drainObservations.filter(
-				(observation) => observation.id !== id,
-			);
-		} catch (e) {
-			logError('Failed to delete drain observation', e);
-			this.#reporter.report('save-failed');
-
-			return undefined;
-		}
-
-		return () => this.#restoreDrainLog(record);
-	}
-
-	async #restoreDrainLog(record: Persisted<DrainObservationRecord>) {
-		try {
-			await drainObservationRepository.$restoreDrainObservation(record);
-			this.#drainObservations = await this.#readDrain();
-		} catch (e) {
-			logError('Failed to restore drain observation', e);
-			this.#reporter.report('save-failed');
-		}
+		return this.#drain.drop(id);
 	}
 
 	// Delete all drain ratings → the energy model's drain calibration reverts
 	// to whatever the lab parameters say.
 	async resetDrainLogs() {
-		try {
-			await drainObservationRepository.$deleteAllDrainObservations();
-			this.#drainObservations = [];
-		} catch (e) {
-			logError('Failed to reset drain observations', e);
-			this.#reporter.report('save-failed');
-		}
+		await this.#drain.reset();
 	}
 
 	// ----- Rest observations (energy-model recovery calibration) -----
@@ -305,21 +271,16 @@ export class EnergyObservationStore {
 		bodyBefore: number,
 		bodyAfter: number,
 	) {
-		try {
-			await restObservationRepository.$createRestObservation({
+		await this.#rest.write(() =>
+			restObservationRepository.$createRestObservation({
 				date: liveToday.value,
 				hours,
 				mindBefore,
 				mindAfter,
 				bodyBefore,
 				bodyAfter,
-			});
-
-			this.#restObservations = await this.#readRest();
-		} catch (e) {
-			logError('Failed to save rest observation', e);
-			this.#reporter.report('save-failed');
-		}
+			}),
+		);
 	}
 
 	// Correct one already-logged break in place, for the reason editDrainLog is not a
@@ -337,62 +298,19 @@ export class EnergyObservationStore {
 			bodyAfter: number;
 		},
 	) {
-		try {
-			await restObservationRepository.$updateRestObservation(recordId, entry);
-
-			this.#restObservations = await this.#readRest();
-		} catch (e) {
-			logError('Failed to save rest observation', e);
-			this.#reporter.report('save-failed');
-		}
+		await this.#rest.write(() => restObservationRepository.$updateRestObservation(recordId, entry));
 	}
 
-	// Remove one rest pair; the fitted recovery rate is derived from the
-	// observations, so consumers refit automatically. Undoable on the same contract as
-	// the two above — a re-log would be a second recovery for §8.9's r.
+	// Remove one rest pair, undoably; the fitted recovery rate is derived from the
+	// observations, so consumers refit automatically.
 	async deleteRestLog(id: number): Promise<Undo | undefined> {
-		const dropped = this.#restObservations.find((observation) => observation.id === id);
-
-		if (!dropped) return undefined;
-
-		const record = $state.snapshot(dropped);
-
-		try {
-			await restObservationRepository.$deleteRestObservation(id);
-
-			this.#restObservations = this.#restObservations.filter(
-				(observation) => observation.id !== id,
-			);
-		} catch (e) {
-			logError('Failed to delete rest observation', e);
-			this.#reporter.report('save-failed');
-
-			return undefined;
-		}
-
-		return () => this.#restoreRestLog(record);
-	}
-
-	async #restoreRestLog(record: Persisted<RestObservationRecord>) {
-		try {
-			await restObservationRepository.$restoreRestObservation(record);
-			this.#restObservations = await this.#readRest();
-		} catch (e) {
-			logError('Failed to restore rest observation', e);
-			this.#reporter.report('save-failed');
-		}
+		return this.#rest.drop(id);
 	}
 
 	// Delete all rest pairs → the energy model's recovery calibration reverts
 	// to whatever the lab parameters say.
 	async resetRestLogs() {
-		try {
-			await restObservationRepository.$deleteAllRestObservations();
-			this.#restObservations = [];
-		} catch (e) {
-			logError('Failed to reset rest observations', e);
-			this.#reporter.report('save-failed');
-		}
+		await this.#rest.reset();
 	}
 }
 
