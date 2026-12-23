@@ -6,6 +6,7 @@ import {
 	openTaskForm,
 	setSlider,
 	taskRow,
+	timeBudgetBar,
 } from './helpers';
 
 /* The whole path only exists in a browser: a stored day, the title memory the
@@ -72,15 +73,9 @@ async function seedRatedPastDay(page: Page) {
 async function openRankedForm(page: Page) {
 	await page.goto('/');
 
-	// The app's own boot has to have opened the database: a bare `indexedDB.open`
-	// against a name that does not exist yet creates one with no `sessions` store
-	// in it, and the seed below would write into the wrong schema.
-	await expect(
-		page.getByRole('button', {
-			name: 'Add task',
-			exact: true,
-		}),
-	).toBeVisible();
+	// Seeded once the app's boot has opened the database — see `carry-unfinished.e2e.ts`.
+	// The server renders `Add task`, so seeing it says nothing about the boot.
+	await expect(timeBudgetBar(page)).toHaveAttribute('open', '');
 
 	await seedRatedPastDay(page);
 	await page.reload();
