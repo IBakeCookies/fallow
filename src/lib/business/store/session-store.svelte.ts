@@ -182,7 +182,7 @@ export class SessionStore {
 	// viewed one cannot key its freshness off that day's inputs — today → tomorrow
 	// (edit it) → today reads identically — so it keys off the count for the day it
 	// describes (`readDeferDestination`, ROADMAP item 21). Per date and not one
-	// counter: today's own auto-save withdrew a reading it cannot have affected.
+	// counter: today's own auto-save withdrew what tomorrow holds, which it cannot move.
 	#writeGenerations = new SvelteMap<string, number>();
 
 	// Session writes landed on a day already past. One counter and not a per-date
@@ -257,7 +257,7 @@ export class SessionStore {
 	}
 
 	// What a day with no hours of its own opens on (ROADMAP item 16). Derived
-	// rather than assigned at load, so every later day answers from the one boot
+	// rather than assigned at load, so every later day answers from the one held
 	// fold. A past day gets nothing: a day the user did not plan has no budget, and
 	// filling one in would be a claim about their history.
 	#prefilledHours = $derived(
@@ -667,6 +667,9 @@ export class SessionStore {
 		// tomorrow under a banner saying the numbers are not theirs.
 		if (this.#isShowingDemo) return null;
 
+		// As the moves do, or the tile prints hours the defer would not write.
+		this.#hearPendingEdit();
+
 		try {
 			const destination = await this.#readDestination(this.#deferDestinationDate);
 
@@ -704,12 +707,14 @@ export class SessionStore {
 			.catch((e) => logError('Failed to load history prefills', e));
 	}
 
-	// The carry-over is a boot read, and a day created or followed opens on it, so an
+	// Both prefills are boot reads, and a day created or followed opens on them, so an
 	// answer older than a day saved or read since would be shown there. Bounded at
 	// today as the boot read is. Untracked: a flush runs this inside the day effect.
 	#hearConstraints(session: DailySession) {
 		untrack(() => {
 			if (session.date > this.#today) return;
+
+			this.#budgetHistory = summarizeBudgetHistory([session], this.#budgetHistory);
 
 			this.#declaredConstraints = summarizeDeclaredConstraints(
 				[session],
@@ -718,8 +723,8 @@ export class SessionStore {
 		});
 	}
 
-	// Before a move: tomorrow opens on a pool or switch cost still inside the debounce,
-	// too. With no edit pending the day ranks as it was last saved and not as now, or a
+	// Before a move: tomorrow opens on hours, pools or a switch cost still inside the
+	// debounce, too. With no edit pending the day ranks as it was last saved and not as now, or a
 	// move out of it would outrank what another tab has declared there since.
 	#hearPendingEdit() {
 		this.#hearConstraints({
@@ -879,6 +884,10 @@ export class SessionStore {
 	get deferDestinationDate() {
 		return this.#deferDestinationDate;
 	}
+	/** The hours that day opens on while it has no record. */
+	get deferDestinationHours() {
+		return prefillBudgetFor(this.#budgetHistory, this.#deferDestinationDate);
+	}
 	/** How many session records have been written for `date` — the freshness key for
 	 *  a reading about a day other than the viewed one (`readDeferDestination`). */
 	writeGenerationFor(date: string): number {
@@ -887,8 +896,8 @@ export class SessionStore {
 	/** What a reading ABOUT `date` is held fresh under, for the two stores that hold
 	 *  one (AGENTS.md R3). It cannot be a fingerprint over the VIEWED day's inputs:
 	 *  today → tomorrow (edit it) → today reads identically while the day the reading
-	 *  describes has moved. Keyed on the subject day's write count instead, so the
-	 *  viewed day's own auto-save cannot change what the reading says. */
+	 *  describes has moved. Keyed on the subject day's write count instead, which is
+	 *  every part of it but the hours of a day with no record (`deferDestinationHours`). */
 	destinationKeyFor(date: string): string {
 		return `${date}#${this.writeGenerationFor(date)}`;
 	}

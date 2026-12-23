@@ -63,4 +63,20 @@ describe('prefillBudgetFor', () => {
 
 		expect(prefillFrom(history, addDays(MONDAY, 7))).toBe(4);
 	});
+
+	// The auto-save writes one day many times: appending each write would read 6
+	// here, and forgetting the other week would read 8.
+	it('counts a day saved again once, at what it last said', () => {
+		const held = summarizeBudgetHistory([session(MONDAY, 6), session(addDays(MONDAY, -7), 4)]);
+		const history = summarizeBudgetHistory([session(MONDAY, 8)], held);
+
+		expect(prefillBudgetFor(history, addDays(MONDAY, 7))).toBe(4);
+	});
+
+	it('stops counting a day whose hours were taken back to zero', () => {
+		const held = summarizeBudgetHistory([session(MONDAY, 2), session(addDays(MONDAY, -7), 6)]);
+		const history = summarizeBudgetHistory([session(MONDAY, 0)], held);
+
+		expect(prefillBudgetFor(history, addDays(MONDAY, 7))).toBe(6);
+	});
 });

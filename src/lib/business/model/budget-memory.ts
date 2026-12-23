@@ -16,12 +16,9 @@
 import type { DailySession } from '#lib/data/type/index.ts';
 import { fromISO } from '#lib/business/utils/date.ts';
 
-export interface BudgetHistory {
-	/** Keyed by `Date#getDay`, over the days that declared a budget. */
-	medianByWeekday: Map<number, number>;
-	/** Over all of them — the answer for a weekday with no history of its own. */
-	median: number;
-}
+/** The hours each budgeted day ran with, by its date: a day saved again since the
+ *  boot read replaces what it said, where a list of hours would count it twice. */
+export type BudgetHistory = ReadonlyMap<string, number>;
 
 /**
  * The lower of the two middles on an even count, so the answer is always a
@@ -33,29 +30,27 @@ function median(hours: number[]): number {
 	return [...hours].sort((a, b) => a - b)[Math.ceil(hours.length / 2) - 1];
 }
 
-export function summarizeBudgetHistory(sessions: DailySession[]): BudgetHistory {
-	const hoursByWeekday = new Map<number, number[]>();
-	const all: number[] = [];
+/** @param held what an earlier fold answered, for days saved since it ran. */
+export function summarizeBudgetHistory(
+	sessions: Pick<DailySession, 'date' | 'availableHours'>[],
+	held: BudgetHistory = new Map(),
+): BudgetHistory {
+	const hoursByDate = new Map(held);
 
-	for (const session of sessions) {
-		if (session.availableHours <= 0) continue;
-
-		const weekday = fromISO(session.date).getDay();
-		const hours = hoursByWeekday.get(weekday) ?? [];
-
-		hours.push(session.availableHours);
-		hoursByWeekday.set(weekday, hours);
-		all.push(session.availableHours);
+	for (const { date, availableHours } of sessions) {
+		if (availableHours > 0) hoursByDate.set(date, availableHours);
+		else hoursByDate.delete(date);
 	}
 
-	return {
-		medianByWeekday: new Map(
-			[...hoursByWeekday].map(([weekday, hours]) => [weekday, median(hours)]),
-		),
-		median: median(all),
-	};
+	return hoursByDate;
 }
 
+/** The weekday's own median, or the overall one for a weekday with no history. */
 export function prefillBudgetFor(history: BudgetHistory, date: string): number {
-	return history.medianByWeekday.get(fromISO(date).getDay()) ?? history.median;
+	const weekday = fromISO(date).getDay();
+	const sameWeekday = [...history].filter(([day]) => fromISO(day).getDay() === weekday);
+
+	return median(
+		sameWeekday.length > 0 ? sameWeekday.map(([, hours]) => hours) : [...history.values()],
+	);
 }

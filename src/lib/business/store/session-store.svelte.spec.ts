@@ -1521,8 +1521,8 @@ describe('SessionStore persistence', () => {
 
 	/* A reading about ANOTHER day cannot be kept fresh by the advice fingerprint,
 	   which is a value over the VIEWED day's inputs: today → tomorrow (edit it) →
-	   today fingerprints identically. The count is per DATE, because only a write to
-	   the day a reading describes can change what it says (ROADMAP item 21). */
+	   today fingerprints identically. The count is per DATE, so today's own auto-save
+	   does not withdraw what tomorrow holds (ROADMAP item 21). */
 	it('counts a landed session write against the date it wrote', async () => {
 		const { store } = await setup();
 		useFakeTimers();
@@ -2168,6 +2168,71 @@ describe('SessionStore budget prefill', () => {
 		});
 	});
 
+	describe('on a first visit', () => {
+		const tomorrow = addDays(today, 1);
+
+		beforeEach(() => {
+			readHistoryPrefillsMock.mockImplementation(async () => noPrefills());
+		});
+
+		it('opens the next day on hours declared since boot', async () => {
+			const { store } = await setup();
+
+			store.availableHours = 8;
+			flushSync();
+			store.flushPendingEdit();
+
+			mockPage.url = new URL(`http://localhost/?date=${tomorrow}`);
+			await vi.waitFor(() => expect(store.loadedDate).toBe(tomorrow));
+
+			expect(store.availableHours).toBe(8);
+		});
+
+		// Pressed inside the debounce, so the hours have not been saved yet.
+		it.each(['carry', 'defer'])(
+			'creates tomorrow on hours declared just before a %s',
+			async (move) => {
+				const { store } = await setup();
+
+				store.availableHours = 8;
+
+				store.addTask({
+					title: 'ship it',
+					physicalDifficulty: 3,
+					mentalDifficulty: 5,
+					enjoyment: 5,
+				});
+
+				flushSync();
+
+				await (move === 'carry'
+					? store.carryUnfinishedToTomorrow()
+					: store.moveTaskToTomorrow(store.tasks[0].id));
+
+				const created = updateSessionMock.mock.calls
+					.map(([session]) => session)
+					.find((session) => session.date === tomorrow);
+
+				expect(created).toMatchObject({
+					availableHours: 8,
+				});
+			},
+		);
+
+		it('previews tomorrow on hours still inside the debounce', async () => {
+			const { store } = await setup();
+
+			store.availableHours = 8;
+			flushSync();
+
+			expect(await store.readDeferDestination()).toMatchObject({
+				budgetHours: 8,
+			});
+
+			expect(store.deferDestinationHours).toBe(8);
+		});
+	});
+
 	/* The bar the constraints panel opens is remounted on `loadedDate` and
 	   snapshots its `isOpen` prop, so a day that lands before its hours do opens
 	   the panel against a budget of 0 and then fills in behind it. Deriving the
@@ -2483,6 +2548,7 @@ describe('SessionStore constraint carry-over', () => {
 			await vi.waitFor(() => expect(store.loadedDate).toBe(date));
 		}
 
+		expect(store.availableHours).toBe(4);
 		expect(store.switchCost).toBe(0.25);
 
 		expect(store.pools).toEqual({
@@ -2502,6 +2568,7 @@ describe('SessionStore constraint carry-over', () => {
 		useFakeTimers();
 
 		store.cognitivePool = 5;
+		store.availableHours = 9;
 		await settleAutosave();
 		expect(updateSessionMock).toHaveBeenCalled();
 
@@ -2509,6 +2576,7 @@ describe('SessionStore constraint carry-over', () => {
 		await vi.waitFor(() => expect(store.loadedDate).toBe(today));
 
 		expect(store.cognitivePool).toBe(3);
+		expect(store.availableHours).toBe(0);
 	});
 
 	// The constants are an answer like any other on a day that holds a pair: read as

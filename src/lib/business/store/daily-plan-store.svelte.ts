@@ -188,7 +188,11 @@ export class DailyPlanStore {
 
 	// Not the fingerprint above: that is a value over the VIEWED day's inputs, and
 	// today's advice has no such hole only because it prices today alone.
-	#destinationKey = $derived(this.#session.destinationKeyFor(this.#session.deferDestinationDate));
+	// Tomorrow's own writes, and the hours it opens on while it has no record: those
+	// are read off the days before it.
+	#destinationKey = $derived(
+		`${this.#session.destinationKeyFor(this.#session.deferDestinationDate)}#${this.#session.deferDestinationHours}`,
+	);
 
 	#advice = $state<PlanAdvice | null>(null);
 	#isAdviceBusy = $state(false);
@@ -284,9 +288,10 @@ export class DailyPlanStore {
 
 		// Started before the yield so the session read overlaps the solve (`#boot`'s
 		// pattern in `session-store`), and keyed on the state it was started against:
-		// a write landing while it is in flight leaves the reading withdrawn.
-		const destinationKey = this.#destinationKey;
+		// a write landing while it is in flight leaves the reading withdrawn. The key
+		// second, because the read first hears an edit still inside the debounce.
 		const destination = this.#session.readDeferDestination();
+		const destinationKey = this.#destinationKey;
 
 		try {
 			await new Promise((resolve) => setTimeout(resolve, 0));

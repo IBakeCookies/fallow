@@ -194,8 +194,8 @@ Untestable at every level is the signal.
   since a disabled button is not focusable.
   **The one reading that is withdrawn instead of kept shows the rule's scope:**
   the destination tile (ROADMAP item 21) is about ANOTHER day, so a session write
-  refutes it rather than merely dating it — it carries its own key off
-  `SessionStore.writeGenerationFor` and the card simply drops the tile.
+  refutes it rather than merely dating it — it carries its own key,
+  `DailyPlanStore`'s `#destinationKey`, and the card simply drops the tile.
 - **Columns aligned down a card are one CSS grid with subgrid rows, never a
   `<table>` restyled at a breakpoint** — `plan-advice-card`'s lever table and
   `model-parameter-table`, whose rows fold to three lines below `sm`, no cell lost.
