@@ -635,6 +635,20 @@ describe('rankDrainByTask', () => {
 		expect(rank([...inbox(), ...deepWork()]).cognitive).not.toBeNull();
 	});
 
+	it('asks more of the ends the more titles they were picked from', () => {
+		const ends = [...firstOn(INBOX_DAYS, 'inbox', 3), ...firstOn(DEEP_DAYS, 'deep work', 5)];
+
+		const between = [
+			...firstOn(['2026-07-12', '2026-07-13', '2026-07-14'], 'review', 4),
+			...firstOn(['2026-07-15', '2026-07-16', '2026-07-17'], 'planning', 4),
+		];
+
+		// The same two ends on the same rows: enough apart as the only two titles,
+		// not enough as the extremes of four (MATH.md §8.14).
+		expect(rank(ends).cognitive).not.toBeNull();
+		expect(rank([...ends, ...between]).cognitive).toBeNull();
+	});
+
 	it('anchors every title to the α it is handed, not to the model default', () => {
 		const rows = [...inbox(), ...deepWork()];
 
@@ -649,8 +663,7 @@ describe('rankDrainByTask', () => {
 		expect(at(1.5).cognitive!.most.alpha).toBeGreaterThan(at(0.2).cognitive!.most.alpha);
 	});
 
-	// Pin on §8.7's ridge, which is what makes the anchor above protective: it is
-	// evidence and not noise that moves a title away from the global rate, so the
+	// Pin on §8.7's ridge, which is what makes the anchor above protective: the
 	// minimum-row gate is a floor under an ordering that already shrinks.
 	it('shrinks a thin title toward the anchor harder than a well-logged one', () => {
 		const anchor = DEFAULT_ENERGY_PARAMS.alphaCog;
@@ -683,7 +696,7 @@ describe('rankDrainByTask', () => {
 });
 
 /* The α fits read each day's earliest INFORMATIVE row per reservoir — the
-   earliest session that actually loaded that reservoir — and not the whole 🪫
+   earliest session the law expects a notch of drain from — and not the whole 🪫
    log. MATH.md §8.7's law assumes that about every row it is handed: the
    session began on a full reservoir. A mid-day session does not, so the
    whole-log fit rates it higher than the law predicts and α̂ carries a
@@ -731,11 +744,6 @@ describe("the α fits read each day's earliest informative 🪫 row", () => {
 	// The reservoir is the axis, and this is why: at w = 0 the §8.7 law gives
 	// g = 1, ρ = r′ and C_eq = 1, so C(H) = 1 — a session that never loaded this
 	// reservoir leaves it FULL, and the row after it still started fresh.
-	//
-	// The two "reaches past" tests below PASS today, `fitDrainRate` already
-	// dropping an uninformative row: they are the guard against a filter keyed on
-	// the day rather than the reservoir, which would spend the day's slot on a row
-	// neither fit can read. The one between them is the red.
 	const walk = drainRecord({
 		date: DAY,
 		createdAt: 9,
@@ -760,6 +768,107 @@ describe("the α fits read each day's earliest informative 🪫 row", () => {
 				DEFAULT_ENERGY_PARAMS,
 			),
 		);
+	});
+
+	// Under a notch of expected drain the 0–10 scale has nothing true to say, so the
+	// session does not hold the day's slot and the next one is read instead.
+	const errand = drainRecord({
+		date: DAY,
+		createdAt: 9,
+		hours: 0.25,
+		cognitiveDemand: 0.1,
+		physicalDemand: 0.1,
+		mindDrain: 1,
+		bodyDrain: 1,
+	});
+
+	it('reaches past a first session too light for the scale to read', () => {
+		expect(calibrateEnergyParams([], [errand, afternoon]).cognitiveDrain).toEqual(
+			fitCognitive([afternoon]),
+		);
+	});
+
+	// Each block is under a notch and the two together are over one, so the session
+	// after them did not start full.
+	it('gives the day up once its light sessions leave a notch of drain', () => {
+		const block = (createdAt: number) =>
+			drainRecord({
+				date: DAY,
+				createdAt,
+				hours: 0.25,
+				cognitiveDemand: 1,
+				physicalDemand: 0,
+				mindDrain: 1,
+				bodyDrain: 0,
+			});
+
+		expect(calibrateEnergyParams([], [block(8), afternoon]).cognitiveDrain).toEqual(
+			fitCognitive([afternoon]),
+		);
+
+		expect(calibrateEnergyParams([], [block(8), block(9), afternoon]).cognitiveDrain.fitted).toBe(
+			false,
+		);
+	});
+
+	// Their drains from full sum past a notch, but demand 0.2 levels off under one, so
+	// the session after them still started nearly full.
+	it('keeps the day whose light sessions level off under a notch', () => {
+		const chores = (createdAt: number) =>
+			drainRecord({
+				date: DAY,
+				createdAt,
+				hours: 1.5,
+				cognitiveDemand: 0.2,
+				physicalDemand: 0,
+				mindDrain: 1,
+				bodyDrain: 0,
+			});
+
+		expect(calibrateEnergyParams([], [chores(8), chores(10), afternoon]).cognitiveDrain).toEqual(
+			fitCognitive([afternoon]),
+		);
+	});
+
+	// A long session at demand 0 refills the reservoir, but only at the default
+	// recovery rate: what followed a full session is not read on its word.
+	it('does not reopen a day once its first full session is past', () => {
+		const block = (createdAt: number) =>
+			drainRecord({
+				date: DAY,
+				createdAt,
+				hours: 0.25,
+				cognitiveDemand: 1,
+				physicalDemand: 0,
+				mindDrain: 1,
+				bodyDrain: 0,
+			});
+
+		const idle = drainRecord({
+			date: DAY,
+			createdAt: 12,
+			hours: 4,
+			cognitiveDemand: 0,
+			physicalDemand: 0,
+			mindDrain: 0,
+			bodyDrain: 0,
+		});
+
+		expect(calibrateEnergyParams([], [morning, idle, afternoon]).cognitiveDrain).toEqual(
+			fitCognitive([morning]),
+		);
+
+		expect(
+			calibrateEnergyParams([], [block(7), block(8), morning, idle, afternoon]).cognitiveDrain
+				.fitted,
+		).toBe(false);
+	});
+
+	it('leaves the default rate to a log of nothing but light sessions', () => {
+		const { physicalDrain, params } = calibrateEnergyParams([], [errand]);
+
+		expect(physicalDrain.fitted).toBe(false);
+		expect(params.alphaPhys).toBe(DEFAULT_ENERGY_PARAMS.alphaPhys);
 	});
 
 	// `H = 0` is uninformative on the same footing as `w = 0` (§8.7 drops both),

@@ -7,12 +7,13 @@
  * as well as the point — nor what the two arms do to λ₀, to the pool offer, or
  * to the per-title ranking. Volume is the axis reading 4 never swept and the one
  * this trade turns on: the filter keeps one row a day and throws the rest away.
+ * Both arms read only the rows over §8.7's notch line.
  *
  * THE GENERATOR IS THE MODEL: every day is chained through the WHOLE-LOG
  * `simulateReservoirs` one block at a time — session, rest gap, session — each
  * block's end levels carried into the next block's `initialCog`/`initialPhys`,
  * and each session's α taken from the seed's true rate times its TITLE's own
- * multiplier (0.7 / 0.9 / 1.1 / 1.4 over four titles), so §8.14 has a true order
+ * multiplier (0.7 / 0.9 / 1.1 / 1.3 over four titles), so §8.14 has a true order
  * to be right or wrong about. Every row is one the app could hold: 2–4 sessions
  * a day, session hours on the 45-minute lattice, gaps in quarter hours, demands
  * on the ten slider notches, the rating 1 − C_end noised at
@@ -29,12 +30,12 @@
  * rate — so the fit conditions on the TRUE r and no reading below is a mis-fit
  * r's. 40 seeds a cell, 20 / 60 / 260 logged days.
  *
- * Figures below are read off THIS file's own run (2026-09-16). Every one of them
+ * Figures below are read off THIS file's own run (2026-12-23). Every one of them
  * is printed by the run; none is computed by hand.
  *
- * SELF-CHECK, printed first and the only assertions: on 260 day-first rows —
- * every one of which starts at C = 1, which is §8.7's own model exactly — the
- * fit recovers α_cog 0.3585 against 0.35 and α_phys 0.3064 against 0.3. If those
+ * SELF-CHECK, printed first and the only assertions: on each of 260 days' earliest
+ * row — which starts at C = 1, §8.7's own model exactly, light ones dropped — the
+ * fit recovers α_cog 0.3541 against 0.35 and α_phys 0.3026 against 0.3. If those
  * miss, the generator and the fit disagree and every cell below is noise. What
  * is left in them is this generator's own residue: titles drain at 0.7×–1.3× the
  * seed's rate and the fit is nonlinear, so a mean-1 multiplier set does not
@@ -47,54 +48,53 @@
  *
  *                         median α̂  median err    RMSE  mean σ̂  cover   rows
  *     fixed, α 0.35 / 0.3 (the prior mean)
- *      20d α_cog  whole-log   0.4074     +0.0574  0.0670  0.0386    40%     60
- *          α_cog  day-first   0.3691     +0.0191  0.0759  0.0594    45%     20
- *          α_phys whole-log   0.3394     +0.0394  0.0532  0.0332    33%     60
- *          α_phys day-first   0.3171     +0.0171  0.0633  0.0509    55%     20
- *      60d α_cog  whole-log   0.3895     +0.0395  0.0474  0.0216    13%    181
- *          α_cog  day-first   0.3705     +0.0205  0.0405  0.0334    60%     60
- *          α_phys whole-log   0.3354     +0.0354  0.0415  0.0193    18%    181
- *          α_phys day-first   0.3137     +0.0137  0.0347  0.0305    55%     60
- *     260d α_cog  whole-log   0.3852     +0.0352  0.0370  0.0103     0%    778
- *          α_cog  day-first   0.3532     +0.0032  0.0165  0.0164    73%    260
- *          α_phys whole-log   0.3351     +0.0351  0.0368  0.0094     0%    778
- *          α_phys day-first   0.3083     +0.0083  0.0203  0.0149    55%    260
+ *      20d α_cog  whole-log   0.4040     +0.0540  0.0621  0.0406    45%     42
+ *          α_cog  day-first   0.3801     +0.0301  0.0679  0.0543    50%     19
+ *          α_phys whole-log   0.3325     +0.0325  0.0484  0.0349    43%     43
+ *          α_phys day-first   0.3146     +0.0146  0.0521  0.0474    57%     19
+ *      60d α_cog  whole-log   0.3823     +0.0323  0.0427  0.0228    30%    130
+ *          α_cog  day-first   0.3584     +0.0084  0.0344  0.0312    63%     58
+ *          α_phys whole-log   0.3305     +0.0305  0.0369  0.0203    28%    129
+ *          α_phys day-first   0.3050     +0.0050  0.0308  0.0274    60%     58
+ *     260d α_cog  whole-log   0.3779     +0.0279  0.0311  0.0109     5%    567
+ *          α_cog  day-first   0.3557     +0.0057  0.0166  0.0153    70%    251
+ *          α_phys whole-log   0.3292     +0.0292  0.0314  0.0099     3%  566.5
+ *          α_phys day-first   0.3056     +0.0056  0.0161  0.0138    63%    250
  *     jittered, α 0.5 / 0.45 (off the prior mean)
- *      20d α_cog  whole-log   0.5420     +0.0420  0.0665  0.0475    48%     59
- *          α_cog  day-first   0.4838     -0.0162  0.0853  0.0714    55%     20
- *          α_phys whole-log   0.4862     +0.0362  0.0538  0.0436    55%     59
- *          α_phys day-first   0.4399     -0.0101  0.0760  0.0658    53%     20
- *      60d α_cog  whole-log   0.5381     +0.0381  0.0498  0.0278    30%    179
- *          α_cog  day-first   0.5003     +0.0003  0.0523  0.0444    60%     60
- *          α_phys whole-log   0.4868     +0.0368  0.0439  0.0254    23%    179
- *          α_phys day-first   0.4606     +0.0106  0.0457  0.0400    50%     60
- *     260d α_cog  whole-log   0.5450     +0.0450  0.0481  0.0134     3%    781
- *          α_cog  day-first   0.4959     -0.0041  0.0267  0.0210    68%    260
- *          α_phys whole-log   0.4936     +0.0436  0.0457  0.0123     0%    781
- *          α_phys day-first   0.4496     -0.0004  0.0207  0.0191    60%    260
+ *      20d α_cog  whole-log   0.5353     +0.0353  0.0596  0.0499    60%     43
+ *          α_cog  day-first   0.4914     -0.0086  0.0677  0.0659    60%   19.5
+ *          α_phys whole-log   0.4763     +0.0263  0.0511  0.0459    60%     43
+ *          α_phys day-first   0.4313     -0.0187  0.0714  0.0608    60%     20
+ *      60d α_cog  whole-log   0.5334     +0.0334  0.0441  0.0293    35%    130
+ *          α_cog  day-first   0.4959     -0.0041  0.0504  0.0412    65%     58
+ *          α_phys whole-log   0.4796     +0.0296  0.0386  0.0268    40%    131
+ *          α_phys day-first   0.4527     +0.0027  0.0371  0.0373    75%     58
+ *     260d α_cog  whole-log   0.5378     +0.0378  0.0402  0.0142     5%    565
+ *          α_cog  day-first   0.5001     +0.0001  0.0221  0.0197    65%    250
+ *          α_phys whole-log   0.4859     +0.0359  0.0388  0.0130     3%    571
+ *          α_phys day-first   0.4499     -0.0001  0.0168  0.0179    63%    250
  *
  * (The run prints all four routine × truth blocks; two are reproduced here and
  * the other two carry the same shape.)
  *
  * THE ± IS WHERE THE TWO ARMS SEPARATE, AND IT SEPARATES THE WRONG WAY FOR THE
  * WHOLE-LOG ONE. Over the eight routine × truth × reservoir cells at each volume,
- * the whole-log fit's band covers the truth on 33–60% of seeds at 20 days, 13–30%
- * at 60, and **0–3% at 260** — it narrows on a point that does not move, so more
- * logging makes the printed ± more confident and no more correct. That is
- * M108's shape, read here on α where the truth is known. The day-first band
- * reads 45–65% / 50–78% / 50–73% and has no trend in volume at all: short of the
- * 68.3% nominal on average (a cell mean of 56% / 63% / 62%), so it is not a
- * band to trust to the letter either, but it is a band that stops describing the
- * fit's error only in the way any 1σ reading does.
+ * the whole-log fit's band covers the truth on 43–63% of seeds at 20 days, 28–43%
+ * at 60, and **3–8% at 260** — it narrows on a point that does not move, so more
+ * logging makes the printed ± more confident and no more correct. That is M108's
+ * shape, read here on α where the truth is known. The day-first band reads 50–63%
+ * / 60–80% / 60–70% and does not fall as the log grows: short of the 68.3%
+ * nominal on most cells, so it is not a band to trust to the letter either, but
+ * it is a band that stops describing the fit's error only in the way any 1σ
+ * reading does.
  *
- * THE POINT TRADES BIAS FOR VARIANCE, AND THE TRADE TURNS OVER BETWEEN 20 AND
- * 60 DAYS. At 260 days the filter removes 76%–99% of the median bias — its
- * residue is the self-check's, and the sign is no longer reliably positive —
- * and cuts RMSE by 1.8×–2.2× on all eight cells. At 60 days it wins six of
- * eight. At 20 days it loses **all eight**: bias still smaller, RMSE larger,
- * because 20 rows is where halving the data mass costs more than the artifact
- * does. Nothing here is a free repair, and the volume a reader is at decides
- * which way it points.
+ * THE POINT TRADES BIAS FOR VARIANCE, AND THE TRADE TURNS OVER BETWEEN 20 AND 60
+ * DAYS. At 260 days the filter removes most of the median bias — its residue is
+ * the self-check's, and the sign is no longer reliably positive — and cuts RMSE
+ * on all eight cells. At 60 days it wins seven of eight. At 20 days it loses
+ * **all eight**, because 20 days is where halving the data mass costs more than
+ * the artifact does. Nothing here is a free repair, and the volume a reader is at
+ * decides which way it points.
  *
  * READING 2 — §8.13's pool offer, the one place a user SEES α̂. Median offered
  * hours, the median error against the pool the true α maps to, and how many of
@@ -102,29 +102,28 @@
  * field's ceiling):
  *
  *     fixed, truth at the prior mean: true pool 4.37 h / 5.31 h
- *      20d pool_cog  whole-log 3.60 h, -0.77 h, RMSE 0.79 h, withheld 0/40
- *          pool_cog  day-first 4.10 h, -0.27 h, RMSE 0.95 h, withheld 0/40
- *          pool_phys whole-log 4.50 h, -0.81 h, RMSE 0.95 h, withheld 0/40
- *          pool_phys day-first 4.90 h, -0.41 h, RMSE 1.41 h, withheld 1/40
- *      60d pool_cog  whole-log 3.85 h, -0.52 h, RMSE 0.60 h, withheld 0/40
- *          pool_cog  day-first 4.10 h, -0.27 h, RMSE 0.67 h, withheld 0/40
- *          pool_phys whole-log 4.60 h, -0.71 h, RMSE 0.77 h, withheld 0/40
- *          pool_phys day-first 5.00 h, -0.31 h, RMSE 0.74 h, withheld 0/40
- *     260d pool_cog  whole-log 3.90 h, -0.47 h, RMSE 0.49 h, withheld 0/40
- *          pool_cog  day-first 4.30 h, -0.07 h, RMSE 0.26 h, withheld 0/40
- *          pool_phys whole-log 4.60 h, -0.71 h, RMSE 0.72 h, withheld 0/40
- *          pool_phys day-first 5.10 h, -0.21 h, RMSE 0.42 h, withheld 0/40
+ *      20d pool_cog  whole-log 3.70 h, -0.67 h, RMSE 0.73 h, withheld 0/40
+ *          pool_cog  day-first 3.95 h, -0.42 h, RMSE 0.83 h, withheld 0/40
+ *          pool_phys whole-log 4.70 h, -0.61 h, RMSE 0.87 h, withheld 0/40
+ *          pool_phys day-first 4.90 h, -0.41 h, RMSE 1.14 h, withheld 1/40
+ *      60d pool_cog  whole-log 3.90 h, -0.47 h, RMSE 0.55 h, withheld 0/40
+ *          pool_cog  day-first 4.25 h, -0.12 h, RMSE 0.55 h, withheld 0/40
+ *          pool_phys whole-log 4.70 h, -0.61 h, RMSE 0.70 h, withheld 0/40
+ *          pool_phys day-first 5.20 h, -0.11 h, RMSE 0.67 h, withheld 0/40
+ *     260d pool_cog  whole-log 4.00 h, -0.37 h, RMSE 0.42 h, withheld 0/40
+ *          pool_cog  day-first 4.30 h, -0.07 h, RMSE 0.27 h, withheld 0/40
+ *          pool_phys whole-log 4.70 h, -0.61 h, RMSE 0.61 h, withheld 0/40
+ *          pool_phys day-first 5.20 h, -0.11 h, RMSE 0.33 h, withheld 0/40
  *
- * The map is monotone in α and the arms inherit reading 1 exactly, including its
- * crossover: whole-log is the better offer on all eight cells at 20 days, the two
- * split at 60, and day-first wins all eight at 260. What does not cross over is
- * the direction of the miss — the whole-log offer sits a quarter hour to three
- * quarters of one SHORT of the user's own pool at every volume and never
- * converges, while the day-first offer lands inside a quarter hour of it by 260
- * days on every cell. The filter also reaches the map's own gate where the whole
- * log never does: over the 48 cells the run prints, the only two withheld offers
- * are day-first ones, a single seed of 40 at 20 days in each, whose fitted α fell
- * inside `CAPACITY_MAP_POLE_MARGIN`.
+ * The map is monotone in α and the arms inherit reading 1's bias: whole-log is
+ * the better offer by RMSE on all eight cells at 20 days, leads three to two with
+ * three level at 60, and day-first wins all eight at 260. What does not cross
+ * over is the direction of the miss — the whole-log offer sits SHORT of the
+ * user's own pool on every cell and is still 0.17–0.61 h short at 260 days, while
+ * the day-first offer is within 0.11 h of it there on every cell. The filter also
+ * reaches the map's own gate where the whole log never does: over the 48 cells
+ * the run prints, the only withheld offer is a day-first one, a single seed of 40
+ * at 20 days, whose fitted α fell inside `CAPACITY_MAP_POLE_MARGIN`.
  *
  * READING 3 — §8.14's per-title ranking, whose ONLY moving part here is the
  * anchor: its per-title fits already read each day's earliest row, so this arm
@@ -133,19 +132,19 @@
  * printed pair is the generator's own fastest and slowest title:
  *
  *                            whole-log          day-first
- *     fixed,  20d cog    ranked 53%, ends 18%   ranked 48%, ends 13%
- *             60d cog    ranked 85%, ends 53%   ranked 85%, ends 53%
- *            260d cog    ranked 100%, ends 78%  ranked 100%, ends 78%
- *     jitt.,  20d phys   ranked 57%, ends 15%   ranked 53%, ends 13%
- *             60d phys   ranked 95%, ends 50%   ranked 95%, ends 53%
- *            260d phys   ranked 100%, ends 88%  ranked 100%, ends 88%
+ *     fixed,  20d cog    ranked 25%, ends 3%     ranked 25%, ends 3%
+ *             60d cog    ranked 57%, ends 38%    ranked 57%, ends 38%
+ *            260d cog    ranked 100%, ends 83%   ranked 100%, ends 83%
+ *     jitt.,  20d phys   ranked 33%, ends 18%    ranked 35%, ends 18%
+ *             60d phys   ranked 53%, ends 35%    ranked 53%, ends 35%
+ *            260d phys   ranked 100%, ends 93%   ranked 100%, ends 93%
  *
  * Across all 24 volume × routine × truth × reservoir cells the two anchors never
- * differ by more than two seeds of 40, in either direction, and agree exactly on
- * 17 of them. The ranking is INERT to the anchor's bias, and the reason is in
+ * differ by more than one seed of 40, in either direction, and agree exactly on
+ * 20 of them. The ranking is INERT to the anchor's bias, and the reason is in
  * §8.14's own construction: a common shift in the prior mean moves both ends the
  * same way, while the gate tests their DIFFERENCE. What the ranking is not inert
- * to is volume — 13–33% of seeds name both true ends at 20 days against 78–98%
+ * to is volume — 3–18% of seeds name both true ends at 20 days against 78–100%
  * at 260 — so whatever a change to the global fit is worth, it is not worth it
  * here.
  *
@@ -157,20 +156,20 @@
  *                              median err    RMSE   used days  days ≠ true α's
  *     truth at the prior mean
  *       α true                    -0.0094  0.0818     5.5/8                 —
- *       α whole-log               -0.0293  0.1009     5.5/8              0/40
- *       α day-first               -0.0173  0.0915     5.5/8              0/40
+ *       α whole-log               -0.0250  0.0982     5.5/8              0/40
+ *       α day-first               -0.0184  0.0906     5.5/8              0/40
  *     truth off the prior mean
  *       α true                    -0.0033  0.0784       8/8                 —
- *       α whole-log               -0.0239  0.0885       8/8              0/40
- *       α day-first               +0.0072  0.0803       8/8              0/40
+ *       α whole-log               -0.0173  0.0867       8/8              0/40
+ *       α day-first               +0.0001  0.0804       8/8              0/40
  *
- * Conditioning on a biased α costs λ₀ real accuracy — 0.0818 → 0.1009 RMSE at
- * the prior mean — and the filter recovers 49% of that gap there and 81% off it,
- * landing within 0.002 of the true-α fit's RMSE in the second case. And the last
+ * Conditioning on a biased α costs λ₀ real accuracy — 0.0818 → 0.0982 RMSE at the
+ * prior mean — and the filter recovers nearly half of that gap there and most off
+ * it, landing 0.002 from the true-α fit's RMSE in the second case. And the last
  * column is counted rather than inferred from the medians: on not one of the 40
  * seeds does either arm leave the fit a different NUMBER of days than the true α
- * would, so every censor drops the same day under all three and what moves is
- * the point alone.
+ * would, so every censor drops the same day under all three and what moves is the
+ * point alone.
  *
  * THE FOURTH CONSUMER IS NOT MEASURED HERE BECAUSE IT CANNOT BE. `fitSnapshots`
  * stores the params a past day was planned under, and what changes under a new
@@ -181,13 +180,13 @@
  *
  * WHAT WOULD FALSIFY WHAT. If the whole-log band had covered the truth at a rate
  * near nominal, the ± would be reporting what it claims and the whole
- * bias-versus-variance trade would be a matter of RMSE alone; it reads 0–3% at
+ * bias-versus-variance trade would be a matter of RMSE alone; it reads 3–8% at
  * 260 days instead. If the day-first arm had won at every volume, the filter
  * would be a free repair and this would be a build with no gate; it loses all
  * eight cells at 20 days. If the anchor had moved §8.14's ranking, a change to
  * the global fit would have had to be priced against a user-visible ordering
- * too; it moves it by at most two seeds. If λ₀ had been insensitive to α, three
- * of the four consumers would have been cosmetic; its RMSE moves by a quarter.
+ * too; it moves it by at most one seed. If λ₀ had been insensitive to α, three
+ * of the four consumers would have been cosmetic; its RMSE moves by a fifth.
  * And if the off-prior truth had reversed any of those signs, every conclusion
  * would have been the prior's rather than the estimator's; it reverses none.
  *
@@ -218,6 +217,7 @@
 import { describe, expect, it } from 'vitest';
 import {
 	DRAIN_RANKING_MIN_LOGS,
+	keepDayFirstDrainRows,
 	offerFittedPools,
 	rankDrainByTask,
 	toCognitiveDrainObservations,
@@ -456,8 +456,8 @@ function synthesize(
 	return rows;
 }
 
-/** §8.14's filter: each day's earliest row by `createdAt`. */
-function dayFirstRows(rows: DrainObservationRecord[]): DrainObservationRecord[] {
+/** Each day's earliest row by `createdAt`, whatever it weighs: it started full. */
+function earliestRows(rows: DrainObservationRecord[]): DrainObservationRecord[] {
 	const earliest = new Map<string, DrainObservationRecord>();
 
 	for (const row of rows) {
@@ -469,19 +469,23 @@ function dayFirstRows(rows: DrainObservationRecord[]): DrainObservationRecord[] 
 	return [...earliest.values()];
 }
 
-const rowsFor = (arm: Arm, rows: DrainObservationRecord[]): DrainObservationRecord[] =>
-	arm === 'day-first' ? dayFirstRows(rows) : rows;
+type Keep = typeof keepDayFirstDrainRows;
+
+const KEEP: Record<Arm, Keep> = {
+	'whole-log': (rows) => rows,
+	'day-first': keepDayFirstDrainRows,
+};
 
 /** The app's own fit, at the TRUE recovery rate — no artifact below is a mis-fit r's. */
-function fitBoth(rows: DrainObservationRecord[]): Record<Reservoir, DrainRateFit> {
+function fitBoth(rows: DrainObservationRecord[], keep: Keep): Record<Reservoir, DrainRateFit> {
 	return {
 		cog: fitDrainRate(
-			toCognitiveDrainObservations(rows),
+			toCognitiveDrainObservations(keep(rows, toCognitiveDrainObservations)),
 			DEFAULT_ENERGY_PARAMS.alphaCog,
 			DEFAULT_ENERGY_PARAMS,
 		),
 		phys: fitDrainRate(
-			toPhysicalDrainObservations(rows),
+			toPhysicalDrainObservations(keep(rows, toPhysicalDrainObservations)),
 			DEFAULT_ENERGY_PARAMS.alphaPhys,
 			DEFAULT_ENERGY_PARAMS,
 		),
@@ -567,8 +571,8 @@ function runSeed(seed: number, routine: Routine, truth: Truth, days: number): Se
 	const rows = synthesize(seed, routine, truth, days);
 
 	const fits = {
-		'whole-log': fitBoth(rowsFor('whole-log', rows)),
-		'day-first': fitBoth(rowsFor('day-first', rows)),
+		'whole-log': fitBoth(rows, KEEP['whole-log']),
+		'day-first': fitBoth(rows, KEEP['day-first']),
 	} as Record<Arm, Record<Reservoir, DrainRateFit>>;
 
 	return {
@@ -732,7 +736,10 @@ describe('the day-first filter handed to the whole-log α fit (ROADMAP item 43)'
 				length: SEEDS,
 			},
 			(_, s) =>
-				fitBoth(dayFirstRows(synthesize(BASE_SEED + s * 7919 + 260, 'jittered', TRUTHS[0], 260))),
+				fitBoth(
+					earliestRows(synthesize(BASE_SEED + s * 7919 + 260, 'jittered', TRUTHS[0], 260)),
+					KEEP['whole-log'],
+				),
 		);
 
 		for (const reservoir of RESERVOIRS) {

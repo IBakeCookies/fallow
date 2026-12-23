@@ -21,36 +21,38 @@
  * the logs a floor withholds says which user is near. Read at 0.25× instead, the
  * same test would earn one on both fits.
  *
- * Figures below are read off this file's own run (2026-12-22); the run prints
+ * Figures below are read off this file's own run (2026-12-23); the run prints
  * every one of them.
  *
  *     gap by days fitted    1       2       3       5       9      16
- *     α   0×           -.0090  -.0101  -.0085  -.0084  -.0039  -.0040
- *         0.25×        -.0053  -.0067  -.0059  -.0021  -.0006  +.0011
- *         0.5×         +.0018  +.0022  +.0015  +.0082  +.0088  +.0128
- *         1×           +.0144  +.0200  +.0199  +.0300  +.0320  +.0371
- *         2×           +.0295  +.0402  +.0439  +.0570  +.0621  +.0663
+ *     α   0×           -.0118  -.0115  -.0100  -.0087  -.0039  -.0054
+ *         0.25×        -.0081  -.0076  -.0047  -.0037  -.0004  -.0036
+ *         0.5×         +.0010  +.0014  +.0058  +.0089  +.0117  +.0048
+ *         1×           +.0184  +.0214  +.0285  +.0323  +.0350  +.0324
+ *         2×           +.0375  +.0452  +.0567  +.0619  +.0679  +.0612
  *     r   0×           -.0265  -.0115  -.0135  -.0060  -.0047  -.0043
  *         0.25×        -.0143  -.0012  -.0060  +.0031  +.0046  +.0021
  *         0.5×         +.0087  +.0220  +.0156  +.0216  +.0270  +.0228
  *         1×           +.0307  +.0437  +.0388  +.0434  +.0526  +.0478
  *         2×           +.0490  +.0620  +.0582  +.0617  +.0735  +.0693
  *
- * The ± runs 0.0008 to 0.0029 for α and 0.0011 to 0.0053 for r.
+ * The ± runs 0.0008 to 0.0089 for α and 0.0011 to 0.0053 for r. A day is one that
+ * gave the fit a row, so §8.7's notch line leaves few users 16 of them for α, and
+ * that column is its widest.
  *
  * **No floor, on either fit.** At 1× the FIRST day already pays, α by
- * +0.0144 ± 0.0019 and r by +0.0307 ± 0.0050. At 0.5× it costs nothing the run
- * can see (+0.0018 ± 0.0015, +0.0087 ± 0.0044).
+ * +0.0184 ± 0.0020 and r by +0.0307 ± 0.0050. At 0.5× it costs nothing the run
+ * can see (+0.0010 ± 0.0016, +0.0087 ± 0.0044).
  *
- * **What a floor would save is a user close to the default.** At 0.25× the
- * first day costs α 0.0053 ± 0.0013 and r 0.0143 ± 0.0036, and the loss is
- * inside two standard errors by 5 days on both. Exactly AT the default there is
+ * **What a floor would save is a user close to the default.** At 0.25× the first
+ * day costs α 0.0081 ± 0.0014 and r 0.0143 ± 0.0036, and the loss is inside two
+ * standard errors by 9 days on α and 5 on r. Exactly AT the default there is
  * nothing to gain, so the fit only adds the noise it read and no count ends it:
- * −0.0040 ± 0.0008 for α and −0.0043 ± 0.0011 for r at 16 days.
+ * −0.0054 ± 0.0022 for α and −0.0043 ± 0.0011 for r at 16 days.
  *
  * **One log cannot size a floor.** It holds a single day at each count, and at
- * 1× the first day's gap varies by ±0.0458 from logger to logger for α and
- * ±0.1219 for r, against the gaps above: the run prints 41 and 63 loggers before
+ * 1× the first day's gap varies by ±0.0491 from logger to logger for α and
+ * ±0.1219 for r, against the gaps above: the run prints 29 and 63 loggers before
  * the sign clears two standard errors.
  *
  * WHAT WOULD FALSIFY WHAT. A negative first day at 1× would have earned a floor
@@ -82,7 +84,6 @@ import {
 	DRAIN_PRIOR_STRENGTH,
 	fitDrainRate,
 	fitRecoveryRate,
-	isInformativeDrainObservation,
 	predictDrainAfterRest,
 	predictDrainAfterSession,
 	RECOVERY_NOISE_PRIOR_STD,
@@ -161,7 +162,7 @@ function walkDrain(rows: DrainObservationRecord[], isCognitive: boolean): Scored
 		const fit = fitDrainRate(toObservations(prefix), prior, P);
 
 		return toObservations(rows.filter((row) => row.date === date))
-			.filter(isInformativeDrainObservation)
+			.filter(({ demand, hours }) => demand > 0 && hours > 0)
 			.map((observation) => {
 				const errorAt = (alpha: number) =>
 					Math.abs(observation.drainedFraction - predictDrainAfterSession(observation, alpha, P));

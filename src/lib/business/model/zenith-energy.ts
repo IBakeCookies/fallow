@@ -1467,23 +1467,43 @@ export interface DrainObservation {
 	drainedFraction: number;
 }
 
+/** One step of the 0–10 rating: the least drain it can tell from none. */
+export const DRAIN_RATING_NOTCH = 0.1;
+
 /**
- * Whether a rated session says anything about THIS reservoir's drain rate: at
- * demand 0 or hours 0 the §8.7 law's D is constant in α, so the rating carries
- * no α signal (whatever tired the user, it was not this session's doing).
+ * How drained the law expects a session to leave a reservoir, at one default rate
+ * for both reservoirs and never at a fitted one, so which rows count cannot move
+ * with the fit (MATH.md §8.7).
+ */
+export function expectedDrain(
+	session: Pick<DrainObservation, 'demand' | 'hours'>,
+	drainedBefore = 0,
+): number {
+	return predictDrainAfterSession(
+		session,
+		DEFAULT_ENERGY_PARAMS.alphaCog,
+		DEFAULT_ENERGY_PARAMS,
+		drainedBefore,
+	);
+}
+
+/**
+ * Whether a rated session says anything about THIS reservoir's drain rate: the
+ * law must expect a notch of drain from it, which demand 0 and hours 0 never give.
  */
 export function isInformativeDrainObservation(observation: DrainObservation): boolean {
-	return observation.demand > 0 && observation.hours > 0;
+	return expectedDrain(observation) >= DRAIN_RATING_NOTCH;
 }
 
 /**
  * The drained fraction D(w, H; α) = 1 − C(H) the §8.7 law predicts for one
- * session from a full reservoir — the α fit's prediction of a 🪫 rating.
+ * session. From a full reservoir it is the α fit's prediction of a 🪫 rating.
  */
 export function predictDrainAfterSession(
 	session: Pick<DrainObservation, 'demand' | 'hours'>,
 	alpha: number,
 	params: Pick<EnergyParams, 'recoveryRate' | 'restRecoveryMultiplier' | 'microRecoveryFraction'>,
+	drainedBefore = 0,
 ): number {
 	const law = reservoirLaw(
 		clamp01(session.demand),
@@ -1493,7 +1513,7 @@ export function predictDrainAfterSession(
 		params.microRecoveryFraction,
 	);
 
-	return 1 - reservoirAt(1, law, session.hours);
+	return 1 - reservoirAt(1 - drainedBefore, law, session.hours);
 }
 
 export interface DrainRateFit {
@@ -1502,7 +1522,7 @@ export interface DrainRateFit {
 	fitted: boolean;
 	/** Approximate posterior std of α (Gauss–Newton/Laplace); only when fitted */
 	alphaStd?: number;
-	/** Informative observations used (demand > 0 and hours > 0) */
+	/** Observations used, light sessions left out (`isInformativeDrainObservation`) */
 	usedCount: number;
 }
 
@@ -1571,9 +1591,8 @@ export const CALIBRATION_NOISE_PRIOR_WEIGHT = 4;
  * minimize Σ(dᵢ − Dᵢ(α))² + λ(α − α₀)² over [ALPHA_FIT_MIN, ALPHA_FIT_MAX]
  * by deterministic coarse grid + golden-section refinement (D is smooth and
  * monotone in α but the objective has no closed-form minimizer). Observations
- * with demand = 0 or hours = 0 are dropped: D is then constant in α — the
- * rating says nothing about THIS reservoir's drain rate (whatever tired it
- * was not this session's doing), and keeping it would only pollute σ̂².
+ * the law expects under a notch of drain from are dropped
+ * (`isInformativeDrainObservation`): the 0–10 scale cannot rate them.
  *
  * Returns the fallback with fitted: false when nothing informative remains.
  */
