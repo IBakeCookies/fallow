@@ -31,7 +31,7 @@ function median(hours: number[]): number {
 }
 
 /** @param held what an earlier fold answered, for days saved since it ran. */
-export function summarizeBudgetHistory(
+export function collectBudgetHistory(
 	sessions: Pick<DailySession, 'date' | 'availableHours'>[],
 	held: BudgetHistory = new Map(),
 ): BudgetHistory {

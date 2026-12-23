@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { summarizeBudgetHistory, prefillBudgetFor } from '#lib/business/model/budget-memory.ts';
+import { collectBudgetHistory, prefillBudgetFor } from '#lib/business/model/budget-memory.ts';
 import { addDays } from '#lib/business/utils/date.ts';
 import type { DailySession } from '#lib/data/type/index.ts';
 
@@ -17,7 +17,7 @@ const session = (date: string, availableHours: number): DailySession => ({
 });
 
 const prefillFrom = (sessions: DailySession[], date: string): number =>
-	prefillBudgetFor(summarizeBudgetHistory(sessions), date);
+	prefillBudgetFor(collectBudgetHistory(sessions), date);
 
 describe('prefillBudgetFor', () => {
 	it('answers with what that weekday usually gets, not with the whole history', () => {
@@ -67,15 +67,15 @@ describe('prefillBudgetFor', () => {
 	// The auto-save writes one day many times: appending each write would read 6
 	// here, and forgetting the other week would read 8.
 	it('counts a day saved again once, at what it last said', () => {
-		const held = summarizeBudgetHistory([session(MONDAY, 6), session(addDays(MONDAY, -7), 4)]);
-		const history = summarizeBudgetHistory([session(MONDAY, 8)], held);
+		const held = collectBudgetHistory([session(MONDAY, 6), session(addDays(MONDAY, -7), 4)]);
+		const history = collectBudgetHistory([session(MONDAY, 8)], held);
 
 		expect(prefillBudgetFor(history, addDays(MONDAY, 7))).toBe(4);
 	});
 
 	it('stops counting a day whose hours were taken back to zero', () => {
-		const held = summarizeBudgetHistory([session(MONDAY, 2), session(addDays(MONDAY, -7), 6)]);
-		const history = summarizeBudgetHistory([session(MONDAY, 0)], held);
+		const held = collectBudgetHistory([session(MONDAY, 2), session(addDays(MONDAY, -7), 6)]);
+		const history = collectBudgetHistory([session(MONDAY, 0)], held);
 
 		expect(prefillBudgetFor(history, addDays(MONDAY, 7))).toBe(6);
 	});

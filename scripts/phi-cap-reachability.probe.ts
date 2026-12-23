@@ -22,7 +22,11 @@
  * every slider pair and every quarter-hour to twice the ⚡ form's max, and prints
  * the shortest one after which the menu cut costs any cell anything.
  *
- * Arm 3 is where the corner is reached (this file's own run, 2026-12-23): 53240
+ * This file's own run, 2026-12-23. Arm 1: 0 of 576000 habit-shaped cells reach the
+ * corner, and lowering the cap to 0.35 clamps 1.53% of them, worth up to +7.031% of
+ * reported value. Arm 2: 12 of 28800 extrapolated cells reach it and forfeit 0.0000%.
+ *
+ * Arm 3 is where one log reaches the corner (the same run): 53240
  * of its 545000 cells land in it, and 18987 of those come from logs shorter than
  * 8.5h, where no cell in or out of the corner forfeits anything. From an 8.5h log
  * the cut starts to cost: 3959 cells, the worst corner cell 80.5458%. The form
@@ -64,6 +68,7 @@ import {
 	type FlowObservation,
 	type UserConstants,
 } from '#lib/business/model/zenith.ts';
+import { FLOW_LOG_MAX_MINUTES } from '#lib/business/utils/flow-log-bounds.ts';
 
 /** Seeded so a quoted number can be reproduced, not just re-rolled. */
 function mulberry32(seed: number): () => number {
@@ -92,10 +97,10 @@ const GH_OUTER_XI = 2.0201828704560856;
 /** ⚡ logs are a stopwatch reading; σ₀ = FLOW_NOISE_PRIOR_STD is the model's own prior. */
 const NOISE_ARMS = [0.25, 0.5];
 /**
- * Twice the ⚡ form's 480-minute `max`, on purpose: a restored backup carries any
- * length, and the sweep has to pass the length the cut starts to cost at to find it.
+ * Twice what the ⚡ form takes, on purpose: a restored backup carries any length, and
+ * the sweep has to pass the length the cut starts to cost at to find it.
  */
-const LONGEST_LOG_HOURS = 16;
+const LONGEST_LOG_HOURS = (2 * FLOW_LOG_MAX_MINUTES) / 60;
 
 interface Query {
 	/** What the user typed, not what the model mapped it to. */

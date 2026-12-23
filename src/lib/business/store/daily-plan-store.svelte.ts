@@ -293,7 +293,7 @@ export class DailyPlanStore {
 		// Started before the yield so the session read overlaps the solve (`#boot`'s
 		// pattern in `session-store`), and keyed on the state it was started against:
 		// a write landing while it is in flight leaves the reading withdrawn. The key
-		// second, because the read first hears an edit still inside the debounce.
+		// second, because the read first saves an edit still inside the debounce.
 		const destination = this.#session.readDeferDestination();
 		const destinationKey = this.#destinationKey;
 

@@ -13,6 +13,7 @@ import {
 	AUTOSAVE_DEBOUNCE_MS,
 	type DebouncedWrite,
 } from '#lib/business/store/debounced-write.svelte.ts';
+import { setTabHidden } from '#lib/business/store/tab-visibility.test-utils.ts';
 
 function setup(write: (payload: string) => Promise<void> = vi.fn(async () => {})) {
 	const errors: { error: unknown; payload: string }[] = [];
@@ -32,15 +33,6 @@ function setup(write: (payload: string) => Promise<void> = vi.fn(async () => {})
 		writer,
 		errors,
 	};
-}
-
-function setHidden(hidden: boolean) {
-	Object.defineProperty(document, 'hidden', {
-		value: hidden,
-		configurable: true,
-	});
-
-	document.dispatchEvent(new Event('visibilitychange'));
 }
 
 describe('createDebouncedWrite', () => {
@@ -94,7 +86,7 @@ describe('createDebouncedWrite', () => {
 		const { writer } = setup(write);
 
 		writer.schedule('queued');
-		setHidden(true);
+		setTabHidden(true);
 
 		expect(write).toHaveBeenCalledTimes(1);
 		expect(write).toHaveBeenCalledWith('queued');
@@ -111,7 +103,7 @@ describe('createDebouncedWrite', () => {
 		writer.schedule('once');
 		writer.flush();
 		writer.flush();
-		setHidden(true);
+		setTabHidden(true);
 		vi.advanceTimersByTime(AUTOSAVE_DEBOUNCE_MS);
 
 		expect(write).toHaveBeenCalledTimes(1);
@@ -157,7 +149,7 @@ describe('createDebouncedWrite', () => {
 		const { writer } = setup(write);
 
 		writer.flush();
-		setHidden(true);
+		setTabHidden(true);
 		cleanup();
 
 		expect(write).not.toHaveBeenCalled();

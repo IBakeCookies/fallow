@@ -54,8 +54,14 @@ export function summarizeDeclaredConstraints(
 	sessions: DailySession[],
 	held: DeclaredConstraints = NOTHING_DECLARED,
 ): DeclaredConstraints {
-	let { switchCost, pools } = held;
-	let { switchCost: switchCostBy, pools: poolsBy } = held.declaredBy;
+	let switchCost = {
+		value: held.switchCost,
+		source: held.declaredBy.switchCost,
+	};
+	let pools = {
+		value: held.pools,
+		source: held.declaredBy.pools,
+	};
 
 	for (const session of sessions) {
 		const own = {
@@ -67,9 +73,11 @@ export function summarizeDeclaredConstraints(
 		const poolsSource = session.poolsSource ?? own;
 
 		// A tie replaces: the same day again, with an edit whose save has yet to land.
-		if (!isLater(switchCostBy, switchCostSource)) {
-			switchCost = session.switchCost;
-			switchCostBy = switchCostSource;
+		if (!isLater(switchCost.source, switchCostSource)) {
+			switchCost = {
+				value: session.switchCost,
+				source: switchCostSource,
+			};
 		}
 
 		// The pair or nothing: every writer writes both, so half a pair is a
@@ -77,23 +85,24 @@ export function summarizeDeclaredConstraints(
 		if (
 			session.cognitivePool !== undefined &&
 			session.physicalPool !== undefined &&
-			!isLater(poolsBy, poolsSource)
+			!isLater(pools.source, poolsSource)
 		) {
 			pools = {
-				cognitiveHours: session.cognitivePool,
-				physicalHours: session.physicalPool,
+				value: {
+					cognitiveHours: session.cognitivePool,
+					physicalHours: session.physicalPool,
+				},
+				source: poolsSource,
 			};
-
-			poolsBy = poolsSource;
 		}
 	}
 
 	return {
-		switchCost,
-		pools,
+		switchCost: switchCost.value,
+		pools: pools.value,
 		declaredBy: {
-			switchCost: switchCostBy,
-			pools: poolsBy,
+			switchCost: switchCost.source,
+			pools: pools.source,
 		},
 	};
 }
@@ -107,10 +116,8 @@ export interface OpeningConstraints {
 }
 
 /**
- * A day keeps what it set, and once past everything it ran with — a stored day
- * without pools ran with the constants. What a day still ahead only carried follows
- * the latest declaration, unless its record knows a later one: another tab can have
- * written that after this one last read.
+ * What a day keeps of its own and what follows the latest declaration:
+ * business/AGENTS.md, "switch cost and the capacity pools carry over the same way".
  *
  * @param stored the day's record, `null` where there is none.
  */
