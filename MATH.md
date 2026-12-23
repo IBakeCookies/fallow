@@ -56,29 +56,29 @@ retype a row, regenerate:
 §2          190-306  Productivity curve — v2 change
 §3          308-400  Optimal stopping — v2 change: per-task, no longer a univ…
 §4          402-492  Allocation — v2 change: discrete blocks, exact greedy, e…
-§5          494-878  Personalization — v2 change: full Bayesian posterior
+§5          494-879  Personalization — v2 change: full Bayesian posterior
   §5.2      650-762  Recency weighting of the ϕ fit
-  §5.1      764-878  Posterior-aware allocation
-§6          880-892  Summary of v1 → v2 changes
-§7          894-921  Known approximations and deliberate non-changes
-§8         923-2480  Energy model (zenith-energy.ts) — fatigue-recovery exten…
-  §8.1      936-958  Intermittent-rest recovery correction
-  §8.2      960-982  Warm-up carryover instead of binary reset
-  §8.3     984-1002  Verified consequences and a calibration question, closed
-  §8.4    1004-1074  Per-task satiety — concave daily value
-  §8.5    1076-1116  Micro-recovery gate — a positive floor for full-demand t…
-  §8.6    1118-1182  Optimizer reliability — compound moves and drop-one seeds
-  §8.7    1184-1433  Drain-rate calibration from end-of-session ratings
-  §8.8    1435-1470  45-minute plan granularity
-  §8.9    1472-1568  Recovery-rate calibration from pre/post-rest pairs
-  §8.10   1570-1888  Stopping-value calibration from observed stop times
-  §8.11   1890-2051  Live stop advisor — §8.10 run forward mid-day
-  §8.12   2053-2207  The budget curve — what the day's LENGTH is worth
-  §8.13   2209-2302  Capacity from the fitted drain rate
-  §8.14   2304-2395  Per-title drain rate — which task costs more than its sl…
-  §8.15   2397-2480  Overnight carry-over — the morning level and its anchor
-§9        2482-2544  Plan-adherence reading and its verdict band
-§10       2546-2594  References
+  §5.1      764-879  Posterior-aware allocation
+§6          881-893  Summary of v1 → v2 changes
+§7          895-922  Known approximations and deliberate non-changes
+§8         924-2481  Energy model (zenith-energy.ts) — fatigue-recovery exten…
+  §8.1      937-959  Intermittent-rest recovery correction
+  §8.2      961-983  Warm-up carryover instead of binary reset
+  §8.3     985-1003  Verified consequences and a calibration question, closed
+  §8.4    1005-1075  Per-task satiety — concave daily value
+  §8.5    1077-1117  Micro-recovery gate — a positive floor for full-demand t…
+  §8.6    1119-1183  Optimizer reliability — compound moves and drop-one seeds
+  §8.7    1185-1434  Drain-rate calibration from end-of-session ratings
+  §8.8    1436-1471  45-minute plan granularity
+  §8.9    1473-1569  Recovery-rate calibration from pre/post-rest pairs
+  §8.10   1571-1889  Stopping-value calibration from observed stop times
+  §8.11   1891-2052  Live stop advisor — §8.10 run forward mid-day
+  §8.12   2054-2208  The budget curve — what the day's LENGTH is worth
+  §8.13   2210-2303  Capacity from the fitted drain rate
+  §8.14   2305-2396  Per-title drain rate — which task costs more than its sl…
+  §8.15   2398-2481  Overnight carry-over — the morning level and its anchor
+§9        2483-2545  Plan-adherence reading and its verdict band
+§10       2547-2595  References
 ```
 
 <!-- section-index:end -->
@@ -844,7 +844,8 @@ components turns bimodal in T. The guards:
    fit lands there. What makes that harmless is measured and not derived: the
    cut still stops at the menu's best block, for every single log up to a
    time-to-flow longer than an ordinary working day. Past that length it does
-   forfeit value (`scripts/phi-cap-reachability.probe.ts`).
+   forfeit value (`scripts/phi-cap-reachability.probe.ts`), which is why the ⚡
+   form takes no log that long.
 
    **Lowering the cap to 0.35 would cost more than it buys, which is why it
    was rejected.** It is the obvious repair and it is the wrong one: it
