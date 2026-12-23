@@ -36,10 +36,13 @@ const updateDrainMock = vi.mocked(drainObservationRepository.$updateDrainObserva
 const readAllDrainMock = vi.mocked(drainObservationRepository.$readAllDrainObservations);
 const deleteDrainMock = vi.mocked(drainObservationRepository.$deleteDrainObservation);
 const restoreDrainMock = vi.mocked(drainObservationRepository.$restoreDrainObservation);
+const deleteAllDrainMock = vi.mocked(drainObservationRepository.$deleteAllDrainObservations);
 const createRestMock = vi.mocked(restObservationRepository.$createRestObservation);
 const updateRestMock = vi.mocked(restObservationRepository.$updateRestObservation);
 const readAllRestMock = vi.mocked(restObservationRepository.$readAllRestObservations);
+const deleteRestMock = vi.mocked(restObservationRepository.$deleteRestObservation);
 const restoreRestMock = vi.mocked(restObservationRepository.$restoreRestObservation);
+const deleteAllRestMock = vi.mocked(restObservationRepository.$deleteAllRestObservations);
 
 const task = (over: Partial<Task> = {}): Task => ({
 	id: 1,
@@ -121,7 +124,10 @@ describe('EnergyObservationStore', () => {
 		updateRestMock.mockReset().mockResolvedValue(undefined);
 		deleteDrainMock.mockReset().mockResolvedValue(undefined);
 		restoreDrainMock.mockReset().mockResolvedValue(undefined);
+		deleteAllDrainMock.mockReset().mockResolvedValue(undefined);
+		deleteRestMock.mockReset().mockResolvedValue(undefined);
 		restoreRestMock.mockReset().mockResolvedValue(undefined);
+		deleteAllRestMock.mockReset().mockResolvedValue(undefined);
 	});
 
 	afterEach(() => {
@@ -450,6 +456,120 @@ describe('EnergyObservationStore', () => {
 		expect(await store.deleteRestLog(2)).toBeTypeOf('function');
 		expect(store.restObservations).toEqual([]);
 		expect(status.error).toBeNull();
+	});
+
+	it('drops nothing and offers no undo for a break it does not hold', async () => {
+		const { store } = await setup();
+
+		expect(await store.deleteRestLog(4242)).toBeUndefined();
+		expect(deleteRestMock).not.toHaveBeenCalled();
+	});
+
+	/** One rating and one break held. */
+	async function setupWithLogs() {
+		readAllDrainMock.mockResolvedValue([drainRecord()]);
+		readAllRestMock.mockResolvedValue([restRecord()]);
+
+		const context = await setup();
+		await vi.waitFor(() => expect(context.store.restObservations).toHaveLength(1));
+
+		return context;
+	}
+
+	it('empties only the kind a reset names', async () => {
+		const { store } = await setupWithLogs();
+
+		await store.resetDrainLogs();
+
+		expect(store.drainObservations).toEqual([]);
+		expect(store.restObservations).toEqual([restRecord()]);
+
+		await store.resetRestLogs();
+
+		expect(store.restObservations).toEqual([]);
+	});
+
+	it.each([
+		{
+			write: 'a rating’s correction',
+			refused: updateDrainMock,
+			run: (store: EnergyObservationStore) => store.editDrainLog(1, 2, 5, 3),
+		},
+		{
+			write: 'a reset of the ratings',
+			refused: deleteAllDrainMock,
+			run: (store: EnergyObservationStore) => store.resetDrainLogs(),
+		},
+		{
+			write: 'a break’s delete',
+			refused: deleteRestMock,
+			run: (store: EnergyObservationStore) => store.deleteRestLog(2),
+		},
+		{
+			write: 'a reset of the breaks',
+			refused: deleteAllRestMock,
+			run: (store: EnergyObservationStore) => store.resetRestLogs(),
+		},
+	])('reports $write that failed and keeps both logs', async ({ refused, run }) => {
+		const { store, status } = await setupWithLogs();
+		refused.mockRejectedValueOnce(new Error('QuotaExceededError'));
+
+		expect(await run(store)).toBeUndefined();
+
+		expect(status.error).toBe('save-failed');
+		expect(store.drainObservations).toEqual([drainRecord()]);
+		expect(store.restObservations).toEqual([restRecord()]);
+	});
+
+	it('reports an undo that failed and leaves the rating dropped', async () => {
+		const { store, status } = await setupWithLogs();
+		restoreDrainMock.mockRejectedValueOnce(new Error('QuotaExceededError'));
+
+		const undo = await store.deleteDrainLog(1);
+		await undo?.();
+
+		expect(status.error).toBe('save-failed');
+		expect(store.drainObservations).toEqual([]);
+	});
+
+	it('reports an undo that failed and leaves the break dropped', async () => {
+		const { store, status } = await setupWithLogs();
+		restoreRestMock.mockRejectedValueOnce(new Error('QuotaExceededError'));
+
+		const undo = await store.deleteRestLog(2);
+		await undo?.();
+
+		expect(status.error).toBe('save-failed');
+		expect(store.restObservations).toEqual([]);
+	});
+
+	it('shows a corrected rating and a corrected break once they land', async () => {
+		const { store } = await setupWithLogs();
+
+		readAllDrainMock.mockResolvedValue([
+			drainRecord({
+				hours: 2,
+			}),
+		]);
+
+		readAllRestMock.mockResolvedValue([
+			restRecord({
+				hours: 1,
+			}),
+		]);
+
+		await store.editDrainLog(1, 2, 9, 4);
+
+		await store.editRestLog(2, {
+			hours: 1,
+			mindBefore: 8,
+			mindAfter: 3,
+			bodyBefore: 5,
+			bodyAfter: 2,
+		});
+
+		expect(store.drainObservations[0].hours).toBe(2);
+		expect(store.restObservations[0].hours).toBe(1);
 	});
 
 	// ☕ has no task and so no row to correct from; the analytics history is its only

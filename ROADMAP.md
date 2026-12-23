@@ -1612,12 +1612,9 @@ runner-up.
   more than the five names the two export today; past that, drop it.
 - ~~**A16 — the page holds the log history's open editor.**~~ Fixed 2026-12-23,
   [log-history-list.svelte.spec.ts](src/lib/presentation/component/log-history-list.svelte.spec.ts).
-- **A17 — the ⚡, 🪫 and ☕ logs spell one lifecycle three times — raised
-  2026-12-23.** Correct, drop with its undo, put back and reset are twelve bodies
-  that differ in names and fields; S22 took the same fix three times. Direction:
-  one module both stores hold, as `debounced-write.svelte.ts` is for the
-  auto-save; ⚡ stays in `SessionStore` and the repositories stay as they are.
-  Drop it if what is left is a shared `try`/`catch`.
+- ~~**A17 — the ⚡, 🪫 and ☕ logs spell one lifecycle three times.**~~ Fixed
+  2026-12-23,
+  [session-store.svelte.spec.ts](src/lib/business/store/session-store.svelte.spec.ts).
 - **A18 — the two analytics line charts draw one plot twice — raised
   2026-12-23.** `series-runs.ts` holds the runs and the dashes; the frame, grid,
   paths, masks and legend are in both files and have drifted: type size, label

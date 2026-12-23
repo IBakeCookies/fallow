@@ -455,6 +455,49 @@ describe('SessionStore persistence', () => {
 		expect(status.error).toBeNull();
 	});
 
+	it('empties the ⚡ log on a reset', async () => {
+		const { store } = await setupWithFlowLog();
+
+		await store.resetFlowLogs();
+
+		expect(store.flowObservations).toEqual([]);
+	});
+
+	it.each([
+		{
+			write: 'delete',
+			refused: vi.mocked(flowObservationRepository.$deleteFlowObservation),
+			run: (store: SessionStore) => store.deleteFlowLog(77),
+		},
+		{
+			write: 'reset',
+			refused: vi.mocked(flowObservationRepository.$deleteAllFlowObservations),
+			run: (store: SessionStore) => store.resetFlowLogs(),
+		},
+	])('reports a ⚡ $write that failed and keeps the measurement', async ({ refused, run }) => {
+		const { store, status } = await setupWithFlowLog();
+		refused.mockRejectedValueOnce(new Error('QuotaExceededError'));
+
+		expect(await run(store)).toBeUndefined();
+
+		expect(status.error).toBe('save-failed');
+		expect(store.flowObservations).toHaveLength(1);
+	});
+
+	it('reports a ⚡ undo that failed and leaves the measurement dropped', async () => {
+		const { store, status } = await setupWithFlowLog();
+
+		vi.mocked(flowObservationRepository.$restoreFlowObservation).mockRejectedValueOnce(
+			new Error('QuotaExceededError'),
+		);
+
+		const undo = await store.deleteFlowLog(77);
+		await undo?.();
+
+		expect(status.error).toBe('save-failed');
+		expect(store.flowObservations).toEqual([]);
+	});
+
 	// A double-click on ✕: the second one addresses a record the store no longer holds,
 	// and must neither delete blind nor raise a toast offering to restore nothing.
 	it('drops nothing and offers no undo for a ⚡ record it does not hold', async () => {

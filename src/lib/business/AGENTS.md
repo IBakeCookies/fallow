@@ -400,9 +400,9 @@ move (re-proposing it is churn):
 | Flow observations             | `logFlow` reads the viewed day and the task's tuned difficulty to write one |
 | Routines                      | 3 members, needs a `tasks` thunk — not worth a file                         |
 
-`session-store.svelte.ts` is not worth splitting further, for the same
-interface-arithmetic reason as `zenith.ts` —
-[the measurement is in `model/AGENTS.md`](model/AGENTS.md).
+The held list, banner, drop and undo that ⚡, 🪫 and ☕ share are `ObservationLog`, one per kind,
+private to its store. `session-store.svelte.ts` is not worth splitting further, for the same
+interface-arithmetic reason as `zenith.ts` — [the measurement is in `model/AGENTS.md`](model/AGENTS.md).
 
 ### Plan advice is computed on demand, never in a `$derived`
 
