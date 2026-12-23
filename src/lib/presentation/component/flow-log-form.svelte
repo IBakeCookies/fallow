@@ -44,11 +44,13 @@
 <form class={cn(MEASUREMENT_FORM_CLASS, className)} onsubmit={(e) => (e.preventDefault(), save())}>
 	<label class="flex items-center gap-grid-2xs">
 		<span class="text-ty-secondary">{m.task_flow_form_title()}</span>
+		<!-- Half the 🪫 form's: one ⚡ log much past 8h can make the planner stop a task short of
+		     its best hours (MATH.md §5.1). -->
 		<input
 			id="{id}-minutes"
 			type="number"
 			min="1"
-			max="960"
+			max="480"
 			placeholder={m.task_minutes_placeholder()}
 			{@attach (node) => {
 				if (focusMinutes) node.focus();

@@ -91,6 +91,31 @@
 />
 
 <Story
+	name="Longest reading"
+	args={{
+		onsave: fn(),
+		oncancel: fn(),
+	}}
+	play={async ({ args, canvas, userEvent }) => {
+		// Eight hours is the most the field takes, and a longer reading is refused rather than clamped
+		const minutes = canvas.getByPlaceholderText('min');
+
+		const save = canvas.getByRole('button', {
+			name: 'Save',
+		});
+
+		await userEvent.type(minutes, '481');
+		await userEvent.click(save);
+		await expect(args.onsave).not.toHaveBeenCalled();
+
+		await userEvent.clear(minutes);
+		await userEvent.type(minutes, '480');
+		await userEvent.click(save);
+		await expect(args.onsave).toHaveBeenCalledExactlyOnceWith(480);
+	}}
+/>
+
+<Story
 	name="Keyboard focus"
 	args={{
 		seed: 40,

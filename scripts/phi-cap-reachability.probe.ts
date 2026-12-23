@@ -19,13 +19,14 @@
  * hard one gets a large σ and a large extrapolated ϕ̂ at once; arm 2 hits that
  * case on purpose. And ONE SURPRISING LOG: σ̂² counts how far ĉ moved from c₀
  * (§5), so the log that drags ϕ̂ up widens σ with it; arm 3 sweeps one log over
- * every slider pair and every quarter-hour the ⚡ form accepts, and prints the
- * shortest one after which the menu cut costs any cell anything.
+ * every slider pair and every quarter-hour to twice the ⚡ form's max, and prints
+ * the shortest one after which the menu cut costs any cell anything.
  *
  * Arm 3 is where the corner is reached (this file's own run, 2026-12-23): 53240
  * of its 545000 cells land in it, and 18987 of those come from logs shorter than
  * 8.5h, where no cell in or out of the corner forfeits anything. From an 8.5h log
- * the cut starts to cost: 3959 cells, the worst corner cell 80.5458%.
+ * the cut starts to cost: 3959 cells, the worst corner cell 80.5458%. The form
+ * takes no log past 8h, so only one stored before that or restored gets there.
  *
  * This probe decides between three fixes by measuring BOTH sides of the trade:
  *
@@ -90,8 +91,11 @@ const PHI_FLOOR_HOURS = 0.1;
 const GH_OUTER_XI = 2.0201828704560856;
 /** ⚡ logs are a stopwatch reading; σ₀ = FLOW_NOISE_PRIOR_STD is the model's own prior. */
 const NOISE_ARMS = [0.25, 0.5];
-/** The ⚡ form's `max`, 960 minutes: the longest time-to-flow a user can log. */
-const FORM_MAX_HOURS = 16;
+/**
+ * Twice the ⚡ form's 480-minute `max`, on purpose: a restored backup carries any
+ * length, and the sweep has to pass the length the cut starts to cost at to find it.
+ */
+const LONGEST_LOG_HOURS = 16;
 
 interface Query {
 	/** What the user typed, not what the model mapped it to. */
@@ -514,7 +518,7 @@ describe('ϕ-uncertainty cap: is the residual defect reachable by a real fit?', 
 		report('ARM 2 — extrapolation to an unlogged corner', tally);
 	});
 
-	it('arm 3 — one log, on any task, of any length the form takes', () => {
+	it('arm 3 — one log, on any task, up to twice the length the form takes', () => {
 		const sliders = Array.from(
 			{
 				length: 100,
@@ -547,7 +551,7 @@ describe('ϕ-uncertainty cap: is the residual defect reachable by a real fit?', 
 			}
 		};
 
-		for (let phi = 0.25; phi <= FORM_MAX_HOURS; phi += 0.25) {
+		for (let phi = 0.25; phi <= LONGEST_LOG_HOURS; phi += 0.25) {
 			for (const { E, beta } of sliders) {
 				const logs = [
 					{
@@ -564,7 +568,7 @@ describe('ϕ-uncertainty cap: is the residual defect reachable by a real fit?', 
 			if (!first) cornerBefore = tally.corner;
 		}
 
-		report(`ARM 3 — one log, 0.25h to ${FORM_MAX_HOURS}h`, tally);
+		report(`ARM 3 — one log, 0.25h to ${LONGEST_LOG_HOURS}h`, tally);
 
 		console.log(
 			`    cells the cut costs anything ${losing} of ${tally.cells}, the first after a log of ${first}; ` +

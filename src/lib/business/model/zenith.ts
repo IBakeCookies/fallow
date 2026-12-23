@@ -436,8 +436,9 @@ const GH_NODES = [
  * MATH.md §5.1). Habit-shaped histories never put ϕ̂ > 3.06h and σ/ϕ̂ > 0.35
  * together (0 of 576 000 fitted cells), and where a fit does — 12 of 28 800
  * extrapolated cells, or one slow log on an easy task — the menu cut forfeits
- * nothing until that log is 8.5h long. Lowering the cap clamps 1.53% of
- * realistic cells that hedge today, worth up to +7.031% of conjured task value.
+ * nothing until that log is 8.5h long, past the ⚡ form's 8h max. Lowering the cap
+ * clamps 1.53% of realistic cells that hedge today, worth up to +7.031% of
+ * conjured task value.
  */
 const PHI_UNCERTAINTY_RELATIVE_CAP = 0.5;
 
