@@ -1258,6 +1258,35 @@ describe('Zenith Gradient Algorithm (model v2)', () => {
 			);
 		});
 
+		it('plans a day with an empty pool as well as one whose pool holds no block', () => {
+			const tasks: PooledTaskInput[] = [
+				[9, 6, 0.9, 0],
+				[1, 2, 0.1, 0],
+				[7, 10, 0.7, 0],
+				[10, 4, 1, 0.6],
+				[9, 9, 0.9, 0],
+			].map(([difficulty, enjoyment, cognitiveWeight, physicalWeight], i) => ({
+				title: `t${i}`,
+				difficulty,
+				enjoyment,
+				cognitiveWeight,
+				physicalWeight,
+			}));
+
+			const valueAt = (physicalHours: number) =>
+				calculateTotalProductivity(
+					tasks,
+					calculatePooledAllocations(tasks, 7.5, {
+						cognitiveHours: 1,
+						physicalHours,
+					}).map((a) => a.allocatedHours),
+				);
+
+			// Neither pool can hold a single block of t3, so both days admit exactly
+			// the same plans.
+			expect(valueAt(0)).toBeCloseTo(valueAt(1e-6), 9);
+		});
+
 		it('is 5.3% short on the worst APP-REACHABLE day — 0.09% is not an envelope (2026-08-06)', () => {
 			// scripts/pool-allocator.probe.ts ran the sweep above over app-reachable
 			// days instead (integer sliders, weights tied to them): per-seed worsts

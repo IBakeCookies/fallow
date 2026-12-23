@@ -755,12 +755,13 @@ function greedyAllocateBlocks(
 	}
 
 	// Fraction of the scarcer pool one block of task i eats. Zero-demand blocks
-	// score infinitely well (they cost no pool at all), and the +1e-9 keeps them
-	// ordered among themselves by plain increment.
+	// score infinitely well (they cost no pool at all, an empty one included, where
+	// the quotient is 0/0), and the +1e-9 keeps them ordered among themselves by
+	// plain increment.
 	const poolShare = (i: number): number =>
 		Math.max(
-			poolCog === Infinity ? 0 : (BLOCK_HOURS * tasks[i].cognitiveWeight) / poolCog,
-			poolPhys === Infinity ? 0 : (BLOCK_HOURS * tasks[i].physicalWeight) / poolPhys,
+			tasks[i].cognitiveWeight === 0 ? 0 : (BLOCK_HOURS * tasks[i].cognitiveWeight) / poolCog,
+			tasks[i].physicalWeight === 0 ? 0 : (BLOCK_HOURS * tasks[i].physicalWeight) / poolPhys,
 		);
 
 	let poolBlocked = false;
