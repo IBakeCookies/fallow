@@ -1583,7 +1583,10 @@ export class SessionStore {
 
 		try {
 			await flowObservationRepository.$deleteFlowObservation(id);
-			this.#flowObservations = await this.#readFlowObservations();
+
+			this.#flowObservations = this.#flowObservations.filter(
+				(observation) => observation.id !== id,
+			);
 		} catch (e) {
 			logError('Failed to delete flow observation', e);
 			this.#reporter.report('save-failed');

@@ -256,7 +256,10 @@ export class EnergyObservationStore {
 
 		try {
 			await drainObservationRepository.$deleteDrainObservation(id);
-			this.#drainObservations = await this.#readDrain();
+
+			this.#drainObservations = this.#drainObservations.filter(
+				(observation) => observation.id !== id,
+			);
 		} catch (e) {
 			logError('Failed to delete drain observation', e);
 			this.#reporter.report('save-failed');
@@ -356,7 +359,10 @@ export class EnergyObservationStore {
 
 		try {
 			await restObservationRepository.$deleteRestObservation(id);
-			this.#restObservations = await this.#readRest();
+
+			this.#restObservations = this.#restObservations.filter(
+				(observation) => observation.id !== id,
+			);
 		} catch (e) {
 			logError('Failed to delete rest observation', e);
 			this.#reporter.report('save-failed');

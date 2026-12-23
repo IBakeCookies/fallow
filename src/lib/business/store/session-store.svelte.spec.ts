@@ -136,6 +136,8 @@ describe('SessionStore persistence', () => {
 		// clearAllMocks keeps implementations, so tests that install a failing or
 		// canned read must not leak it into the next one.
 		readSessionByDateMock.mockImplementation(async () => null);
+		// Reset, because a queued rejection nothing consumed outlives `clearAllMocks` too.
+		readAllFlowObservationsMock.mockReset().mockResolvedValue([]);
 	});
 
 	it('debounces autosave: a burst of edits collapses to one put with the last value', async () => {
@@ -427,6 +429,30 @@ describe('SessionStore persistence', () => {
 		await undo?.();
 
 		expect(store.flowMinutesOn(toISODate()).get(5)).toBe(240);
+	});
+
+	/** One ⚡ measurement held, under the id 77. */
+	async function setupWithFlowLog() {
+		readAllFlowObservationsMock.mockResolvedValue([
+			{
+				...flowLog(toISODate()),
+				id: 77,
+				taskId: 5,
+			},
+		]);
+
+		return setup();
+	}
+
+	// The delete is what the user asked for, so its landing alone decides whether the
+	// row goes and an undo is offered; a read that would fail after it decides nothing.
+	it('drops a ⚡ measurement while the logs cannot be read', async () => {
+		const { store, status } = await setupWithFlowLog();
+		readAllFlowObservationsMock.mockRejectedValueOnce(new Error('IndexedDB unavailable'));
+
+		expect(await store.deleteFlowLog(77)).toBeTypeOf('function');
+		expect(store.flowObservations).toEqual([]);
+		expect(status.error).toBeNull();
 	});
 
 	// A double-click on ✕: the second one addresses a record the store no longer holds,

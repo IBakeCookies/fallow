@@ -424,6 +424,34 @@ describe('EnergyObservationStore', () => {
 		expect(status.error).toBe('save-failed');
 	});
 
+	// The delete is what the user asked for, so its landing alone decides whether the
+	// row goes and an undo is offered; a read that would fail after it decides nothing.
+	it('drops a rating while the logs cannot be read', async () => {
+		readAllDrainMock.mockResolvedValue([drainRecord()]);
+
+		const { store, status } = await setup();
+		await vi.waitFor(() => expect(store.drainObservations).toHaveLength(1));
+
+		readAllDrainMock.mockRejectedValueOnce(new Error('IndexedDB unavailable'));
+
+		expect(await store.deleteDrainLog(1)).toBeTypeOf('function');
+		expect(store.drainObservations).toEqual([]);
+		expect(status.error).toBeNull();
+	});
+
+	it('drops a break while the logs cannot be read', async () => {
+		readAllRestMock.mockResolvedValue([restRecord()]);
+
+		const { store, status } = await setup();
+		await vi.waitFor(() => expect(store.restObservations).toHaveLength(1));
+
+		readAllRestMock.mockRejectedValueOnce(new Error('IndexedDB unavailable'));
+
+		expect(await store.deleteRestLog(2)).toBeTypeOf('function');
+		expect(store.restObservations).toEqual([]);
+		expect(status.error).toBeNull();
+	});
+
 	// ☕ has no task and so no row to correct from; the analytics history is its only
 	// editor. Nothing is re-derived on the way in — a break is five numbers the user
 	// typed — so the correction is the record's id and the five fields, and the day it

@@ -1581,11 +1581,9 @@ The defects, strongest first.
   [plan-advice.test.ts](src/lib/business/model/metric/plan-advice.test.ts).
 - ~~**M145 — dropping one log discards an unsaved correction on another.**~~ Fixed
   2026-12-23 with A16, [log-history.e2e.ts](e2e/log-history.e2e.ts).
-- **S22 — a log delete that landed is reported as a lost save — raised
-  2026-12-23, reproduced for ⚡ with a forced read failure.** The delete and the
-  re-read share one `try`, so a failed re-read raises `'save-failed'`, offers no
-  undo and leaves the row listed. 🪫 and ☕ spell the same body. No way a read
-  fails there on its own is known. A17 closes it.
+- ~~**S22 — a log delete that landed is reported as a lost save.**~~ Fixed
+  2026-12-23,
+  [energy-observation-store.svelte.spec.ts](src/lib/business/store/energy-observation-store.svelte.spec.ts).
 - **M146 — an out-of-range number reaches the stores while it is typed — raised
   2026-12-23, traced.** `NumberInput` clamps on blur only. `setParam` checks
   nothing, so a half-typed negative rate reaches the Lab's solve, and 30 h left
@@ -1616,7 +1614,7 @@ runner-up.
   [log-history-list.svelte.spec.ts](src/lib/presentation/component/log-history-list.svelte.spec.ts).
 - **A17 — the ⚡, 🪫 and ☕ logs spell one lifecycle three times — raised
   2026-12-23.** Correct, drop with its undo, put back and reset are twelve bodies
-  that differ in names and fields, with S22 in each drop. No drift yet. Direction:
+  that differ in names and fields; S22 took the same fix three times. Direction:
   one module both stores hold, as `debounced-write.svelte.ts` is for the
   auto-save; ⚡ stays in `SessionStore` and the repositories stay as they are.
   Drop it if what is left is a shared `try`/`catch`.
