@@ -2,6 +2,7 @@
 	import type { LayoutProps } from './$types';
 	import { onMount } from 'svelte';
 	import { browser } from '$app/env';
+	import { beforeNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { localizeHref } from '#lib/paraglide/runtime.js';
@@ -117,6 +118,8 @@
 				? getDemoTaskTitles()
 				: null,
 	);
+
+	beforeNavigate(() => session.flushPendingEdit());
 
 	const observations = setEnergyObservationStore(
 		() => ({

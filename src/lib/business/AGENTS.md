@@ -176,9 +176,9 @@ the trade runs the same way in each direction:
   refresh is not the `load()` above: it leaves the store valid, only less
   current.
 - **A layout-scoped debounced write flushes on app teardown, not route
-  teardown**, and that is not a loss: the pending timer stays alive to fire on
-  its own precisely _because_ the store did, and `visibilitychange` still
-  covers a tab that leaves first.
+  teardown**: its timer outlives the route, and `visibilitychange` covers a tab
+  that leaves first. The session's also flushes in the layout's
+  `beforeNavigate`: Calendar and Analytics read storage as they open.
 - `StorageStatusStore.register` has no unregistration, so anything
   layout-scoped may pass a `retryLoad` freely and anything page-scoped may not.
   `EnergyLabStore` registers without one anyway, on its own merits: a failed

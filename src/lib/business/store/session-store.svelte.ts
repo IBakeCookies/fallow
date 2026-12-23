@@ -756,6 +756,11 @@ export class SessionStore {
 		};
 	}
 
+	/** Write an edit still inside the auto-save's debounce now, as a page is left. */
+	flushPendingEdit() {
+		this.#autoSave.flush();
+	}
+
 	async #loadSession(date: string) {
 		// A pending debounced save may belong to the previous date — flush before
 		// loading so a quick date switch can't drop the edit (the payload carries

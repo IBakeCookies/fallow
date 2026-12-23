@@ -1512,11 +1512,8 @@ The defects, strongest first.
   today to 5/5: tomorrow holds the 3/7 it opened on, and every day after carries
   that. A record cannot say whether its pools and switch cost were declared or only
   carried, so `constraint-memory.ts` reads both as a declaration.
-- **S20 — Calendar and Analytics can open on the day before its last edit —
-  raised 2026-12-23, reproduced on a build.** Tick a task on `/` and open either
-  page inside the auto-save's 500 ms: it reads storage first and goes on saying
-  0/1 until it is left and opened again. The viewed date has not changed, so
-  nothing flushes the pending save.
+- ~~**S20 — Calendar and Analytics can open on the day before its last edit.**~~
+  Fixed 2026-12-23, [calendar.e2e.ts](e2e/calendar.e2e.ts).
 - **M134 — the localized home pages name a redirecting URL as their own — raised
   2026-12-22, reproduced on a build.** `/de` declares `/de/` as canonical,
   `og:url` and hreflang, the sitemap lists the same, and `/de/` answers 308 to
@@ -1545,10 +1542,8 @@ The defects, strongest first.
   2026-12-22, traced.** They are read once per load and written whole, so applying
   the fits in one tab and moving any slider in another drops the applied ones.
   `SessionStore` re-reads its day when the tab returns; `EnergyLabStore` does not.
-- **M141 — `/calendar` and `/analytics` can open without the last edit — raised
-  2026-12-22, traced, racy.** Leaving `/` inside `AUTOSAVE_DEBOUNCE_MS` flushes
-  nothing when the viewed day does not change, and neither route re-reads. No data
-  is lost; the next visit is right.
+- ~~**M141 — `/calendar` and `/analytics` can open without the last edit.**~~
+  Fixed 2026-12-23 as S20, [calendar.e2e.ts](e2e/calendar.e2e.ts).
 - **M142 — three counts have no singular — raised 2026-12-22, traced.**
   `header_yesterday` prints "1 tasks", `ana_model_note_days` "1 days" and
   `ana_model_note_ratings` "1 ratings".

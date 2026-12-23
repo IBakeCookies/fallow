@@ -48,6 +48,45 @@ test('a planned day shows on the grid and links back to that day', async ({ page
 	await expect(page.getByText('Boxing training').first()).toBeVisible();
 });
 
+/* The page reads storage once, as it opens, so an edit still inside the auto-save's
+   debounce has to be written on the way out. In-app links throughout: a `goto` is a
+   page load, which flushes on its own. */
+test('an edit made just before leaving the planner is on the calendar', async ({ page }) => {
+	const nav = page.getByRole('navigation').first();
+
+	const calendarLink = nav.getByRole('link', {
+		name: 'Calendar',
+	});
+
+	await page.goto('/');
+	await addTask(page, 'Boxing training');
+	await page.waitForTimeout(AUTOSAVE_MS);
+
+	// Opened once first, so the second arrival is not held back by loading the page.
+	await calendarLink.click();
+
+	const cell = page.locator('a').filter({
+		hasText: 'Boxing training',
+	});
+
+	await expect(cell).toContainText('0/1');
+
+	await nav
+		.getByRole('link', {
+			name: 'Today',
+		})
+		.click();
+
+	await page
+		.getByRole('checkbox', {
+			name: /^Mark Boxing training/,
+		})
+		.check();
+
+	await calendarLink.click();
+	await expect(cell).toContainText('1/1');
+});
+
 test('the week view reslices the same range', async ({ page }) => {
 	await page.goto('/');
 	await addTask(page, 'Boxing training');
