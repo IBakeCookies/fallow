@@ -43,16 +43,16 @@ reporting service would ship off-device. Plugging in Sentry or similar is one
   **history** read renders every chart as an empty year — looks like a user
   with no data, so it toasts.
 
-Silent is only acceptable where the screen is already visibly wrong. Four stay
+Silent is only acceptable where the screen is already visibly wrong. Five stay
 deliberately silent (re-proposing them is churn): yesterday's session
 (decoration, and the banner's Retry does not cover that read), the Energy Lab's
 `localStorage` view preference (loss costs nothing), its `readStopObservations`
 effect (any real outage also fails the `settings` read, which toasts for both;
 an isolated failure only empties a fit the card already labels "not fitted"),
-and `readHistoryPrefills` (the add-task form offers no title suggestions or
-tags and an unseen day opens on 0 hours — what the app did for a year, where a
-banner would claim the day failed to load). Silent still means **logged** —
-`readStopObservations` was an unhandled rejection until caught.
+its params re-read on a returning tab (the session's fails with it, and raises
+the banner), and `readHistoryPrefills` (no title suggestions or tags, and an
+unseen day opens on 0 hours, where a banner would claim the day failed to load).
+Silent still means **logged**.
 
 A count is not a surface: `importFromDate` returning 0 makes the header say
 "No tasks on that date", a claim about the user's data a failed read cannot
@@ -165,16 +165,16 @@ the trade runs the same way in each direction:
   boot without that price — an inert store whose correctness depends on the
   caller remembering a second call is worse than the re-read it saves.
 - **In the layout when every staleness reason has a key.** `EnergyLabStore`
-  moved there: its params are the Lab's alone, but any write to a past day moves
+  moved there: only a Lab writes its params, but any write to a past day moves
   its stop observations, so their re-read keys on `SessionStore`'s past-write
   generation. The plan is `/energy`'s own `EnergyPlanStore`, pinned by
   "solves nothing while `/` moves the window and the day". What it buys is the
   ~120 ms of placeholder a page-scoped store spent re-reading on every visit. A
   staleness reason with no such key means a named refresh instead, called by
-  whoever knows the reason — `SessionStore` has two, `retryLoad()` for the
-  banner's button and a `visibilitychange` re-read for a returning tab. A
-  refresh is not the `load()` above: it leaves the store valid, only less
-  current.
+  whoever knows the reason — `retryLoad()` for the banner's button, and the
+  `visibilitychange` re-read `SessionStore` and `EnergyLabStore` both run for a
+  returning tab. A refresh is not the `load()` above: it leaves the store
+  valid, only less current.
 - **A layout-scoped debounced write flushes on app teardown, not route
   teardown**: its timer outlives the route, and `visibilitychange` covers a tab
   that leaves first. The session's also flushes in the layout's
@@ -182,7 +182,7 @@ the trade runs the same way in each direction:
 - `StorageStatusStore.register` has no unregistration, so anything
   layout-scoped may pass a `retryLoad` freely and anything page-scoped may not.
   `EnergyLabStore` registers without one anyway, on its own merits: a failed
-  params read is a toast, not the banner.
+  first params read is a toast, not the banner.
 
 A single-consumer store's `getXStore()` may legitimately have no callers yet; it
 lets a second route read the store without the layout threading it down, at one
@@ -220,15 +220,14 @@ The delay is `AUTOSAVE_DEBOUNCE_MS`; wait on it in a spec, never on `500`;
 `e2e/helpers.ts` exports its own `AUTOSAVE_MS = 1000` for Playwright, which
 cannot import app code.
 
-Two things stay with the caller because they are not the mechanism. The Lab's
-`#saveArmed` guard: the effect's first run after a load only establishes
-tracking, and scheduling there writes the just-loaded params straight back —
-after a _failed_ load, that overwrites the stored calibration with the
-defaults, a bug that shipped and is pinned by
-`energy-lab-store.svelte.spec.ts`. And the session store's re-read when the tab
-becomes visible, which asks the writer for `pending` so an unlanded edit is not
-overwritten by the stored day — reachable because a hidden tab that rolls over
-midnight re-loads and re-arms the autosave.
+Two things stay with the caller because they are not the mechanism. Telling a
+load from an edit: the Lab's `#saveArmed` skips the effect's first run, which
+after a _failed_ load would save the defaults over the stored calibration, and
+both stores skip content they just read (`energy-lab-store.svelte.spec.ts`).
+And the re-read when the tab becomes visible, which may not overwrite an
+unlanded edit. The session's asks the writer for `pending` first, since a hidden
+tab that rolls over midnight re-loads and re-arms the autosave; the Lab's keeps
+each param edited during the read and takes the rest from storage.
 
 ### Three writers carry the whole day, so a new field must reach each
 

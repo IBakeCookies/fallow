@@ -88,6 +88,15 @@ async function setup(): Promise<EnergyLabStore> {
 	return store;
 }
 
+function setHidden(hidden: boolean) {
+	Object.defineProperty(document, 'hidden', {
+		value: hidden,
+		configurable: true,
+	});
+
+	document.dispatchEvent(new Event('visibilitychange'));
+}
+
 function useFakeTimers() {
 	vi.useFakeTimers({
 		toFake: ['setTimeout', 'clearTimeout'],
@@ -243,17 +252,133 @@ describe('EnergyLabStore', () => {
 		flushSync();
 		expect(updateSettingMock).not.toHaveBeenCalled();
 
-		Object.defineProperty(document, 'hidden', {
-			value: true,
-			configurable: true,
-		});
-
-		document.dispatchEvent(new Event('visibilitychange'));
+		setHidden(true);
 
 		expect(updateSettingMock).toHaveBeenCalledTimes(1);
 
 		expect(updateSettingMock.mock.calls[0][1]).toMatchObject({
 			terminalEnergyValue: 2.5,
+		});
+	});
+
+	/* Every save writes the whole record, so a tab still holding the params it opened
+	   on would drop what another tab saved since. Leaving a tab and coming back is how
+	   a user gets from one to the other, so the return is where the store re-reads. */
+	describe('when the tab returns', () => {
+		const opened = {
+			alphaCog: 0.4,
+		};
+
+		const fromOtherTab = {
+			alphaCog: 0.9,
+		};
+
+		/** Leave the tab and come back, with the re-read it starts settled. */
+		async function returnToTab() {
+			setHidden(true);
+			setHidden(false);
+			await new Promise((resolve) => setTimeout(resolve, 0));
+			flushSync();
+		}
+
+		it('saves a slider moved here together with the fits another tab applied', async () => {
+			readSettingMock.mockResolvedValue(opened);
+			const store = await setup();
+
+			readSettingMock.mockResolvedValue(fromOtherTab);
+			await returnToTab();
+
+			store.setParam('satietyScale', 0.7);
+			flushSync();
+			cleanup(); // flushes the pending save
+
+			expect(updateSettingMock.mock.calls.at(-1)?.[1]).toMatchObject({
+				alphaCog: 0.9,
+				satietyScale: 0.7,
+			});
+		});
+
+		it('does not write back what it just read', async () => {
+			readSettingMock.mockResolvedValue(opened);
+			const store = await setup();
+
+			readSettingMock.mockResolvedValue(fromOtherTab);
+			await returnToTab();
+			expect(store.params.alphaCog).toBe(0.9);
+
+			cleanup();
+			expect(updateSettingMock).not.toHaveBeenCalled();
+		});
+
+		// The plan is solved from the params, so a return that found nothing new would
+		// solve it again.
+		it('re-runs nothing that reads the params when nothing was saved elsewhere', async () => {
+			readSettingMock.mockResolvedValue(opened);
+			const store = await setup();
+			let runs = 0;
+
+			const stop = $effect.root(() => {
+				$effect(() => {
+					$state.snapshot(store.params);
+					runs += 1;
+				});
+			});
+
+			flushSync();
+			await returnToTab();
+			stop();
+
+			expect(readSettingMock).toHaveBeenCalledTimes(2);
+			expect(runs).toBe(1);
+		});
+
+		it('saves a slider moved during the re-read together with what it read', async () => {
+			readSettingMock.mockResolvedValue(opened);
+			const store = await setup();
+			let resolveRead!: (value: unknown) => void;
+
+			readSettingMock.mockReturnValueOnce(new Promise((resolve) => (resolveRead = resolve)));
+			await returnToTab();
+			expect(readSettingMock).toHaveBeenCalledTimes(2);
+
+			store.setParam('satietyScale', 0.7);
+			flushSync();
+
+			resolveRead({
+				alphaCog: 0.9,
+				satietyScale: 0.2,
+			});
+
+			await new Promise((resolve) => setTimeout(resolve, 0));
+			flushSync();
+			cleanup(); // flushes the pending save
+
+			expect(updateSettingMock.mock.calls.at(-1)?.[1]).toMatchObject({
+				alphaCog: 0.9,
+				satietyScale: 0.7,
+			});
+		});
+
+		// The toast says the defaults are showing, which is false here.
+		it('keeps the held params, without the toast, when the re-read fails', async () => {
+			readSettingMock.mockResolvedValue(opened);
+
+			const notifyParamsLoadFailed = vi.fn();
+			let store!: EnergyLabStore;
+
+			render(Harness, {
+				onstore: (s: EnergyLabStore) => (store = s),
+				onparamsloadfailed: notifyParamsLoadFailed,
+			});
+
+			await vi.waitFor(() => expect(store.isLoaded).toBe(true));
+
+			readSettingMock.mockRejectedValueOnce(new Error('IndexedDB unavailable'));
+			await returnToTab();
+
+			expect(readSettingMock).toHaveBeenCalledTimes(2);
+			expect(store.params.alphaCog).toBe(0.4);
+			expect(notifyParamsLoadFailed).not.toHaveBeenCalled();
 		});
 	});
 
@@ -273,6 +398,24 @@ describe('EnergyLabStore', () => {
 		flushSync();
 
 		await vi.waitFor(() => expect(status.error).toBe('save-failed'));
+	});
+
+	it('saves a reset pressed again after its first save failed', async () => {
+		readSettingMock.mockResolvedValue({
+			alphaCog: 0.9,
+		});
+
+		const store = await setup();
+
+		updateSettingMock.mockRejectedValueOnce(new Error('QuotaExceededError'));
+
+		for (const attempt of [1, 2]) {
+			store.resetParams();
+			flushSync();
+			setHidden(true); // flushes the pending save
+			await new Promise((resolve) => setTimeout(resolve, 0));
+			expect(updateSettingMock).toHaveBeenCalledTimes(attempt);
+		}
 	});
 
 	// The stop-observation read is async and re-runs whenever the drain logs

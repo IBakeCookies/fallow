@@ -1538,10 +1538,10 @@ The defects, strongest first.
 - **M139 — the budget curve's hint points below to a card above it — raised
   2026-12-22, traced.** `energy_curve_no_crossing_hint`, in all five catalogues;
   the curve is the page's last card.
-- **M140 — a second tab overwrites the Energy Lab's saved parameters — raised
-  2026-12-22, traced.** They are read once per load and written whole, so applying
-  the fits in one tab and moving any slider in another drops the applied ones.
-  `SessionStore` re-reads its day when the tab returns; `EnergyLabStore` does not.
+- ~~**M140 — a second tab overwrites the Energy Lab's saved parameters.**~~ Fixed
+  2026-12-23 for a tab the user returns to,
+  [energy-lab-store.svelte.spec.ts](src/lib/business/store/energy-lab-store.svelte.spec.ts);
+  two windows open side by side still save over each other.
 - ~~**M141 — `/calendar` and `/analytics` can open without the last edit.**~~
   Fixed 2026-12-23 as S20, [calendar.e2e.ts](e2e/calendar.e2e.ts).
 - **M142 — three counts have no singular — raised 2026-12-22, traced.**
