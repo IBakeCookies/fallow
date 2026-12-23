@@ -194,7 +194,7 @@
  * at the same column, so the §5.1 hedge carries a dependence on where the truth
  * sits of its own, on top of the floor's. Both orderings are monotone in the
  * truth at every column from n = 1 on. Neither reaches zero — 4.14–4.29 minutes
- * hedged at n = 65, because λ = 4 pseudo-observations never leave.
+ * hedged at n = 65, because λ = 4 never leaves XᵀWX + λI.
  *
  * Per logger, the min-max across the 40 loggers of each logger's OWN median gap
  * is 54.4-54.4 at n = 0 (with no data every logger IS the fallback, so this is
@@ -263,9 +263,9 @@
  * the worst cell anywhere is 1.55%.
  *
  * A probe, not a test. Every figure moves with the ridge prior strength
- * (`RIDGE_PRIOR_STRENGTH` = 4, which is what makes a prior 4 pseudo-observations
- * that never leave), with the noise prior (`FLOW_NOISE_PRIOR_STD` = σ₀ = 0.25 h,
- * doubly — it is both the fit's floor and this generator's noise), with the
+ * (`RIDGE_PRIOR_STRENGTH` = 4, which no number of logs removes), with the noise
+ * prior (`FLOW_NOISE_PRIOR_STD` = σ₀ = 0.25 h, doubly — it is both the fit's
+ * floor and this generator's noise), with the
  * ν₀ = 4 blend, with the §5.2 half-life the walk ages logs under, with the
  * ϕ ≥ 0.1 h prediction floor, the slider maps, `DEFAULT_CAPACITY_POOLS` and
  * `DEFAULT_SWITCH_COST` in reading 4, and with `DEFAULT_USER_CONSTANTS` itself,

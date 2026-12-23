@@ -1803,10 +1803,9 @@ export const PHI_RECENCY_HALF_LIFE_DAYS = 365;
  * posterior mean is EXACTLY the ridge solution with this λ — i.e. v1's ridge
  * fit was already the MAP estimate of this model; v2 just surfaces the rest
  * of the posterior. λ = 4 ⇒ prior std per coefficient = σ/2 (≈ 7–8 minutes
- * with the default noise scale), and the defaults act like 4
- * pseudo-observations: early ⚡ logs nudge the model smoothly away from the
- * defaults, and the fit stays well-posed even when every logged task is
- * identical.
+ * with the default noise scale), and the fit stays well-posed even when every
+ * logged task is identical. It is not worth 4 logs: one ⚡ log closes
+ * |x|²/(λ + |x|²) of its own miss, |x|² = E² + β² + 1 being 3 to 30 (MATH.md §5).
  */
 const RIDGE_PRIOR_STRENGTH = 4;
 /**
