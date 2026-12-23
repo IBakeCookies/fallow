@@ -2188,6 +2188,21 @@ describe('SessionStore budget prefill', () => {
 			expect(store.availableHours).toBe(8);
 		});
 
+		it('opens the next day without the hours a failed save left behind', async () => {
+			const { store, status } = await setup();
+
+			updateSessionMock.mockRejectedValueOnce(new Error('QuotaExceededError'));
+			store.availableHours = 8;
+			flushSync();
+			store.flushPendingEdit();
+			await vi.waitFor(() => expect(status.error).toBe('save-failed'));
+
+			mockPage.url = new URL(`http://localhost/?date=${tomorrow}`);
+			await vi.waitFor(() => expect(store.loadedDate).toBe(tomorrow));
+
+			expect(store.availableHours).toBe(0);
+		});
+
 		// Pressed inside the debounce, so the hours have not been saved yet.
 		it.each(['carry', 'defer'])(
 			'creates tomorrow on hours declared just before a %s',
@@ -3311,6 +3326,46 @@ describe('SessionStore constraint carry-over', () => {
 		await carryOver(store);
 
 		expect(stored.get(addDays(today, 1))?.cognitivePool).toBe(2);
+	});
+
+	// Tomorrow set its own, so today's move changes nothing on it — only on the day
+	// after, which its Tomorrow tile is about.
+	it('says when the day after tomorrow opens on other constraints', async () => {
+		const tomorrow = addDays(today, 1);
+
+		storeDays(
+			{
+				...buildFullDay(tomorrow, ['ship it']),
+				...declaredThere,
+			},
+			{
+				...buildFullDay(addDays(today, 2), ['tax return']),
+				...carriedFrom(lastWeek, 0),
+			},
+		);
+
+		const { store } = await setup();
+
+		await vi.waitFor(() => expect(store.switchCost).toBe(0.5));
+		await openDay(store, tomorrow);
+
+		const before = store.deferDestinationConstraints;
+
+		expect(await store.readDeferDestination()).toMatchObject({
+			fundedCount: 1,
+		});
+
+		await openDay(store, today);
+		store.cognitivePool = 0;
+		store.physicalPool = 0;
+		flushSync();
+		await openDay(store, tomorrow);
+
+		expect(await store.readDeferDestination()).toMatchObject({
+			fundedCount: 0,
+		});
+
+		expect(store.deferDestinationConstraints).not.toEqual(before);
 	});
 
 	// Ticking a task on the declaring day saves it again and declares nothing new.

@@ -188,10 +188,14 @@ export class DailyPlanStore {
 
 	// Not the fingerprint above: that is a value over the VIEWED day's inputs, and
 	// today's advice has no such hole only because it prices today alone.
-	// Tomorrow's own writes, and the hours it opens on while it has no record: those
-	// are read off the days before it.
+	// Tomorrow's own writes, and what it opens on from the days before it: the hours
+	// while it has no record, the constraints while it has set none.
 	#destinationKey = $derived(
-		`${this.#session.destinationKeyFor(this.#session.deferDestinationDate)}#${this.#session.deferDestinationHours}`,
+		JSON.stringify([
+			this.#session.destinationKeyFor(this.#session.deferDestinationDate),
+			this.#session.deferDestinationHours,
+			this.#session.deferDestinationConstraints,
+		]),
 	);
 
 	#advice = $state<PlanAdvice | null>(null);
