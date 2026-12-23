@@ -15,17 +15,7 @@
 		/** Already folded, filtered and ordered newest-first by `logHistory`. */
 		rows: LogHistoryRow[];
 		allTime: boolean;
-		/** The PAGE's, not this list's: the page is what knows the events an open editor
-		 *  must not outlive — a drop, a range change, a scope change, a save. */
-		editingKey: string | null;
 		ondelete: (kind: LogKind, id: number) => void;
-		/** Takes `row.key` and not the kind and id it is built from: `editingKey` is
-		 *  compared against `row.key`, so a caller re-deriving the string would have to
-		 *  match a format that lives in `logHistory` — same type, and no error when the
-		 *  two drift apart. A delete stays addressed by kind and id, which is what the
-		 *  two stores take. */
-		onedit: (key: string) => void;
-		oncancel: () => void;
 		onsaveflow: (id: number, minutes: number) => void;
 		onsavedrain: (id: number, entry: { hours: number; mind: number; body: number }) => void;
 		onsaverest: (
@@ -45,15 +35,21 @@
 	let {
 		rows,
 		allTime,
-		editingKey,
 		ondelete,
-		onedit,
-		oncancel,
 		onsaveflow,
 		onsavedrain,
 		onsaverest,
 		class: className,
 	}: Props = $props();
+
+	let editingKey = $state<string | null>(null);
+	const closeEditor = () => (editingKey = null);
+
+	// A key kept past its row would re-open the editor when the row comes back: an undone
+	// drop, a range switched there and back.
+	$effect(() => {
+		if (editingKey !== null && !rows.some((row) => row.key === editingKey)) closeEditor();
+	});
 
 	// Minutes is the unit every editor takes, `hours` what the record and the fits
 	// hold; the forms convert back on save, so only this direction is spelled here.
@@ -150,7 +146,7 @@
 								date: row.date,
 							})}
 							class="row-action text-ty-silent hover:text-ty-secondary"
-							onclick={() => (editingKey === row.key ? oncancel() : onedit(row.key))}
+							onclick={() => (editingKey = editingKey === row.key ? null : row.key)}
 						>
 							<Pencil />
 						</button>
@@ -175,8 +171,11 @@
 						<FlowLogForm
 							seed={toMinutes(row.hours)}
 							focusMinutes
-							onsave={(minutes) => onsaveflow(row.id, minutes)}
-							{oncancel}
+							onsave={(minutes) => {
+								onsaveflow(row.id, minutes);
+								closeEditor();
+							}}
+							oncancel={closeEditor}
 						/>
 					{:else if row.kind === 'drain'}
 						<DrainLogForm
@@ -186,8 +185,11 @@
 								body: row.body,
 							}}
 							focusMinutes
-							onsave={(entry) => onsavedrain(row.id, entry)}
-							{oncancel}
+							onsave={(entry) => {
+								onsavedrain(row.id, entry);
+								closeEditor();
+							}}
+							oncancel={closeEditor}
 						/>
 					{:else}
 						<RestLogForm
@@ -198,8 +200,11 @@
 								bodyBefore: row.body,
 								bodyAfter: row.bodyAfter,
 							}}
-							onsave={(entry) => onsaverest(row.id, entry)}
-							{oncancel}
+							onsave={(entry) => {
+								onsaverest(row.id, entry);
+								closeEditor();
+							}}
+							oncancel={closeEditor}
 						/>
 					{/if}
 				{/if}

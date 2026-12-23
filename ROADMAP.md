@@ -1579,11 +1579,8 @@ The defects, strongest first.
 - ~~**M144 — the advice card can name a pool that is not the reason.**~~ Fixed
   2026-12-23,
   [plan-advice.test.ts](src/lib/business/model/metric/plan-advice.test.ts).
-- **M145 — dropping one log discards an unsaved correction on another — raised
-  2026-12-23, traced.** On `/analytics`, open ✎ on one row, change a number and
-  press ✕ on a different row: the open form closes with its draft. A reset of
-  another kind, and a range or scope change that keeps the row listed, do the
-  same. A16 closes it.
+- ~~**M145 — dropping one log discards an unsaved correction on another.**~~ Fixed
+  2026-12-23 with A16, [log-history.e2e.ts](e2e/log-history.e2e.ts).
 - **S22 — a log delete that landed is reported as a lost save — raised
   2026-12-23, reproduced for ⚡ with a forced read failure.** The delete and the
   re-read share one `try`, so a failed re-read raises `'save-failed'`, offers no
@@ -1615,11 +1612,8 @@ runner-up.
   the weekday median staying distinct from the last-declared rule. Not the split
   [model/AGENTS.md](src/lib/business/model/AGENTS.md) refuses while it exports no
   more than the five names the two export today; past that, drop it.
-- **A16 — the page holds the log history's open editor — raised 2026-12-23.**
-  `/analytics` closes it at nine sites, whichever row the event touched (M145).
-  Direction: `log-history-list.svelte` holds the open row and closes it on save,
-  on cancel and when the row leaves `rows`, the rule `tag-hours-card.svelte`
-  already has; three props go.
+- ~~**A16 — the page holds the log history's open editor.**~~ Fixed 2026-12-23,
+  [log-history-list.svelte.spec.ts](src/lib/presentation/component/log-history-list.svelte.spec.ts).
 - **A17 — the ⚡, 🪫 and ☕ logs spell one lifecycle three times — raised
   2026-12-23.** Correct, drop with its undo, put back and reset are twelve bodies
   that differ in names and fields, with S22 in each drop. No drift yet. Direction:

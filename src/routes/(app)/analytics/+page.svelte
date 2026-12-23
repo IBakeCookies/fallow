@@ -26,7 +26,7 @@
 	import { buildMetricTrack } from '#lib/presentation/utils/metric-descriptor.ts';
 	import { BAND_TEXT_CLASS, getBandCompletionRateDelta } from '#lib/presentation/utils/band.ts';
 	import { formatHours, formatSignedPercent } from '#lib/presentation/utils/number-format.ts';
-	import { logHistory, type LogKind } from '#lib/presentation/utils/log-history.ts';
+	import { logHistory } from '#lib/presentation/utils/log-history.ts';
 	import { removeLogWithUndo } from '#lib/presentation/utils/remove-log-with-undo.ts';
 	import { fromISO } from '#lib/business/utils/date.ts';
 	import {
@@ -180,18 +180,6 @@
 		session.isLoading || observations.isLoading || analytics.isLoading,
 	);
 
-	function deleteLog(kind: LogKind, id: number) {
-		removeLogWithUndo(session, observations, kind, id);
-
-		editingKey = null;
-	}
-
-	// Which row's ✎ is open, by the fold's own key — the PAGE's, because the three saves
-	// land in two stores. One at a time: a row's form reads its seed at mount. The list
-	// hands the key back rather than the kind and id, so the format stays `logHistory`'s.
-	let editingKey = $state<string | null>(null);
-	const closeEditor = () => (editingKey = null);
-
 	const formatResetLabel = (kind: string, count: number) =>
 		count === 1
 			? m.ana_logs_reset_count_one({
@@ -202,16 +190,6 @@
 					count,
 				});
 
-	function saveFlowLog(id: number, minutes: number) {
-		session.editFlowLog(id, minutes);
-		closeEditor();
-	}
-
-	function saveDrainLog(id: number, entry: { hours: number; mind: number; body: number }) {
-		observations.editDrainLog(id, entry.hours, entry.mind, entry.body);
-		closeEditor();
-	}
-
 	// Both stores hold the tag: the write is the session store's, and the loaded
 	// year is refreshed only once it lands.
 	async function renameTag(from: string, to: string) {
@@ -220,20 +198,6 @@
 
 	async function deleteTag(tag: string) {
 		if (await session.deleteTag(tag)) analytics.deleteTag(tag);
-	}
-
-	function saveRestLog(
-		id: number,
-		entry: {
-			hours: number;
-			mindBefore: number;
-			mindAfter: number;
-			bodyBefore: number;
-			bodyAfter: number;
-		},
-	) {
-		observations.editRestLog(id, entry);
-		closeEditor();
 	}
 
 	const chartPoints = $derived(
@@ -277,12 +241,7 @@
 	<SegmentedToggle
 		items={rangeItems}
 		value={analytics.range}
-		onchange={(range) => {
-			analytics.range = range;
-			// Narrowing the range can take the open row out of the list, and `editingKey`
-			// would outlive it — switching back would re-open it.
-			closeEditor();
-		}}
+		onchange={(range) => (analytics.range = range)}
 		label={m.ana_range_group()}
 	/>
 </div>
@@ -576,10 +535,7 @@
 		<button
 			type="button"
 			class="hint-underline shrink-0 text-xs text-ty-silent transition hover:text-ty-secondary"
-			onclick={() => {
-				allTime = !allTime;
-				closeEditor();
-			}}
+			onclick={() => (allTime = !allTime)}
 		>
 			{allTime ? m.ana_logs_scope_range() : m.ana_logs_scope_all()}
 		</button>
@@ -592,13 +548,11 @@
 		<LogHistoryList
 			rows={logRows}
 			{allTime}
-			{editingKey}
-			ondelete={deleteLog}
-			onedit={(key) => (editingKey = key)}
-			oncancel={closeEditor}
-			onsaveflow={saveFlowLog}
-			onsavedrain={saveDrainLog}
-			onsaverest={saveRestLog}
+			ondelete={(kind, id) => removeLogWithUndo(session, observations, kind, id)}
+			onsaveflow={(id, minutes) => session.editFlowLog(id, minutes)}
+			onsavedrain={(id, entry) =>
+				observations.editDrainLog(id, entry.hours, entry.mind, entry.body)}
+			onsaverest={(id, entry) => observations.editRestLog(id, entry)}
 		/>
 		<div class="mt-text-lg grid gap-text-2xs border-t border-line-soft pt-box-sm">
 			<FitLogSummary
@@ -610,10 +564,7 @@
 				resetLabel={m.ana_logs_reset_flow()}
 				resetTitle={m.budget_reset_title()}
 				withHistoryLink={false}
-				onreset={() => {
-					session.resetFlowLogs();
-					closeEditor();
-				}}
+				onreset={() => session.resetFlowLogs()}
 			/>
 			<FitLogSummary
 				label={formatResetLabel(m.ana_logs_kind_drain(), observations.drainObservations.length)}
@@ -624,10 +575,7 @@
 				resetLabel={m.energy_reset_drain_logs()}
 				resetTitle={m.energy_reset_drain_title()}
 				withHistoryLink={false}
-				onreset={() => {
-					observations.resetDrainLogs();
-					closeEditor();
-				}}
+				onreset={() => observations.resetDrainLogs()}
 			/>
 			<FitLogSummary
 				label={formatResetLabel(m.ana_logs_kind_rest(), observations.restObservations.length)}
@@ -638,10 +586,7 @@
 				resetLabel={m.energy_reset_rest_logs()}
 				resetTitle={m.energy_reset_rest_title()}
 				withHistoryLink={false}
-				onreset={() => {
-					observations.resetRestLogs();
-					closeEditor();
-				}}
+				onreset={() => observations.resetRestLogs()}
 			/>
 		</div>
 	{/if}
