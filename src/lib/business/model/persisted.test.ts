@@ -292,6 +292,49 @@ describe('sanitizeSession', () => {
 		expect(session).not.toHaveProperty('startHour');
 	});
 
+	it('keeps where a day carried its constraints from and drops anything else', () => {
+		const carried = {
+			date: '2026-08-10',
+			cognitivePool: 4,
+			physicalPool: 6,
+			switchCostSource: {
+				date: '2026-08-03',
+				savedAt: 7,
+			},
+			// Nothing had ever been declared.
+			poolsSource: {
+				date: '',
+				savedAt: 0,
+			},
+		};
+
+		expect(sanitizeSession(carried)).toMatchObject(carried);
+
+		const corrupt = sanitizeSession({
+			...carried,
+			switchCostSource: {
+				date: 'last week',
+				savedAt: 7,
+			},
+			poolsSource: {
+				date: '2026-08-03',
+				savedAt: 'noon',
+			},
+		});
+
+		expect(corrupt?.switchCostSource).toBeUndefined();
+		expect(corrupt?.poolsSource).toBeUndefined();
+
+		// Half a pair was carried from nowhere: kept, the source would vouch for the
+		// constant that fills the other half in.
+		const halved = sanitizeSession({
+			...carried,
+			physicalPool: 'lots',
+		});
+
+		expect(halved?.poolsSource).toBeUndefined();
+	});
+
 	it('leaves corrupt pools unset so readers fall back to the defaults', () => {
 		const session = sanitizeSession({
 			date: '2026-07-01',

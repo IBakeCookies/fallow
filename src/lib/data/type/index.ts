@@ -43,6 +43,13 @@ export type Task = {
 	tags?: string[];
 };
 
+/** The day a constraint was set on, as that day was last saved — it can set it twice.
+ *  `date` is empty where nothing ever had. */
+export interface ConstraintSource {
+	date: string; // YYYY-MM-DD, or ''
+	savedAt: number; // timestamp
+}
+
 export interface DailySession {
 	date: string; // YYYY-MM-DD
 	tasks: Task[];
@@ -52,6 +59,10 @@ export interface DailySession {
 	// fall back to DEFAULT_CAPACITY_POOLS on load)
 	cognitivePool?: number;
 	physicalPool?: number;
+	// Where the day carried it from, having set none itself. Absent reads as set
+	// here, which is all a record written before these can say.
+	switchCostSource?: ConstraintSource;
+	poolsSource?: ConstraintSource;
 	updatedAt: number; // timestamp
 }
 
