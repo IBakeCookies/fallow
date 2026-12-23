@@ -39,7 +39,7 @@ lines before it was cut back to its math.
 
 Read a section, not the file: `Read MATH.md offset=<first line> limit=<span>`.
 The whole document is ~39k tokens at 4 chars/token; the largest
-single section is §8 at ~24k (§5 is ~5k), and most of the 28 rows below are
+single section is §8 at ~24k (§5 is ~6k), and most of the 28 rows below are
 under 2k. Every figure in this paragraph is regenerated with the table — none is
 retyped, and a re-wrap that splits one across lines fails the build rather than
 freezing it. Ranges shift whenever a section is inserted, and the table has
@@ -56,29 +56,29 @@ retype a row, regenerate:
 §2          190-306  Productivity curve — v2 change
 §3          308-400  Optimal stopping — v2 change: per-task, no longer a univ…
 §4          402-492  Allocation — v2 change: discrete blocks, exact greedy, e…
-§5          494-853  Personalization — v2 change: full Bayesian posterior
-  §5.2      630-742  Recency weighting of the ϕ fit
-  §5.1      744-853  Posterior-aware allocation
-§6          855-867  Summary of v1 → v2 changes
-§7          869-896  Known approximations and deliberate non-changes
-§8         898-2454  Energy model (zenith-energy.ts) — fatigue-recovery exten…
-  §8.1      911-933  Intermittent-rest recovery correction
-  §8.2      935-957  Warm-up carryover instead of binary reset
-  §8.3      959-977  Verified consequences and a calibration question, closed
-  §8.4     979-1049  Per-task satiety — concave daily value
-  §8.5    1051-1091  Micro-recovery gate — a positive floor for full-demand t…
-  §8.6    1093-1157  Optimizer reliability — compound moves and drop-one seeds
-  §8.7    1159-1407  Drain-rate calibration from end-of-session ratings
-  §8.8    1409-1444  45-minute plan granularity
-  §8.9    1446-1542  Recovery-rate calibration from pre/post-rest pairs
-  §8.10   1544-1862  Stopping-value calibration from observed stop times
-  §8.11   1864-2025  Live stop advisor — §8.10 run forward mid-day
-  §8.12   2027-2181  The budget curve — what the day's LENGTH is worth
-  §8.13   2183-2276  Capacity from the fitted drain rate
-  §8.14   2278-2369  Per-title drain rate — which task costs more than its sl…
-  §8.15   2371-2454  Overnight carry-over — the morning level and its anchor
-§9        2456-2518  Plan-adherence reading and its verdict band
-§10       2520-2568  References
+§5          494-878  Personalization — v2 change: full Bayesian posterior
+  §5.2      650-762  Recency weighting of the ϕ fit
+  §5.1      764-878  Posterior-aware allocation
+§6          880-892  Summary of v1 → v2 changes
+§7          894-921  Known approximations and deliberate non-changes
+§8         923-2480  Energy model (zenith-energy.ts) — fatigue-recovery exten…
+  §8.1      936-958  Intermittent-rest recovery correction
+  §8.2      960-982  Warm-up carryover instead of binary reset
+  §8.3     984-1002  Verified consequences and a calibration question, closed
+  §8.4    1004-1074  Per-task satiety — concave daily value
+  §8.5    1076-1116  Micro-recovery gate — a positive floor for full-demand t…
+  §8.6    1118-1182  Optimizer reliability — compound moves and drop-one seeds
+  §8.7    1184-1433  Drain-rate calibration from end-of-session ratings
+  §8.8    1435-1470  45-minute plan granularity
+  §8.9    1472-1568  Recovery-rate calibration from pre/post-rest pairs
+  §8.10   1570-1888  Stopping-value calibration from observed stop times
+  §8.11   1890-2051  Live stop advisor — §8.10 run forward mid-day
+  §8.12   2053-2207  The budget curve — what the day's LENGTH is worth
+  §8.13   2209-2302  Capacity from the fitted drain rate
+  §8.14   2304-2395  Per-title drain rate — which task costs more than its sl…
+  §8.15   2397-2480  Overnight carry-over — the morning level and its anchor
+§9        2482-2544  Plan-adherence reading and its verdict band
+§10       2546-2594  References
 ```
 
 <!-- section-index:end -->
@@ -504,7 +504,7 @@ Prior:      c ~ N(c₀, (σ²/λ)·I),   c₀ = defaults,   λ = 4
 
 Posterior:  mean  ĉ = (XᵀX + λI)⁻¹(Xᵀϕ + λc₀)       ← identical to v1's ridge
             cov   Σ = σ̂²·(XᵀX + λI)⁻¹
-Noise:      σ̂² = (ν₀σ₀² + Σ(ϕᵢ − ĉ·xᵢ)²)/(ν₀ + n),
+Noise:      σ̂² = (ν₀σ₀² + Σ(ϕᵢ − ĉ·xᵢ)² + λ‖ĉ − c₀‖²)/(ν₀ + n),
             σ₀ = 0.25h (15-minute stopwatch noise floor), ν₀ = 4
 Predictive: std of a new measurement at (E, β):  √(σ̂² + xᵀΣx)
 ```
@@ -515,6 +515,24 @@ but a 2-log fit and a 200-log fit are no longer indistinguishable —
 grows with distance from the logged region). Intended uses: UI bands
 ("ϕ ≈ 1.4h ± 0.4h") and robust allocation — the latter is now implemented with
 the xᵀΣx half alone (`phiParameterStd`).
+
+**Why the noise estimate carries λ‖ĉ − c₀‖².** The prior's width is σ/√λ, so
+how far the fit moved from c₀ is itself evidence about σ. Integrating c out of
+the model leaves ϕ ~ N(Xc₀, σ²(I + XXᵀ/λ)), and that distribution's quadratic
+form is the ridge's own minimized objective:
+
+```
+(ϕ − Xc₀)ᵀ(I + XXᵀ/λ)⁻¹(ϕ − Xc₀) = Σ(ϕᵢ − ĉ·xᵢ)² + λ‖ĉ − c₀‖²,   mean n·σ²
+```
+
+The residuals alone therefore average less than n·σ²: the ridge has absorbed
+part of each surprise into ĉ, and a σ̂ read off what is left understates the
+scatter most when the logs are few. For one log missing the prior plane by d the
+objective is λd²/(λ + |x|²) and the residual only λ/(λ + |x|²) of that. The term
+is zero wherever ĉ = c₀, so the n = 0 limit below does not move, and it never
+touches the MAP. Its price is a user whose true plane sits farther from the
+defaults than σ₀/√λ: that distance is read as scatter too, so their band runs
+wide until ν₀ + n outgrows it.
 
 Unchanged v1 safeguards: fallback to defaults on zero observations or when
 the fitted plane predicts ϕ > 16h anywhere on the domain; negative
@@ -570,7 +588,9 @@ At n = 0 skill is identically zero — the fallback IS the defaults — so the
 comparison only becomes informative once a fit exists. Coverage at small n is
 not automatically calibrated either: it reads how far the user's true plane
 sits from the defaults relative to the prior width σ₀/√λ the band assumes, and
-converges to nominal from above or below as data replaces the prior. The third is **Σδ̂²**: group the residuals by task
+approaches nominal as data replaces the prior, from above for a user nearer the
+defaults than that and, for one farther out, from below at first and then from
+above, while the distance ĉ travelled still weighs in σ̂². The third is **Σδ̂²**: group the residuals by task
 and take the between-task component of their variance, over the residuals
 RETAINED for it — those whose fit had seen enough logs that the plane is no
 longer mostly prior, or the statistic prices the prior instead of the tasks.
@@ -647,7 +667,7 @@ Every `n` in §5 becomes `Σwᵢ`, and the sums become weighted sums:
 ```
 Posterior:  ĉ = (XᵀWX + λI)⁻¹(XᵀWϕ + λc₀),   W = diag(w)
             Σ = σ̂²·(XᵀWX + λI)⁻¹
-Noise:      σ̂² = (ν₀σ₀² + Σwᵢ(ϕᵢ − ĉ·xᵢ)²)/(ν₀ + Σwᵢ)
+Noise:      σ̂² = (ν₀σ₀² + Σwᵢ(ϕᵢ − ĉ·xᵢ)² + λ‖ĉ − c₀‖²)/(ν₀ + Σwᵢ)
 Data mass:  effectiveCount = Σwᵢ
 ```
 
@@ -815,11 +835,16 @@ components turns bimodal in T. The guards:
    posterior for a positive quantity anyway (significant mass below 0), so
    the cap is graceful degradation, not information loss.
 
-   The cap's actual warrant is that the fit cannot reach the region the cap
-   fails to exclude. The reason is structural: the ridge anchors ĉ to the
-   default with λ = 4 pseudo-observations, so few logs (large σ) pull ϕ̂ back
-   into the clean region while many logs (ϕ̂ free to move past 3h) shrink σ.
-   The two requirements are in opposition.
+   The cap's actual warrant is that the menu cut (guard 2) forfeits nothing
+   where a fit lands in the region the cap fails to exclude. The ridge keeps
+   most histories out of it: with ĉ anchored to the default, few logs (large σ)
+   pull ϕ̂ back into the clean region while many logs (ϕ̂ free to move past 3h)
+   shrink σ. That opposition is a tendency and not a bound. One slow log on an
+   easy task moves ϕ̂ and, through §5's λ‖ĉ − c₀‖², widens σ with it, and the
+   fit lands there. What makes that harmless is measured and not derived: the
+   cut still stops at the menu's best block, for every single log up to a
+   time-to-flow longer than an ordinary working day. Past that length it does
+   forfeit value (`scripts/phi-cap-reachability.probe.ts`).
 
    **Lowering the cap to 0.35 would cost more than it buys, which is why it
    was rejected.** It is the obvious repair and it is the wrong one: it
@@ -828,13 +853,13 @@ components turns bimodal in T. The guards:
    means hedging LESS. Those are precisely the few-log users §5.1 exists
    to hedge for. The two fixes that would address the root cause —
    renormalizing the floor-clamped quadrature node, or a lognormal ϕ posterior
-   — remain available if the fit ever changes, and both are unmotivated today.
+   — remain available, and only a time-to-flow past that length motivates them.
 
 2. **Monotone-prefix menu truncation:** `buildBlockIncrements` stops at the
    first non-positive OR non-decreasing increment. Cutting the menu there
    restores Fox's diminishing-increments premise BY CONSTRUCTION rather than
-   by sweep, at a cost that is a few low-value blocks. Guard 1's reachability
-   argument is what keeps that off a real user's plan. At σ = 0 the cut can
+   by sweep, at a cost that is a few low-value blocks. Guard 1's measurement is
+   what says a plan built on ordinary logs does not pay it. At σ = 0 the cut can
    never trigger (increments are strictly decreasing — proved in §2).
 
 **Expected optimal stopping.** `T*_E = argmax E[P̄]` has no closed form; it is
@@ -1276,7 +1301,8 @@ minimize  Σᵢ (dᵢ − D(wᵢ, Hᵢ; α))² + λ·(α − α₀)²   over α 
   notches — self-reported drain is fuzzier than a stopwatch) and
   ν₀ = `CALIBRATION_NOISE_PRIOR_WEIGHT` = 4, shared by all three calibration
   fits (§8.7/§8.9/§8.10); posterior std via the Gauss–Newton/Laplace
-  curvature √(σ̂²/(Σ(dD/dα)² + λ)).
+  curvature √(σ̂²/(Σ(dD/dα)² + λ)). SSR is the residuals alone in all three:
+  §5's λ‖ĉ − c₀‖² is a term of the ϕ fit only.
 
   _ν₀ ≠ λ (changes reported stds only, never the MAP)._ The roles are
   unrelated: λ prices how far data moves the MAP, while ν₀ says how much

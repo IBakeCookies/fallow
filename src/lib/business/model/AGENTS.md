@@ -361,12 +361,12 @@ logs showing `Σδ̂²` above the 0.25 h noise floor **and** a habitually ≤2 h
 
 Settled 2026-08-06, MATH.md §5.1. §5.1 records that the cap does not exclude
 everything it claims to: bimodality and truncation loss start at σ/ϕ̂ ≈ 0.35, not
-0.5. Tightening it is the obvious repair and the wrong one. A real fit cannot
-reach the gap — the ridge's λ = 4 anchor shrinks ϕ̂ exactly when σ is large, so 0
-of 576 000 fitted cells land in it, and the 5 of 28 800 that extrapolation
-reaches forfeit 0.0000% (`scripts/phi-cap-reachability.probe.ts`). Lowering it
-would clamp 1.23% of realistic cells and hedge them LESS, worth up to +6.809%
-of conjured value for the few-log users the posterior exists to protect.
+0.5. Tightening it is the obvious repair and the wrong one. Habit-shaped fits do
+not reach the gap (0 of 576 000 cells), and one slow log on an easy task does but
+forfeits nothing until the log is 8.5h long
+(`scripts/phi-cap-reachability.probe.ts`). Lowering it would clamp 1.53% of
+realistic cells and hedge them LESS, worth up to +7.031% of conjured value for
+the few-log users the posterior exists to protect.
 
 ### Human Capacity is unclamped
 

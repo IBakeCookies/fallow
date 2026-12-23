@@ -1912,6 +1912,50 @@ describe('Zenith Gradient Algorithm (model v2)', () => {
 			expect(Math.sqrt(many.sigma2)).toBeLessThan(0.25);
 		});
 
+		it('σ̂² counts how far the fit moved from its prior, not only the residual it left', () => {
+			// One log of weight w that misses the prior plane by d, solved by hand:
+			// the ridge's minimized objective is w·λ·d²/(λ + w|x|²). The residual
+			// alone is λ/(λ + w|x|²) of that, so a fit that absorbed a surprise
+			// would report itself surer than the model it is the posterior of.
+			const slowStarter: UserConstants = {
+				c1: 0.6,
+				c2: -0.2,
+				c3: 0.9,
+			};
+
+			const E = 3;
+			const beta = 1.5;
+			const xx = E * E + beta * beta + 1;
+
+			for (const prior of [DEFAULT_USER_CONSTANTS, slowStarter]) {
+				const onPlane = prior.c1 * E + prior.c2 * beta + prior.c3;
+
+				for (const [ageDays, w] of [
+					[0, 1],
+					[365, 0.5],
+				]) {
+					for (const d of [0, 0.5, 2]) {
+						const { posterior } = fitUserConstants(
+							[
+								{
+									E,
+									beta,
+									phi: onPlane + d,
+									ageDays,
+								},
+							],
+							prior,
+						);
+
+						expect(posterior.sigma2).toBeCloseTo(
+							(4 * 0.25 * 0.25 + (w * 4 * d * d) / (4 + w * xx)) / (4 + w),
+							12,
+						);
+					}
+				}
+			}
+		});
+
 		it('no observations returns the PRIOR as a posterior, not none (2026-07-26)', () => {
 			// The fallback used to return no posterior, which downstream reads as
 			// σ_ϕ = 0 — a user with zero ⚡ logs was treated as perfectly certain
@@ -2312,8 +2356,9 @@ describe('Zenith Gradient Algorithm (model v2)', () => {
 			// greedy maximizes over (§4), so the single-budget gain is ≥ 0 — over the
 			// TRUNCATED increment menu, which is the caveat recorded for
 			// σ_ϕ > 0. This sweep passes no posterior, so σ_ϕ = 0 and the cut cannot
-			// fire; what keeps it off a real user is the fit, not the sliders (0 of
-			// 4,320 fitted histories reach σ_ϕ/ϕ̂ ≥ 0.35 at ϕ̂ ≥ 4h).
+			// fire. Habit-shaped fits stay out of its corner (0 of 4,320 histories
+			// reach σ_ϕ/ϕ̂ ≥ 0.35 at ϕ̂ ≥ 4h); one slow log on an easy task does not,
+			// and the §5.1 cap test below pins that it costs the plan nothing.
 			//
 			// The POOLED path never had that proof, and since the baseline
 			// stopped being over-billed it is strong enough to expose the pooled
@@ -2364,7 +2409,7 @@ describe('Zenith Gradient Algorithm (model v2)', () => {
 			// there that cut fires while E[P̄] is still rising: the naive planner
 			// places a block the optimizer was never offered. Measured by
 			// `naive-menu-cut-corner.probe.ts`, which also found the corner needs a
-			// σ_ϕ/ϕ̂ ≥ 0.35 at ϕ̂ ≥ 4h that no fitted user in 4,320 histories reached —
+			// σ_ϕ/ϕ̂ ≥ 0.35 at ϕ̂ ≥ 4h that none of its 4,320 habit-shaped fits reached —
 			// the sweep stays there, this pins the witness.
 			//
 			// Effective difficulty 1.3 is both integer sliders at 1 through
@@ -2711,75 +2756,61 @@ describe('Zenith Gradient Algorithm (model v2)', () => {
 			expect(Math.max(...values)).toBe(values[15]);
 		});
 
-		it('a fit cannot deliver a high ϕ̂ and a high σ/ϕ̂ at once — why the cap stays 0.5 (2026-08-06, §5.1)', () => {
-			// The test above establishes that the cap is only safe BECAUSE ϕ̂ stays
-			// under ~3.06h, which invites the repair of lowering the cap to 0.35.
-			// scripts/phi-cap-reachability.probe.ts measured that repair and it
-			// loses: 0 of 576,000 fitted cells reach ϕ̂ > 3.06h WITH σ/ϕ̂ > 0.35, so
-			// there is nothing to buy, while the tighter clamp would hedge 1.23% of
-			// realistic cells less (worst +6.809% of conjured value).
-			//
-			// The opposition is not "few logs keep ϕ̂ small" — one strong log moves
-			// ϕ̂(5,1) to 6.93h. It is that σ/ϕ̂ is largest where ϕ̂ is SMALL, because
-			// ϕ̂ is the denominator: the probe's widest ratio, 3.951, sits at
-			// ϕ̂ = 0.10h, and its highest ϕ̂, 8.04h, carries a ratio of 0.024.
-			//
-			// So the pin is the corner condition itself, swept over the whole
-			// slider grid the UI offers: no (difficulty, enjoyment) may be both
-			// past the ceiling and past the ratio. A change to
-			// RIDGE_PRIOR_STRENGTH or the §5.2 weights that lets the two co-occur
-			// goes red here rather than quietly re-opening the corner.
-			const histories: FlowObservation[][] = [
-				// One hard, slow log — the strongest single push ϕ̂ can get.
-				[
+		it('a fit that lands past what the cap excludes still plans the best hours — why the cap stays 0.5 (§5.1)', () => {
+			// Bimodal mixtures start at σ/ϕ̂ ≈ 0.35 once ϕ̂ is past ~3.06h, inside
+			// the 0.5 cap, which invites lowering the cap to 0.35. A fit does get
+			// there: one slow log on an easy task moves ϕ̂ and widens σ together. The
+			// menu cut costs nothing when it does, so the lower cap would buy nothing
+			// and hedge few-log users less. `phi-cap-reachability.probe.ts` holds the
+			// sweep, and the length of log past which the cut does start to cost.
+			for (const [loggedDifficulty, loggedEnjoyment, phi] of [
+				[1, 10, 3.5],
+				[1, 1, 8],
+			]) {
+				const fit = fitUserConstants([
 					{
-						E: 5,
-						beta: 1,
-						phi: 7.5,
+						E: mapEffort(loggedDifficulty),
+						beta: mapEnjoyability(loggedEnjoyment),
+						phi,
 					},
-				],
-				// One easy, fast log — reaches σ/ϕ̂ = 0.431, past the ratio end,
-				// and its ϕ̂ tops out at 2.84h, short of the ceiling.
-				[
-					{
-						E: 1,
-						beta: 2,
-						phi: 0.3,
-					},
-				],
-			];
-
-			for (const logs of histories) {
-				const fit = fitUserConstants(logs);
+				]);
 
 				expect(fit.fitted).toBe(true);
 
-				let maxPhi = 0;
-				let maxRatio = 0;
+				let corner = 0;
 
-				for (let difficulty = 1; difficulty <= 10; difficulty++) {
-					for (let enjoyment = 1; enjoyment <= 10; enjoyment++) {
-						const { E, beta, phi } = calculateTaskParams(
+				for (const { difficulty, enjoyment } of DOMAIN_GRID) {
+					const task = {
+						title: 'q',
+						difficulty,
+						enjoyment,
+					};
+
+					const { E, beta, a, p0, phi: fitted } = calculateTaskParams(task, fit.constants);
+					const sigma = phiParameterStd(E, beta, fit.posterior);
+
+					if (fitted <= 3.06 || sigma / fitted <= 0.35) continue;
+
+					corner++;
+
+					const value = (hours: number) => expectedAverageProductivity(hours, a, p0, fitted, sigma);
+
+					const best = Math.max(
+						...Array.from(
 							{
-								title: 'q',
-								difficulty,
-								enjoyment,
+								length: 24 / BLOCK_HOURS + 1,
 							},
-							fit.constants,
-						);
+							(_, blocks) => value(blocks * BLOCK_HOURS),
+						),
+					);
 
-						const ratio = phiParameterStd(E, beta, fit.posterior) / phi;
+					const [planned] = calculateTaskAllocations([task], 24, fit.constants, 0, fit.posterior);
 
-						// The corner §5.1's residual defect needs. Never both.
-						expect(phi > 3.06 && ratio > 0.35).toBe(false);
-
-						maxPhi = Math.max(maxPhi, phi);
-						maxRatio = Math.max(maxRatio, ratio);
-					}
+					expect(value(planned.allocatedHours)).toBeCloseTo(best, 12);
 				}
 
-				// Non-vacuous: each history really does reach one end on its own.
-				expect(Math.max(maxPhi / 3.06, maxRatio / 0.35)).toBeGreaterThan(1);
+				// Non-vacuous: each log is here because it reaches the corner.
+				expect(corner).toBeGreaterThan(0);
 			}
 		});
 

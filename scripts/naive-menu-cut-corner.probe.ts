@@ -20,10 +20,10 @@
  *      it also COSTS value (a cut at or past the menu's own best block count
  *      forfeits nothing and is not a weakened guarantee)
  *   3  reachability of the corner by a FITTED posterior: σ_ϕ/ϕ̂ ≥ 0.35 at
- *      ϕ̂ ≥ 4h. §5.1 already swept the same corner one threshold lower (ϕ̂ > 3.06h,
- *      0 of 576,000 fitted cells — `phi-cap-reachability.probe.ts`); this asks it
- *      at ϕ̂ ≥ 4h and is the weaker of the two by cell count, so read it as a
- *      confirmation and §5.1's as the bound
+ *      ϕ̂ ≥ 4h, over habit-shaped histories. `phi-cap-reachability.probe.ts` arm 1
+ *      sweeps the same shapes one threshold lower (ϕ̂ > 3.06h, 0 of 576,000 fitted
+ *      cells), so read this as a confirmation of that. Neither is a bound: that
+ *      probe's arm 3 puts one slow log in the corner, and prices what the cut costs
  *
  * A probe, not a test: it answers "what is true of the model over a large input
  * space" and prints numbers. What it finds is pinned by one fixture in the

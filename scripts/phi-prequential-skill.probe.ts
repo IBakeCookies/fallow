@@ -23,7 +23,7 @@
  * Sliders are integers 1–10 through `mapEffort`/`mapEnjoyability`, so every
  * (E, β) is one the app can produce. 500 users × 80 logs, seeded.
  *
- * Figures below are read off THIS file's own run (2026-08-30). Every one of
+ * Figures below are read off THIS file's own run (2026-12-23). Every one of
  * them is printed by the run; none is computed by hand, and the two that were
  * (the 0.44 h spread and |x|² ≈ 12, both plugged in at the mean slider rather
  * than averaged over it) were wrong by 8% and 14% respectively.
@@ -68,44 +68,45 @@
  * binomial Monte-Carlo error on each cell and the mean σ̂ behind it:
  *
  *     n           0      1      2    3-4    5-7    8-9  10-14  15-19  20-29  30-44  45-64    65+
- *     cover   65.8%  66.5%  57.7%  63.3%  62.7%  61.8%  66.2%  67.0%  65.9%  67.5%  67.6%  66.4%
- *     ± mc     1.8%   2.1%   2.2%   1.5%   1.3%   1.5%   1.0%   0.9%   0.7%   0.5%   0.5%   0.6%
+ *     cover   65.8%  69.7%  62.3%  66.6%  66.4%  65.1%  69.4%  69.0%  67.9%  68.7%  68.6%  67.3%
+ *     ± mc     1.8%   2.1%   2.2%   1.5%   1.2%   1.5%   0.9%   0.9%   0.7%   0.5%   0.5%   0.5%
  *     mean Σw  0.00   0.99   1.98   3.46   5.88   8.25  11.55  16.10  22.74  33.15  46.57  58.68
- *     mean σ̂  0.250  0.232  0.228  0.230  0.232  0.234  0.235  0.237  0.239  0.241  0.243  0.245
+ *     mean σ̂  0.250  0.250  0.247  0.249  0.250  0.249  0.249  0.248  0.248  0.248  0.248  0.249
  *
- * Read against ± mc, only the n = 2 cell is a real departure: 57.7% is 4.8
- * standard errors below nominal, while n = 0's 65.8% is 1.4 and says nothing.
- * Every bin at n ≥ 10 sits between 65.9% and 67.6% against errors of 0.5–1.0pp,
+ * Read against ± mc, the lowest cell is n = 2's 62.3%, on an error of 2.2pp.
+ * Every bin at n ≥ 10 sits between 67.3% and 69.4% against errors of 0.5–0.9pp,
  * so item 19's second gate — coverage inside 60–75% at every n ≥ 10 — IS met:
  * the band is already correct and unremarkable where the gate reads it, and the
  * row a user would see would say nothing.
  *
- * The σ̂ row is the dip's cause, measured rather than asserted: σ̂ starts at
- * σ₀ = 0.250 (n = 0 IS the prior), is pulled to 0.228 at n = 2 by residuals
- * the ridge has already shrunk, and climbs back to 0.245 — its minimum is
- * exactly the bin the coverage minimum sits in. σ̂² is the ν₀ = 4 blend toward
- * σ₀², and a blend is a prior, not a floor: it moves below σ₀ as readily as
- * above.
+ * The σ̂ row is why the small-n cells sit so close: σ̂ reads 0.247 to 0.250 at
+ * every n against the σ₀ = 0.250 the logs were noised at. λ‖ĉ − c₀‖² is what
+ * holds it there (MATH.md §5): the residuals are what the ridge left after moving
+ * ĉ toward each log, so σ̂ read off them alone is low exactly where logs are few.
+ * σ̂² is still the ν₀ = 4 blend toward σ₀², and a blend is a prior, not a floor:
+ * it moves below σ₀ as readily as above.
  *
  * OVER-COVERAGE (claim 4) DOES NOT HOLD, and the run says what does instead.
  * Under the prior-matched draw the band is calibrated at n = 0 by construction,
- * so there is no small-n excess to decay: coverage runs 65.8% → 66.4%. The axis
+ * so there is no small-n excess to decay: coverage runs 65.8% → 67.3%. The axis
  * that does move it is how far the user sits from the defaults RELATIVE to the
  * prior width the band assumes:
  *
- *     truth at 0.5× prior std: 86.9% at n = 0 → 66.9% at n ≥ 65
- *     truth at 1.0× prior std: 65.8% at n = 0 → 66.4% at n ≥ 65
- *     truth at 2.0× prior std: 45.2% at n = 0 → 68.4% at n ≥ 65
+ *     truth at 0.5× prior std: 86.9% at n = 0 → 67.1% at n ≥ 65
+ *     truth at 1.0× prior std: 65.8% at n = 0 → 67.3% at n ≥ 65
+ *     truth at 2.0× prior std: 45.2% at n = 0 → 70.8% at n ≥ 65
  *
  * A user closer to the defaults than λ = 4 believes is over-covered (86.9%) and
  * the excess decays as data replaces the prior; a user twice as far is
- * UNDER-covered (45.2%) and the curve rises to nominal from below. Both ends
- * converge by n ≈ 10–15, which is why the gate reads clean at n ≥ 10 whatever
- * the user is. The claim's second half fails too: |excess| rises again in 3, 5
- * and 2 of the 11 steps of the three arms, so the approach to nominal is not
+ * UNDER-covered (45.2%), passes nominal at n = 5-7 (70.2%) and then runs over it,
+ * 73.0% at n = 10-14 and still 70.8% at n ≥ 65. That overshoot is the price of
+ * λ‖ĉ − c₀‖²: the distance ĉ travelled is read as scatter until the logs outweigh
+ * it. Every arm is inside the gate at n ≥ 10, so it reads clean whatever the user
+ * is. The claim's second half fails too: |excess| rises again in 4, 3
+ * and 3 of the 11 steps of the three arms, so the approach to nominal is not
  * monotone in any of them. Item 19 predicted the over-covering half of a
  * two-sided effect and named σ̂² as its mechanism; the run says the mechanism
- * is the prior's WIDTH, and that σ̂ moves in both directions.
+ * is the prior's WIDTH at n = 0, and σ̂² only for the far user past it.
  *
  * BETWEEN-TITLE VARIANCE (claim 5), one-way random-effects ANOVA on the
  * fitted residuals retained at n ≥ 10, grouped by `taskTitle` (6 titles/user).

@@ -432,12 +432,12 @@ const GH_NODES = [
  * (mass at ϕ < 0), so clamping is a graceful degradation, not a distortion.
  *
  * DO NOT lower this to 0.35 to "close" that gap — measured and rejected
- * 2026-08-06 (`scripts/phi-cap-reachability.probe.ts`, MATH.md §5.1). A real fit
- * cannot produce ϕ̂ > 3.06h and σ/ϕ̂ > 0.35 together (the ridge's λ = 4 anchor
- * shrinks ϕ̂ exactly when σ is large): 0 of 576 000 fitted cells reach the lossy
- * corner, and the 5 of 28 800 that extrapolation reaches forfeit 0.0000%.
- * Lowering the cap clamps 1.23% of realistic cells that hedge today, worth up to
- * +6.809% of conjured task value — ~7% harmful, 0% helpful.
+ * 2026-08-06, re-measured 2026-12-23 (`scripts/phi-cap-reachability.probe.ts`,
+ * MATH.md §5.1). Habit-shaped histories never put ϕ̂ > 3.06h and σ/ϕ̂ > 0.35
+ * together (0 of 576 000 fitted cells), and where a fit does — 12 of 28 800
+ * extrapolated cells, or one slow log on an easy task — the menu cut forfeits
+ * nothing until that log is 8.5h long. Lowering the cap clamps 1.53% of
+ * realistic cells that hedge today, worth up to +7.031% of conjured task value.
  */
 const PHI_UNCERTAINTY_RELATIVE_CAP = 0.5;
 
@@ -1869,7 +1869,7 @@ function priorPosterior(): FitPosterior {
  * Posterior (all closed-form), with W = diag(wᵢ) the §5.2 recency weights:
  *   mean        ĉ = (XᵀWX + λI)⁻¹ (XᵀWϕ + λc₀)     ← v1's ridge at every wᵢ = 1
  *   covariance  Σ = σ̂²·(XᵀWX + λI)⁻¹
- *   noise       σ̂² = (ν₀σ₀² + Σwᵢ(ϕᵢ − ĉ·xᵢ)²)/(ν₀ + Σwᵢ)
+ *   noise       σ̂² = (ν₀σ₀² + Σwᵢ(ϕᵢ − ĉ·xᵢ)² + λ‖ĉ − c₀‖²)/(ν₀ + Σwᵢ)
  *
  * Σwᵢ is the data mass: it replaces the observation count everywhere n stood,
  * and is returned as `effectiveCount` — "how many fresh logs is this history
@@ -1995,18 +1995,21 @@ export function fitUserConstants(
 		}
 	}
 
-	// Noise estimate: residual sum of squares blended with the prior scale
-	// (inverse-gamma-style pseudo-observations), so σ̂ neither collapses to 0 on
-	// a couple of lucky logs nor ignores genuinely noisy users.
-	let ssr = 0;
+	// Noise estimate: the ridge's minimized objective blended with the prior
+	// scale (inverse-gamma pseudo-observations), so σ̂ neither collapses to 0 on
+	// a couple of lucky logs nor ignores genuinely noisy users. It is the whole
+	// objective because the prior's width is σ/√λ: how far ĉ moved from c₀ is
+	// evidence about σ, and residuals alone read low while the ridge absorbs them.
+	let misfit =
+		lambda * ((c1 - fallback.c1) ** 2 + (c2 - fallback.c2) ** 2 + (c3 - fallback.c3) ** 2);
 
 	for (const [i, o] of observations.entries()) {
 		const resid = o.phi - (c1 * o.E + c2 * o.beta + c3);
-		ssr += weights[i] * resid * resid;
+		misfit += weights[i] * resid * resid;
 	}
 
 	const nu0 = RIDGE_PRIOR_STRENGTH;
-	const sigma2 = (nu0 * FLOW_NOISE_PRIOR_STD * FLOW_NOISE_PRIOR_STD + ssr) / (nu0 + sumWeight);
+	const sigma2 = (nu0 * FLOW_NOISE_PRIOR_STD * FLOW_NOISE_PRIOR_STD + misfit) / (nu0 + sumWeight);
 	const Ainv = invert3x3(A);
 
 	if (!Ainv)
