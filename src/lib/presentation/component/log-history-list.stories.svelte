@@ -45,8 +45,6 @@
 	];
 
 	const ondelete = fn();
-	const onedit = fn();
-	const oncancel = fn();
 	const onsaveflow = fn();
 	const onsavedrain = fn();
 	const onsaverest = fn();
@@ -58,10 +56,7 @@
 		args: {
 			rows,
 			allTime: false,
-			editingKey: null,
 			ondelete,
-			onedit,
-			oncancel,
 			onsaveflow,
 			onsavedrain,
 			onsaverest,
@@ -136,10 +131,8 @@
 />
 
 <Story
-	name="Asking to correct"
+	name="The pencil closes what it opened"
 	play={async ({ canvas, userEvent }) => {
-		onedit.mockClear();
-
 		const correct = canvas.getAllByRole('button', {
 			name: /^Correct /,
 		});
@@ -148,21 +141,23 @@
 		await expect(correct[0]).toHaveAccessibleName('Correct Break logged on 2026-08-09');
 
 		await userEvent.click(correct[0]);
+		await expect(canvas.getByPlaceholderText('min')).toBeInTheDocument();
 
-		// The row's own key, not a kind and id the caller would have to re-join: the
-		// same string `editingKey` is compared against, so re-keying the fold cannot
-		// silently stop ✎ from opening anything.
-		await expect(onedit).toHaveBeenCalledWith('rest-4');
+		await userEvent.click(correct[0]);
+		await expect(canvas.queryByPlaceholderText('min')).not.toBeInTheDocument();
 	}}
 />
 
 <Story
 	name="Correcting a time to flow"
-	args={{
-		editingKey: 'flow-3',
-	}}
 	play={async ({ canvas, userEvent }) => {
 		onsaveflow.mockClear();
+
+		await userEvent.click(
+			canvas.getByRole('button', {
+				name: /^Correct Time to flow /,
+			}),
+		);
 
 		// 0.4 h is 24m, which is what the row prints and so what the editor opens on.
 		const minutes = canvas.getByPlaceholderText('min');
@@ -179,18 +174,22 @@
 		);
 
 		await expect(onsaveflow).toHaveBeenCalledExactlyOnceWith(3, 35);
+		await expect(canvas.queryByPlaceholderText('min')).not.toBeInTheDocument();
 	}}
 />
 
 <Story
 	name="Correcting a session rating"
-	args={{
-		editingKey: 'drain-12',
-	}}
 	play={async ({ canvas, userEvent }) => {
 		// Minutes on screen, hours in the payload — the units the α fit reads (MATH.md §8.7). No 🗑 in
 		// the form: the row's own ✕ is the drop.
 		onsavedrain.mockClear();
+
+		await userEvent.click(
+			canvas.getByRole('button', {
+				name: /^Correct Session rating /,
+			}),
+		);
 
 		await expect(canvas.getByPlaceholderText('min')).toHaveValue(90);
 		await expect(canvas.getByLabelText('Mind')).toHaveValue(6);
@@ -216,17 +215,21 @@
 			mind: 8,
 			body: 2,
 		});
+
+		await expect(canvas.queryByPlaceholderText('min')).not.toBeInTheDocument();
 	}}
 />
 
 <Story
 	name="Correcting a break"
-	args={{
-		editingKey: 'rest-4',
-	}}
 	play={async ({ canvas, userEvent }) => {
 		onsaverest.mockClear();
-		oncancel.mockClear();
+
+		await userEvent.click(
+			canvas.getByRole('button', {
+				name: /^Correct Break /,
+			}),
+		);
 
 		const [mindBefore, mindAfter] = canvas.getAllByLabelText('Mind');
 
@@ -240,8 +243,30 @@
 			}),
 		);
 
-		await expect(oncancel).toHaveBeenCalledOnce();
+		await expect(canvas.queryByPlaceholderText('min')).not.toBeInTheDocument();
 		await expect(onsaverest).not.toHaveBeenCalled();
+
+		await userEvent.click(
+			canvas.getByRole('button', {
+				name: /^Correct Break /,
+			}),
+		);
+
+		await userEvent.click(
+			canvas.getByRole('button', {
+				name: 'Save',
+			}),
+		);
+
+		await expect(onsaverest).toHaveBeenCalledExactlyOnceWith(4, {
+			hours: 0.5,
+			mindBefore: 7,
+			mindAfter: 3,
+			bodyBefore: 4,
+			bodyAfter: 2,
+		});
+
+		await expect(canvas.queryByPlaceholderText('min')).not.toBeInTheDocument();
 	}}
 />
 

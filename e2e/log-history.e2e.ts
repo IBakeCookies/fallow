@@ -230,6 +230,44 @@ test('a wipe closes an open correction', async ({ page }) => {
 	await expect(save).toHaveCount(0);
 });
 
+/* The list prints every kind side by side, so tidying one log while correcting another
+   is one visit. A browser and not the spec alone: the ✕ is wired in the page, which no
+   component test mounts. */
+test('dropping one measurement keeps the unsaved correction on another', async ({ page }) => {
+	await page.goto('/');
+	await addTask(page, 'Deep work');
+	await page.waitForTimeout(AUTOSAVE_MS);
+	await logFlow(page, 90);
+
+	await expect(page.getByText('⚡ 90m').first()).toBeVisible();
+
+	await logDrain(page, 120, 9, 5);
+
+	await expect(
+		page.getByRole('button', {
+			name: 'Correct this drain rating',
+		}),
+	).toBeVisible();
+
+	await page.goto('/analytics');
+
+	await page
+		.getByRole('button', {
+			name: /^Correct Session rating logged on/,
+		})
+		.click();
+
+	const mind = page.locator('#log-history').getByLabel('Mind', {
+		exact: true,
+	});
+
+	await mind.fill('3');
+	await flowRow(page).click();
+	await expect(flowRow(page)).toHaveCount(0);
+
+	await expect(mind).toHaveValue('3');
+});
+
 test('a fresh profile offers nothing to reset', async ({ page }) => {
 	await page.goto('/analytics');
 

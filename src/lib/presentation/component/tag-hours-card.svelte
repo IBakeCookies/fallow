@@ -73,7 +73,7 @@
 	// A range change takes rows out of the list, and neither of the two above
 	// names a row that has to still be there: coming back would re-open the editor
 	// on a stale draft, or re-arm the delete — focused, since its cancel attaches
-	// focus. The page does the same for the log rows on the same event.
+	// focus. `log-history-list.svelte` holds its open row the same way.
 	$effect(() => {
 		if (editingTag !== null && !rows.some((row) => row.tag === editingTag)) editingTag = null;
 
