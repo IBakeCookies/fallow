@@ -89,6 +89,30 @@ test('/de/* is a real German page with honest canonical and hreflang', async ({ 
 	await expect(page.locator('link[hreflang="x-default"]')).toHaveAttribute('href', /\/analytics$/);
 });
 
+/* A page that names a redirecting URL as its own tells a crawler to index an
+   address the app does not serve: `/de/` answers 308 to `/de`. */
+test('every address a home page names for itself is served without a redirect', async ({
+	page,
+	request,
+}) => {
+	await page.goto('/de');
+
+	const named = await page
+		.locator('link[rel="canonical"], link[hreflang]')
+		.evaluateAll((links) => links.map((link) => link.getAttribute('href') ?? ''));
+
+	// The canonical, the five locales and x-default.
+	expect(named).toHaveLength(7);
+
+	for (const address of new Set(named)) {
+		const response = await request.get(new URL(address).pathname, {
+			maxRedirects: 0,
+		});
+
+		expect(response.status(), address).toBe(200);
+	}
+});
+
 /* Regression: the root layout keys the app subtree on the locale, so a
    language switch destroys and recreates everything inside it. The theme
    store must live OUTSIDE that boundary (root +layout.svelte) — when it was

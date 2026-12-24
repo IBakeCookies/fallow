@@ -1,13 +1,12 @@
 import type { RequestHandler } from './$types';
 import { PUBLIC_SITE_URL } from '$app/env/public';
+import { publicOrigin } from '#lib/presentation/utils/public-url.ts';
 
 export const GET: RequestHandler = ({ url }) => {
-	const origin = (PUBLIC_SITE_URL ?? url.origin).replace(/\/$/, '');
-
 	const body = `User-agent: *
 Allow: /
 
-Sitemap: ${origin}/sitemap.xml
+Sitemap: ${publicOrigin(url.origin)}/sitemap.xml
 `;
 
 	return new Response(body, {

@@ -1,19 +1,13 @@
 import type { RequestHandler } from './$types';
 import { PUBLIC_SITE_URL } from '$app/env/public';
-import { baseLocale, type Locale, locales, localizeUrl } from '#lib/paraglide/runtime.js';
+import { baseLocale, type Locale, locales } from '#lib/paraglide/runtime.js';
+import { publicPageUrl } from '#lib/presentation/utils/public-url.ts';
 
 // Indexable app pages, de-localized. Every one exists in every locale.
 const PATHS = ['/', '/analytics', '/calendar', '/energy', '/contact', '/privacy'];
 
 export const GET: RequestHandler = ({ url }) => {
-	const origin = (PUBLIC_SITE_URL || url.origin).replace(/\/$/, '');
-
-	// A URL object, not a string: localizeUrl() only consults getUrlOrigin() for
-	// string input, and this endpoint runs outside any request-scoped origin.
-	const localized = (path: string, locale: Locale) =>
-		localizeUrl(new URL(origin + path), {
-			locale,
-		}).href;
+	const localized = (path: string, locale: Locale) => publicPageUrl(path, locale, url.origin);
 
 	// Each locale's URL is listed as its own <url>, and every entry repeats the
 	// full alternate set including itself — that is what Google's spec asks for.

@@ -44,6 +44,14 @@ describe('robots.txt', () => {
 		expect(body).toContain('Sitemap: https://fallow.app/sitemap.xml');
 	});
 
+	it('reads an empty canonical origin as unset, never as a relative Sitemap line', async () => {
+		env.PUBLIC_SITE_URL = '';
+
+		const body = await (await robots(request('https://preview.vercel.app'))).text();
+
+		expect(body).toContain('Sitemap: https://preview.vercel.app/sitemap.xml');
+	});
+
 	it('disallows nothing — every route in the sitemap must stay crawlable', async () => {
 		const body = await (await robots(request('https://preview.vercel.app'))).text();
 
@@ -69,10 +77,10 @@ describe('sitemap.xml', () => {
 
 		const body = await (await sitemap(request('https://preview.vercel.app'))).text();
 
-		expect(body).toContain('<loc>https://fallow.app/de/</loc>');
+		expect(body).toContain('<loc>https://fallow.app/de</loc>');
 		expect(body).toContain('<loc>https://fallow.app/de/privacy</loc>');
-		expect(body).toContain('<loc>https://fallow.app/es/</loc>');
-		expect(body).toContain('<loc>https://fallow.app/fr/</loc>');
+		expect(body).toContain('<loc>https://fallow.app/es</loc>');
+		expect(body).toContain('<loc>https://fallow.app/fr</loc>');
 		expect(body).toContain('<loc>https://fallow.app/zh/privacy</loc>');
 	});
 
@@ -90,7 +98,10 @@ describe('sitemap.xml', () => {
 				entry.match(new RegExp(`hreflang="${hreflang}" href="([^"]+)"`))?.[1];
 
 			for (const locale of ['de', 'es', 'fr', 'zh']) {
-				expect(href(locale)).toBe(href('en')?.replace('fallow.app/', `fallow.app/${locale}/`));
+				// `/de`, not `/de/`: the slashed form answers with a redirect.
+				expect(href(locale)).toBe(
+					href('en')?.replace('fallow.app/', `fallow.app/${locale}/`).replace(/\/$/, ''),
+				);
 			}
 
 			// x-default is the unprefixed base locale, never a prefixed URL

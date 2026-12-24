@@ -1511,11 +1511,7 @@ The defects, strongest first.
   [session-store.svelte.spec.ts](src/lib/business/store/session-store.svelte.spec.ts).
 - ~~**S20 — Calendar and Analytics can open on the day before its last edit.**~~
   Fixed 2026-12-23, [calendar.e2e.ts](e2e/calendar.e2e.ts).
-- **M134 — the localized home pages name a redirecting URL as their own — raised
-  2026-12-22, reproduced on a build.** `/de` declares `/de/` as canonical,
-  `og:url` and hreflang, the sitemap lists the same, and `/de/` answers 308 to
-  `/de`; `/es`, `/fr` and `/zh` alike. `seo.test.ts` pins the slashed form. A14
-  closes it.
+- ~~**M134 — the localized home pages name a redirecting URL as their own.**~~ Fixed 2026-12-24 with A14, [seo.test.ts](src/routes/seo.test.ts).
 - **M135 — the calendar's week view prints the day's budget raw — raised
   2026-12-22, traced.** `cal_budget` takes `availableHours` unformatted: a German
   reader sees "6.5h" where the Day Setup bar prints "6,5h", and a trimmed budget
@@ -1548,13 +1544,7 @@ The defects, strongest first.
 
 The one deepening.
 
-- **A14 — a page's public address is built in three modules — raised
-  2026-12-22.** `seo-head.svelte` and `sitemap.xml/+server.ts` each build the
-  localized absolute URL their own way (M134 in both), and with
-  `robots.txt/+server.ts` each strip the origin. That copy has drifted: it falls
-  back with `??` where the others use `||`, so an empty `PUBLIC_SITE_URL` prints a
-  relative `Sitemap:` line. Direction: one presentation util answers the origin and
-  a page's URL per locale; three files change.
+- ~~**A14 — a page's public address is built in three modules.**~~ Fixed 2026-12-24, [seo.test.ts](src/routes/seo.test.ts).
 
 ## Findings from the 2026-12-23 architecture review
 
