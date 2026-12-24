@@ -4,11 +4,7 @@
    honest: joining across it invents a reading, and plotting a 0 invents a day
    that went well. So a series is split into runs of consecutive recorded slots —
    a run of two or more is a line, a run of one is a dot, which is the reading a
-   polyline-only chart would drop entirely.
-
-   `xPos` is a callback because the two charts space their slots differently:
-   `completion-yield-chart` centres on a slot, `metric-trend-chart` spreads edge
-   to edge. */
+   polyline-only chart would drop entirely. */
 
 /* Here rather than in either chart because the two cards sit one above the other
    on the analytics page: a dash 10 long in one and 5 in the other reads as two
