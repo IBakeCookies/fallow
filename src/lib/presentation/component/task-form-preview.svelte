@@ -19,7 +19,7 @@
 		bandLabel,
 		getBandFlowReached,
 	} from '#lib/presentation/utils/band.ts';
-	import { formatDuration } from '#lib/presentation/utils/duration-format.ts';
+	import { formatDuration, formatShortfall } from '#lib/presentation/utils/duration-format.ts';
 	import { formatDecimals } from '#lib/presentation/utils/number-format.ts';
 	import { describeDraftCost } from '#lib/presentation/utils/draft-cost-descriptor.ts';
 	import StatTile from '#lib/presentation/component/stat-tile.svelte';
@@ -181,7 +181,7 @@
 								duration: formatDuration(impact.flowStateTime),
 							})
 						: m.flow_short({
-								duration: formatDuration(impact.flowStateTime - impact.suggestedHours),
+								duration: formatShortfall(impact.flowStateTime - impact.suggestedHours),
 							})}
 					<!-- Colour is otherwise the only carrier of the band (WCAG 1.4.1). -->
 					{#if bandLabel(flowBand)}

@@ -1512,22 +1512,13 @@ The defects, strongest first.
 - ~~**S20 — Calendar and Analytics can open on the day before its last edit.**~~
   Fixed 2026-12-23, [calendar.e2e.ts](e2e/calendar.e2e.ts).
 - ~~**M134 — the localized home pages name a redirecting URL as their own.**~~ Fixed 2026-12-24 with A14, [seo.test.ts](src/routes/seo.test.ts).
-- **M135 — the calendar's week view prints the day's budget raw — raised
-  2026-12-22, traced.** `cal_budget` takes `availableHours` unformatted: a German
-  reader sees "6.5h" where the Day Setup bar prints "6,5h", and a trimmed budget
-  prints every decimal. M130 fixed the bar alone.
-- **M136 — Momentum reads "Stable" once every task is ticked — raised 2026-12-22,
-  reproduced in the model.** It is an average over the remaining tasks and
-  returns 0 for none, and `/` gates it on `totalTasks`, which `hasPlan` already
-  requires, so its N/A never shows. Its next-up siblings gate on `activeTasks`.
+- ~~**M135 — the calendar's week view prints the day's budget raw.**~~ Fixed 2026-12-24, [calendar.e2e.ts](e2e/calendar.e2e.ts).
+- ~~**M136 — Momentum reads "Stable" once every task is ticked.**~~ Fixed 2026-12-24, [daily-metrics.test.ts](src/lib/business/model/metric/daily-metrics.test.ts).
 - **M137 — Recovery Ratio's description recommends what its band flags — raised
   2026-12-22, traced.** The copy says to aim for 1:2 or 1:3 in all five
   catalogues; `getBandRecoveryRatio` warns below 1:1. Which side is right is
   open.
-- **M138 — a block can read "short of flow by 0m" — raised 2026-12-22, reproduced
-  in the model.** `ghostHours > 0` is exact and `formatDuration` rounds: mental
-  10, physical 0, enjoyment 3 on a 3 h day falls 0.4 minutes short of ϕ. The
-  draft panel has the same pair.
+- ~~**M138 — a block can read "short of flow by 0m".**~~ Fixed 2026-12-24, [duration-format.test.ts](src/lib/presentation/utils/duration-format.test.ts).
 - **M139 — the budget curve's hint points below to a card above it — raised
   2026-12-22, traced.** `energy_curve_no_crossing_hint`, in all five catalogues;
   the curve is the page's last card.

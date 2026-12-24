@@ -170,7 +170,7 @@ export function getBandValueVsClassic(valueVsClassic: number): Band {
 	return getBandBySign(valueVsClassic, 'warning');
 }
 
-/** `null` is a day with no tasks. */
+/** `null` is a day with nothing left to do. */
 export function getBandMomentum(momentum: number | null): Band {
 	return momentum === null ? 'neutral' : getBandBySign(momentum, 'warning');
 }

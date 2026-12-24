@@ -7,6 +7,7 @@
 	import SeoHead from '#lib/presentation/component/seo-head.svelte';
 	import SegmentedToggle from '#lib/presentation/component/segmented-toggle.svelte';
 	import { getDateLocale, getWeekStartsOn } from '#lib/presentation/utils/locale.svelte.ts';
+	import { formatHours } from '#lib/presentation/utils/number-format.ts';
 	import { Button } from '#lib/presentation/component/ui/button/index.ts';
 	import {
 		BAND_BAR_CLASS,
@@ -319,7 +320,7 @@
 							{#if s.availableHours > 0}
 								<span class="text-ty-silent"
 									>{m.cal_budget({
-										hours: s.availableHours,
+										hours: formatHours(s.availableHours, getDateLocale()),
 									})}</span
 								>
 							{/if}
