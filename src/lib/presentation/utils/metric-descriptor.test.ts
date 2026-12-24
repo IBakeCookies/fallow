@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { DailyMetrics } from '#lib/business/model/metric/daily-metrics.ts';
 import type { RemainingDay } from '#lib/business/model/metric/remaining-day.ts';
 import * as m from '#lib/paraglide/messages.js';
-import { AXIS_BAND, type Band } from '#lib/presentation/utils/band.ts';
+import { locales } from '#lib/paraglide/runtime.js';
+import { AXIS_BAND, getBandRecoveryRatio, type Band } from '#lib/presentation/utils/band.ts';
 import { buildMetrics, buildMetricTrack } from '#lib/presentation/utils/metric-descriptor.ts';
 
 /** Group sizes, so the pin names the shape and not twenty-four expectations. */
@@ -528,6 +529,20 @@ describe('buildMetrics', () => {
 
 		expect(row.value).toBe(value);
 		expect(row.band).toBe(band);
+	});
+
+	it.each(locales)('advises a recovery ratio its own band passes (%s)', (locale) => {
+		const advised = m
+			.metric_recovery_ratio_desc(
+				{},
+				{
+					locale,
+				},
+			)
+			.matchAll(/(\d+):(\d+)/g)
+			.map(([, easy, hard]) => getBandRecoveryRatio(Number(easy), Number(hard)));
+
+		expect([...advised]).toEqual(['success']);
 	});
 
 	it.each<[number, Band]>([
