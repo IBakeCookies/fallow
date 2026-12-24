@@ -12,7 +12,7 @@ import { $createDrainObservation } from '#lib/data/repository/drain-observation-
 import { $createRestObservation } from '#lib/data/repository/rest-observation-repository.ts';
 import { $updateFitSnapshot } from '#lib/data/repository/fit-snapshot-repository.ts';
 import { $createOrUpdateFlowObservation } from '#lib/data/repository/flow-observation-repository.ts';
-import { prefillBudgetFor } from '#lib/business/model/budget-memory.ts';
+import { openingFor } from '#lib/business/model/day-opening.ts';
 import { daysBetween } from '#lib/business/utils/date.ts';
 import {
 	calculateFlowStateTime,
@@ -311,10 +311,10 @@ describe('readHistoryPrefills', () => {
 		const transactions = vi.spyOn(IDBDatabase.prototype, 'transaction');
 
 		try {
-			const { titleRatings, budgets } = await readHistoryPrefills('2026-06-10');
+			const { titleRatings, days } = await readHistoryPrefills('2026-06-10');
 
 			expect(titleRatings.size).toBeGreaterThan(0);
-			expect(prefillBudgetFor(budgets, '2026-06-10')).toBeGreaterThan(0);
+			expect(openingFor(days, '2026-06-10', null, false).availableHours).toBeGreaterThan(0);
 			expect(transactions.mock.calls.length).toBe(1);
 		} finally {
 			transactions.mockRestore();

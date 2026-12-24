@@ -30,7 +30,6 @@ import {
 import { addDays, BEFORE_ANY_DATE, toISODate } from '#lib/business/utils/date.ts';
 import {
 	calculateFlowStateTime,
-	DEFAULT_CAPACITY_POOLS,
 	DEFAULT_SWITCH_COST,
 	DEFAULT_USER_CONSTANTS,
 	mapEffort,
@@ -63,11 +62,7 @@ import {
 import { summarizeSession, type DaySummary } from '#lib/business/model/metric/history.ts';
 import { latestRatingsByTitle, type TitleRating } from '#lib/business/model/title-memory.ts';
 import { collectTags } from '#lib/business/model/tags.ts';
-import { collectBudgetHistory, type BudgetHistory } from '#lib/business/model/budget-memory.ts';
-import {
-	summarizeDeclaredConstraints,
-	type DeclaredConstraints,
-} from '#lib/business/model/constraint-memory.ts';
+import { poolsOf, rememberDays, type DayMemory } from '#lib/business/model/day-opening.ts';
 import { toEnergyTask } from '#lib/business/model/metric/calculation.ts';
 import {
 	sanitizeDrainObservations,
@@ -269,10 +264,8 @@ export async function readDaySummaries(startDate: string, endDate: string): Prom
 export interface HistoryPrefills {
 	/** What each task title was last rated (the add-task form's suggestions). */
 	titleRatings: Map<string, TitleRating>;
-	/** The hours each budgeted day ran with (an unseen day's hours). */
-	budgets: BudgetHistory;
-	/** What the last day that declared them says the switch cost and pools are. */
-	constraints: DeclaredConstraints;
+	/** What a day with no record opens on. */
+	days: DayMemory;
 	/** Every tag the user has used, for the task form's `<datalist>`. */
 	tags: string[];
 }
@@ -293,8 +286,7 @@ export async function readHistoryPrefills(today: string): Promise<HistoryPrefill
 
 	return {
 		titleRatings: latestRatingsByTitle(sessions),
-		budgets: collectBudgetHistory(sessions),
-		constraints: summarizeDeclaredConstraints(sessions),
+		days: rememberDays(sessions),
 		tags: collectTags(sessions),
 	};
 }
@@ -409,10 +401,7 @@ function toPlanAuditDays(days: FinishedDay[], fitByDate: Map<string, FitSnapshot
 			windowHours: session.availableHours,
 			workedHours,
 			switchCost: session.switchCost,
-			pools: {
-				cognitiveHours: session.cognitivePool ?? DEFAULT_CAPACITY_POOLS.cognitiveHours,
-				physicalHours: session.physicalPool ?? DEFAULT_CAPACITY_POOLS.physicalHours,
-			},
+			pools: poolsOf(session),
 			...(snapshot && {
 				fit: {
 					params: snapshot.params,

@@ -21,11 +21,7 @@ import type { StorageStatusStore } from '#lib/business/store/storage-status.svel
 import { setTabHidden } from '#lib/business/store/tab-visibility.test-utils.ts';
 import type { DailySession, SavedRoutine } from '#lib/business/type/index.ts';
 import type { TitleRating } from '#lib/business/model/title-memory.ts';
-import { collectBudgetHistory } from '#lib/business/model/budget-memory.ts';
-import {
-	openConstraintsFor,
-	summarizeDeclaredConstraints,
-} from '#lib/business/model/constraint-memory.ts';
+import { openingFor, rememberDays } from '#lib/business/model/day-opening.ts';
 
 vi.mock('#lib/business/session-history.ts', () => ({
 	initializeStorage: vi.fn(async () => {}),
@@ -66,8 +62,7 @@ const readSessionsByDateRangeMock = vi.mocked(sessionRepository.$readSessionsByD
 /** What the boot read answers before any day has been budgeted or rated. */
 const noPrefills = () => ({
 	titleRatings: new Map<string, TitleRating>(),
-	budgets: collectBudgetHistory([]),
-	constraints: summarizeDeclaredConstraints([]),
+	days: rememberDays([]),
 	tags: [],
 });
 
@@ -2095,7 +2090,7 @@ describe('SessionStore budget prefill', () => {
 	// Today's weekday reads 6, tomorrow's 3, so an answer names which weekday it
 	// came from rather than falling out of one number for the whole history.
 	const prefilledBudgets = () =>
-		collectBudgetHistory([
+		rememberDays([
 			budgeted(lastWeek, 6),
 			budgeted(addDays(lastWeek, -7), 6),
 			budgeted(addDays(today, -6), 3),
@@ -2106,7 +2101,7 @@ describe('SessionStore budget prefill', () => {
 
 		readHistoryPrefillsMock.mockImplementation(async () => ({
 			...noPrefills(),
-			budgets: prefilledBudgets(),
+			days: prefilledBudgets(),
 		}));
 	});
 
@@ -2454,7 +2449,7 @@ describe('SessionStore budget prefill', () => {
 
 		land({
 			...noPrefills(),
-			budgets: prefilledBudgets(),
+			days: prefilledBudgets(),
 		});
 
 		await vi.waitFor(() => expect(store.loadedDate).toBe(today));
@@ -2468,12 +2463,13 @@ describe('SessionStore constraint carry-over', () => {
 	const lastWeek = addDays(today, -7);
 	const nextWeek = addDays(today, 7);
 
+	// No hours of its own, so these tests' unseen days open on 0 and only the constraints carry.
 	const carried = () =>
-		summarizeDeclaredConstraints([
+		rememberDays([
 			{
 				date: lastWeek,
 				tasks: [],
-				availableHours: 4,
+				availableHours: 0,
 				switchCost: 0.5,
 				cognitivePool: 3,
 				physicalPool: 7,
@@ -2486,7 +2482,7 @@ describe('SessionStore constraint carry-over', () => {
 
 		readHistoryPrefillsMock.mockImplementation(async () => ({
 			...noPrefills(),
-			constraints: carried(),
+			days: carried(),
 		}));
 	});
 
@@ -2612,7 +2608,7 @@ describe('SessionStore constraint carry-over', () => {
 		});
 	});
 
-	// The pair is what `constraint-memory.ts` carries into every later day, so a
+	// The pair is what `day-opening.ts` carries into every later day, so a
 	// constant written for the untouched half is a capacity the user never gave.
 	it('records the pool the user left alone at its carried value', async () => {
 		const { store } = await setup();
@@ -2880,7 +2876,7 @@ describe('SessionStore constraint carry-over', () => {
 	}
 
 	// Absence is a statement, and rewriting the day must not answer for it:
-	// `summarizeDeclaredConstraints` reads the latest day carrying both fields as
+	// `rememberDays` reads the latest day carrying both fields as
 	// the standing declaration, so the constants materialized here would outrank
 	// the user's own older one and pin every unseen day to 4/6.
 	it('does not turn a stored day with no pools into a declaration', async () => {
@@ -2911,7 +2907,7 @@ describe('SessionStore constraint carry-over', () => {
 		expect(written.physicalPool).toBeUndefined();
 	});
 
-	// And the pair or nothing (`constraint-memory.ts`): declaring one pool on such
+	// And the pair or nothing (`day-opening.ts`): declaring one pool on such
 	// a day declares the other at the constant it was already showing.
 	it('records the pair once one pool is declared on such a day', async () => {
 		const { store } = await setup();
@@ -3193,8 +3189,18 @@ describe('SessionStore constraint carry-over', () => {
 	};
 
 	/** What the next boot will carry, read off the days as stored. */
-	const nextBoot = (stored: Map<string, DailySession>) =>
-		summarizeDeclaredConstraints([...stored.values()]);
+	const nextBoot = (stored: Map<string, DailySession>) => {
+		const { switchCost, pools } = rememberDays([...stored.values()]);
+
+		return {
+			switchCost: switchCost.value,
+			pools: pools.value,
+			declaredBy: {
+				switchCost: switchCost.source,
+				pools: pools.source,
+			},
+		};
+	};
 
 	/** Open a day by its link; leaving the last one flushes its auto-save. */
 	async function openDay(store: SessionStore, date: string) {
@@ -3473,7 +3479,7 @@ describe('SessionStore constraint carry-over', () => {
 		store.cognitivePool = 5;
 		await settleAutosave();
 
-		const inOtherTab = summarizeDeclaredConstraints([stored.get(today)!]);
+		const inOtherTab = rememberDays([stored.get(today)!]);
 
 		store.cognitivePool = 6;
 		flushSync();
@@ -3481,7 +3487,7 @@ describe('SessionStore constraint carry-over', () => {
 
 		const tomorrow = stored.get(addDays(today, 1))!;
 
-		expect(openConstraintsFor(tomorrow, inOtherTab, false).pools.cognitiveHours).toBe(6);
+		expect(openingFor(inOtherTab, tomorrow.date, tomorrow, false).pools.cognitiveHours).toBe(6);
 	});
 
 	it('takes back a declaration whose save failed once the day is read again', async () => {

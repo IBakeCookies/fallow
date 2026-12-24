@@ -235,7 +235,7 @@ its allocation code, so the main page is unaffected by changes here.
   `EnergyPlanStore.applyFits()` is the only public way in; the per-fit setters
   are private so that order cannot be reached.
 
-## History prefills (`budget-memory.ts`, `title-memory.ts`, `tags.ts`)
+## History prefills (`day-opening.ts`, `title-memory.ts`, `tags.ts`)
 
 Pure folds over the stored days, read once at boot by the state layer
 ([business/AGENTS.md](../AGENTS.md)) — a rating or a tag entered today enters
