@@ -71,6 +71,19 @@ describe('calculateDailyMetrics', () => {
 		expect(metrics.zenithGain.gainPercent).toBe(0);
 	});
 
+	it('reads no momentum once nothing is left to do', () => {
+		const metrics = calculateDailyMetrics(
+			input(
+				TASKS.map((task) => ({
+					...task,
+					completed: true,
+				})),
+			),
+		);
+
+		expect(metrics.momentum).toBeNull();
+	});
+
 	it('ranks and scores a day whose hours have not been entered yet', () => {
 		// availableHours 0 with real tasks — the default order of operations, since
 		// the day saves as soon as a task exists. Every priority score used to read

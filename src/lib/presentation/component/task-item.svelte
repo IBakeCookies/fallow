@@ -9,7 +9,11 @@
 	import { BAND_TEXT_CLASS } from '#lib/presentation/utils/band.ts';
 	import type { DayBlock } from '#lib/presentation/utils/day-timeline.ts';
 	import { natureBadge, type TaskNature } from '#lib/presentation/utils/task-nature.ts';
-	import { formatDuration, formatDurationBand } from '#lib/presentation/utils/duration-format.ts';
+	import {
+		formatDuration,
+		formatDurationBand,
+		formatShortfall,
+	} from '#lib/presentation/utils/duration-format.ts';
 	import { formatDecimals } from '#lib/presentation/utils/number-format.ts';
 	import type { RowMeasurements } from '#lib/presentation/utils/measurement-editor.svelte.ts';
 
@@ -221,7 +225,7 @@
 			<span class="text-ty-ghost">·</span>
 			<span class={BAND_TEXT_CLASS[block.band]}>
 				{m.flow_short({
-					duration: formatDuration(block.ghostHours),
+					duration: formatShortfall(block.ghostHours),
 				})}
 			</span>
 		{/if}

@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { formatDuration, formatOffset } from '#lib/presentation/utils/duration-format.ts';
+import {
+	formatDuration,
+	formatOffset,
+	formatShortfall,
+} from '#lib/presentation/utils/duration-format.ts';
 
 describe('formatDuration', () => {
 	it.each([
@@ -20,6 +24,16 @@ describe('formatDuration', () => {
 		[0.008, '0m'],
 	])('rolls %f hours up to %s rather than to 60 minutes', (hours, expected) => {
 		expect(formatDuration(hours)).toBe(expected);
+	});
+});
+
+describe('formatShortfall', () => {
+	it.each([
+		[0.4 / 60, '<1m'],
+		[0.6 / 60, '1m'],
+		[1.5, '1h 30m'],
+	])('renders a shortfall of %f hours as %s', (hours, expected) => {
+		expect(formatShortfall(hours)).toBe(expected);
 	});
 });
 

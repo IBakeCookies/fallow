@@ -558,6 +558,47 @@ test('the verdict reads above the ledger and the full readings below it', async 
 	expect(ledger?.y).toBeLessThan(readings?.y ?? 0);
 });
 
+test('Momentum has no reading once every task is ticked off', async ({ page }) => {
+	await page.goto('/');
+	await addTask(page, 'Write report');
+	await setBudget(page, 8);
+
+	await page
+		.getByRole('checkbox', {
+			name: /^Mark /,
+		})
+		.check();
+
+	await expect(page.getByText('Momentum: N/A')).toBeVisible();
+});
+
+/* Mental 10, physical 0, enjoyment 3 on a 3 h day lands 0.4 minutes short of flow: the
+   shortfall is real, so its sentence stays, and it has to name one. */
+test('a block short of flow by seconds never reads as short by nothing', async ({ page }) => {
+	await page.goto('/');
+	await setBudget(page, 3);
+
+	const field = await openTaskForm(page);
+	const dialog = page.getByRole('dialog');
+
+	await field.fill('Prove the lemma');
+	await setSlider(dialog.getByLabel('Mental Diff'), 10);
+	await setSlider(dialog.getByLabel('Physical Diff'), 0);
+	await setSlider(dialog.getByLabel('Enjoyment'), 3);
+
+	await expect(dialog.getByText('short of flow by <1m')).toBeVisible();
+
+	await dialog
+		.getByRole('button', {
+			name: 'Deploy Task',
+		})
+		.click();
+
+	await closeTaskForm(page);
+
+	await expect(taskRow(page, 'Prove the lemma')).toContainText('short of flow by <1m');
+});
+
 /* Both records copy the task's title at logging time, and a rename left that copy
    behind — the history printed a name the task no longer has, with nothing to say the
    two rows were the same task. It reads the live title by `taskId` now, off the year of

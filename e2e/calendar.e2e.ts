@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { AUTOSAVE_MS, addTask, isoDate } from './helpers';
+import { AUTOSAVE_MS, addTask, isoDate, setBudget } from './helpers';
 
 /* The calendar reads a whole visible range out of IndexedDB and reloads on every
    view/anchor change, none of which happens during SSR. Its cells are also the
@@ -139,6 +139,24 @@ test('a day with nothing ticked off reads neutral, as it does on its own page', 
 			exact: true,
 		}),
 	).toHaveClass(/\btext-ty-primary\b/);
+});
+
+test('the week view prints the day’s budget in the reader’s own decimals', async ({ page }) => {
+	await page.goto('/');
+	await addTask(page, 'Boxing training');
+	await setBudget(page, 6.5);
+	await page.waitForTimeout(AUTOSAVE_MS);
+
+	await page.goto('/de/calendar');
+
+	await page
+		.getByRole('button', {
+			name: 'Woche',
+			exact: true,
+		})
+		.click();
+
+	await expect(page.getByText('6,5h Budget')).toBeVisible();
 });
 
 test('paging away from the seeded month empties the grid, and Today returns', async ({ page }) => {

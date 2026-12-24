@@ -93,7 +93,8 @@ export interface DailyMetrics {
 	/** `null` on a plan that books no hours — no allocated time, no character. */
 	dailyQuadrant: DailyQuadrant | null;
 	scheduleIntegrity: number;
-	momentum: number;
+	/** `null` when no task is left to do. */
+	momentum: number | null;
 	deepWorkRatio: number;
 	quickWins: number;
 	grindDensity: ReturnType<typeof calculateGrindDensity>;

@@ -242,7 +242,7 @@
 		momentum: null,
 	}}
 	play={async ({ canvas }) => {
-		// No history yet: the badge names the reading and reads N/A
+		// Nothing left to do: the badge names the reading and reads N/A
 		await expect(canvas.getByText('Momentum: N/A')).toBeVisible();
 		await expect(canvas.getByText('Momentum: N/A')).toHaveClass('border-border');
 		await expect(canvas.getByText('Momentum: N/A')).not.toHaveClass('bg-success-tint');

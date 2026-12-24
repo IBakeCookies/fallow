@@ -917,10 +917,11 @@ export function calculateScheduleIntegrity(
  * Positive = remaining tasks are more enjoyable than difficult (motivating)
  * Negative = remaining tasks are more difficult than enjoyable (draining)
  *
- * Range: [-9, +9] based on raw 1-10 inputs
+ * Range: [-9, +9] based on raw 1-10 inputs. `null` with nothing left to do: there is
+ * no work ahead to judge, and 0 would call it stable.
  */
-export function calculateMomentum(tasks: Task[]): number {
-	if (!tasks.length) return 0;
+export function calculateMomentum(tasks: Task[]): number | null {
+	if (!tasks.length) return null;
 
 	// Use raw values for intuitive user-facing metric
 	const totalNetEnjoyment = tasks.reduce((sum, task) => {

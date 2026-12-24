@@ -224,7 +224,7 @@
 	     N/A, and four N/As above the card that would fix them is the worst first
 	     thing the app can show. -->
 	{#if hasPlan}
-		<MetricHeadlineStrip {metrics} momentum={daily.totalTasks > 0 ? daily.momentum : null} />
+		<MetricHeadlineStrip {metrics} momentum={daily.momentum} />
 	{/if}
 
 	<!-- Keyed so each day asks once whether it needs its constraints open: the hours

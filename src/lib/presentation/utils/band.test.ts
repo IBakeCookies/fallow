@@ -175,7 +175,7 @@ describe('band policy', () => {
 		expect(getBandValueVsClassic(valueVsClassic)).toBe(band);
 	});
 
-	// `null` is a day with no tasks: no momentum, not a stable one judged.
+	// `null` is a day with nothing left to do: no momentum, not a stable one judged.
 	it.each<[number | null, Band]>([
 		[1, 'success'],
 		[0, 'neutral'],
