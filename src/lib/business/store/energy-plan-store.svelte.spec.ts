@@ -1034,6 +1034,25 @@ describe('EnergyPlanStore', () => {
 		expect(store.draftImpact).toBe(priced);
 	});
 
+	it('keeps the reading when only the importance moves, which no energy solve reads', async () => {
+		mockSession.tasks = twoTasks();
+
+		const { store } = await setup();
+		store.previewDraft = draft;
+		await store.computeDraftImpact();
+
+		const priced = store.draftImpact;
+
+		store.previewDraft = {
+			...draft,
+			importance: 'high',
+		};
+
+		flushSync();
+
+		expect(store.draftImpact).toBe(priced);
+	});
+
 	/* The press opens a yield before the solve, and the form can move the draft
 	   inside it — a slider drag publishes on the next flush. The setter drops the
 	   reading there, so a solve that landed anyway would put back figures for a

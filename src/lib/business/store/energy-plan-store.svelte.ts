@@ -40,9 +40,9 @@ const CONTEXT_KEY = Symbol();
 const roundFit = (x: number) => Math.round(x * 10 ** FIT_DECIMALS) / 10 ** FIT_DECIMALS;
 
 /**
- * Whether two published drafts would price the same. Every field of `DraftTask`
- * is one a solve reads, so this is the whole record — but it is compared by
- * VALUE, because the form publishes a fresh object per edit.
+ * Whether two published drafts would price the same: the three ratings, and not
+ * `importance`, which no energy solve reads (MATH.md §0). By VALUE, because the
+ * form publishes a fresh object per edit.
  */
 function isSameDraft(a: DraftTask | null, b: DraftTask | null): boolean {
 	if (a === null || b === null) return a === b;
@@ -50,8 +50,7 @@ function isSameDraft(a: DraftTask | null, b: DraftTask | null): boolean {
 	return (
 		a.physicalDifficulty === b.physicalDifficulty &&
 		a.mentalDifficulty === b.mentalDifficulty &&
-		a.enjoyment === b.enjoyment &&
-		a.importance === b.importance
+		a.enjoyment === b.enjoyment
 	);
 }
 
