@@ -1511,14 +1511,19 @@ The defects, strongest first.
   [session-store.svelte.spec.ts](src/lib/business/store/session-store.svelte.spec.ts).
 - ~~**S20 — Calendar and Analytics can open on the day before its last edit.**~~
   Fixed 2026-12-23, [calendar.e2e.ts](e2e/calendar.e2e.ts).
-- ~~**M134 — the localized home pages name a redirecting URL as their own.**~~ Fixed 2026-12-24 with A14, [seo.test.ts](src/routes/seo.test.ts).
-- ~~**M135 — the calendar's week view prints the day's budget raw.**~~ Fixed 2026-12-24, [calendar.e2e.ts](e2e/calendar.e2e.ts).
-- ~~**M136 — Momentum reads "Stable" once every task is ticked.**~~ Fixed 2026-12-24, [daily-metrics.test.ts](src/lib/business/model/metric/daily-metrics.test.ts).
+- ~~**M134 — the localized home pages name a redirecting URL as their own.**~~
+  Fixed 2026-12-24 with A14, [seo.test.ts](src/routes/seo.test.ts).
+- ~~**M135 — the calendar's week view prints the day's budget raw.**~~ Fixed
+  2026-12-24, [calendar.e2e.ts](e2e/calendar.e2e.ts).
+- ~~**M136 — Momentum reads "Stable" once every task is ticked.**~~ Fixed
+  2026-12-24,
+  [daily-metrics.test.ts](src/lib/business/model/metric/daily-metrics.test.ts).
 - **M137 — Recovery Ratio's description recommends what its band flags — raised
   2026-12-22, traced.** The copy says to aim for 1:2 or 1:3 in all five
   catalogues; `getBandRecoveryRatio` warns below 1:1. Which side is right is
   open.
-- ~~**M138 — a block can read "short of flow by 0m".**~~ Fixed 2026-12-24, [duration-format.test.ts](src/lib/presentation/utils/duration-format.test.ts).
+- ~~**M138 — a block can read "short of flow by 0m".**~~ Fixed 2026-12-24,
+  [duration-format.test.ts](src/lib/presentation/utils/duration-format.test.ts).
 - **M139 — the budget curve's hint points below to a card above it — raised
   2026-12-22, traced.** `energy_curve_no_crossing_hint`, in all five catalogues;
   the curve is the page's last card.
@@ -1527,13 +1532,15 @@ The defects, strongest first.
   [energy-lab-store.svelte.spec.ts](src/lib/business/store/energy-lab-store.svelte.spec.ts).
 - ~~**M141 — `/calendar` and `/analytics` can open without the last edit.**~~
   Fixed 2026-12-23 as S20, [calendar.e2e.ts](e2e/calendar.e2e.ts).
-- ~~**M142 — three counts have no singular.**~~ Fixed 2026-12-24, [calibration-descriptor.test.ts](src/lib/presentation/utils/calibration-descriptor.test.ts).
+- ~~**M142 — three counts have no singular.**~~ Fixed 2026-12-24,
+  [calibration-descriptor.test.ts](src/lib/presentation/utils/calibration-descriptor.test.ts).
 - ~~**M143 — doc and comment lines in 20 files were false.**~~ Closed 2026-12-22
   in the files themselves.
 
 The one deepening.
 
-- ~~**A14 — a page's public address is built in three modules.**~~ Fixed 2026-12-24, [seo.test.ts](src/routes/seo.test.ts).
+- ~~**A14 — a page's public address is built in three modules.**~~ Fixed
+  2026-12-24, [seo.test.ts](src/routes/seo.test.ts).
 
 ## Findings from the 2026-12-23 architecture review
 
@@ -1566,11 +1573,11 @@ The defects, strongest first.
 - ~~**M146 — an out-of-range number reaches the stores while it is typed.**~~ Fixed
   2026-12-24,
   [session-store.svelte.spec.ts](src/lib/business/store/session-store.svelte.spec.ts).
-- **M147 — changing a draft's importance in the Lab drops its priced reading —
-  raised 2026-12-23, traced.** `isSameDraft` compares `importance`, which the
-  energy solve never reads, so the reading is withdrawn for a figure that could
-  not have moved.
-- ~~**M148 — French prints "0 jours".**~~ Fixed 2026-12-24 with M142, [analytics-stats.e2e.ts](e2e/analytics-stats.e2e.ts).
+- ~~**M147 — changing a draft's importance in the Lab drops its priced
+  reading.**~~ Fixed 2026-12-24,
+  [energy-plan-store.svelte.spec.ts](src/lib/business/store/energy-plan-store.svelte.spec.ts).
+- ~~**M148 — French prints "0 jours".**~~ Fixed 2026-12-24 with M142,
+  [analytics-stats.e2e.ts](e2e/analytics-stats.e2e.ts).
 
 The deepenings, strongest first. A15 is the review's top pick and A16 the cheap
 runner-up.
