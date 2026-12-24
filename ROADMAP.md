@@ -1518,15 +1518,13 @@ The defects, strongest first.
 - ~~**M136 — Momentum reads "Stable" once every task is ticked.**~~ Fixed
   2026-12-24,
   [daily-metrics.test.ts](src/lib/business/model/metric/daily-metrics.test.ts).
-- **M137 — Recovery Ratio's description recommends what its band flags — raised
-  2026-12-22, traced.** The copy says to aim for 1:2 or 1:3 in all five
-  catalogues; `getBandRecoveryRatio` warns below 1:1. Which side is right is
-  open.
+- ~~**M137 — Recovery Ratio's description recommends what its band flags.**~~
+  Fixed 2026-12-24 in the copy: the band had it right,
+  [metric-descriptor.test.ts](src/lib/presentation/utils/metric-descriptor.test.ts).
 - ~~**M138 — a block can read "short of flow by 0m".**~~ Fixed 2026-12-24,
   [duration-format.test.ts](src/lib/presentation/utils/duration-format.test.ts).
-- **M139 — the budget curve's hint points below to a card above it — raised
-  2026-12-22, traced.** `energy_curve_no_crossing_hint`, in all five catalogues;
-  the curve is the page's last card.
+- ~~**M139 — the budget curve's hint points below to a card above it.**~~ Fixed
+  2026-12-24 in the catalogues.
 - ~~**M140 — a second tab overwrites the Energy Lab's saved parameters.**~~ Fixed
   2026-12-23,
   [energy-lab-store.svelte.spec.ts](src/lib/business/store/energy-lab-store.svelte.spec.ts).
