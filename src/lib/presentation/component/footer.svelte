@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { localizeHref } from '#lib/paraglide/runtime.js';
+	import { localizedHref } from '#lib/presentation/utils/localized-href.ts';
 	import * as m from '#lib/paraglide/messages.js';
 	import { cn } from '#lib/presentation/utils/index.ts';
 
@@ -37,7 +37,7 @@
 		{#each links as link (link.href)}
 			<!-- internal hrefs are resolve()d in the links array; the rule can't trace through it -->
 			<a
-				href={link.external ? link.href : localizeHref(link.href)}
+				href={link.external ? link.href : localizedHref(link.href)}
 				target={link.external ? '_blank' : undefined}
 				rel={link.external ? 'noopener' : undefined}
 				class="transition-colors hover:text-ty-secondary">{link.label()}</a

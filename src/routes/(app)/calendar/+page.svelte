@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { localizeHref } from '#lib/paraglide/runtime.js';
+	import { localizedHref } from '#lib/presentation/utils/localized-href.ts';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import * as m from '#lib/paraglide/messages.js';
@@ -223,7 +223,7 @@
 			     rest on `line-soft` to move at all: `--color-line-strong` IS `--border`, which
 			     is what a bare `border` already resolves to. Today keeps its own border. -->
 			<a
-				href={localizeHref(date === today ? resolve('') : `${resolve('')}?date=${date}`)}
+				href={localizedHref(date === today ? resolve('') : `${resolve('')}?date=${date}`)}
 				class="group flex min-h-0 flex-col overflow-hidden rounded-lg sm:rounded-xl border p-text-2xs sm:p-box-2xs transition-colors
 				       {isToday ? 'border-success-line' : 'border-line-soft hover:border-line-strong'}
 				       {s
@@ -363,7 +363,7 @@
 			view: viewLabel,
 		})}
 		<a
-			href={localizeHref(resolve(''))}
+			href={localizedHref(resolve(''))}
 			class="text-ty-secondary underline decoration-ty-ghost underline-offset-4 hover:text-ty-primary"
 			>{m.link_today()}</a
 		>

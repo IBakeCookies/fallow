@@ -1576,11 +1576,9 @@ The defects, strongest first.
   [energy-plan-store.svelte.spec.ts](src/lib/business/store/energy-plan-store.svelte.spec.ts).
 - ~~**M148 — French prints "0 jours".**~~ Fixed 2026-12-24 with M142,
   [analytics-stats.e2e.ts](e2e/analytics-stats.e2e.ts).
-- **M149 — in-app links to a localized home go through a redirect — raised
-  2026-12-24, reproduced on a build.** `localizeHref(resolve(''))` answers `/de/`,
-  which 308s to `/de`: the nav, the layout, Analytics, the Calendar and the error
-  page. The router hides it, so only a plain load of the link pays. M134 fixed the
-  addresses the page declares, not its links.
+- ~~**M149 — in-app links to a localized home go through a redirect.**~~ Fixed
+  2026-12-24,
+  [localized-href.test.ts](src/lib/presentation/utils/localized-href.test.ts).
 
 The deepenings, strongest first. A15 is the review's top pick and A16 the cheap
 runner-up.

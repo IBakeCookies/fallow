@@ -8,7 +8,8 @@
 	import Languages from '@lucide/svelte/icons/languages';
 	import type { Snippet } from 'svelte';
 	import * as m from '#lib/paraglide/messages.js';
-	import { locales, localizeHref, deLocalizeUrl, type Locale } from '#lib/paraglide/runtime.js';
+	import { locales, deLocalizeUrl, type Locale } from '#lib/paraglide/runtime.js';
+	import { localizedHref } from '#lib/presentation/utils/localized-href.ts';
 	import * as DropdownMenu from '#lib/presentation/component/ui/dropdown-menu/index.ts';
 	import * as Tooltip from '#lib/presentation/component/ui/tooltip/index.ts';
 	import { cn } from '#lib/presentation/utils/index.ts';
@@ -116,7 +117,7 @@
 						{#snippet child({ props })}
 							<a
 								{...props}
-								href={localizeHref(home)}
+								href={localizedHref(home)}
 								aria-label={m.app_name()}
 								class="flex items-center gap-text-xs"
 							>
@@ -145,7 +146,7 @@
 			<nav class="flex items-center gap-text-3xs">
 				{#each links as link (link.href)}
 					<a
-						href={localizeHref(link.href)}
+						href={localizedHref(link.href)}
 						aria-current={isActive(link.href) ? 'page' : undefined}
 						aria-label={link.mode
 							? m.nav_viewing_return({

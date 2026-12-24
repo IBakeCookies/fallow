@@ -4,7 +4,8 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { locales, localizeHref } from '#lib/paraglide/runtime.js';
+	import { locales } from '#lib/paraglide/runtime.js';
+	import { localizedHref } from '#lib/presentation/utils/localized-href.ts';
 	import * as m from '#lib/paraglide/messages.js';
 	import { getDateLocale } from '#lib/presentation/utils/locale.svelte.ts';
 	import { buildDayTimeline } from '#lib/presentation/utils/day-timeline.ts';
@@ -93,7 +94,7 @@
 	const dateParam = $derived(page.url.searchParams.get('date'));
 	$effect(() => {
 		if (browser && dateParam === today) {
-			goto(localizeHref(resolve('')), {
+			goto(localizedHref(resolve('')), {
 				replace: true,
 				reset: false,
 			});

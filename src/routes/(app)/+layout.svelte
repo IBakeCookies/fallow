@@ -5,7 +5,7 @@
 	import { beforeNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { localizeHref } from '#lib/paraglide/runtime.js';
+	import { localizedHref } from '#lib/presentation/utils/localized-href.ts';
 	import { logError } from '#lib/logger.ts';
 	import Nav from '#lib/presentation/component/nav.svelte';
 	import Palette from '@lucide/svelte/icons/palette';
@@ -254,7 +254,7 @@
 				<!-- A link and not a button: leaving the example day IS dropping the param,
 				     so the address bar has to say so too. -->
 				<a
-					href={localizeHref(resolve(''))}
+					href={localizedHref(resolve(''))}
 					class="border-brand-tint hover:bg-brand-tint shrink-0 rounded-md border px-text-xs py-text-3xs"
 				>
 					{m.demo_banner_exit()}

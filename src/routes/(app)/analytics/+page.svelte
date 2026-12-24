@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { localizeHref } from '#lib/paraglide/runtime.js';
+	import { localizedHref } from '#lib/presentation/utils/localized-href.ts';
 	import * as m from '#lib/paraglide/messages.js';
 	import SeoHead from '#lib/presentation/component/seo-head.svelte';
 	import SegmentedToggle from '#lib/presentation/component/segmented-toggle.svelte';
@@ -278,7 +278,7 @@
 		<p class="mt-text-2xs text-sm text-ty-silent">
 			{m.ana_empty_hint_1()}
 			<a
-				href={localizeHref(resolve(''))}
+				href={localizedHref(resolve(''))}
 				class="text-ty-secondary underline decoration-ty-ghost underline-offset-4 hover:text-ty-primary"
 				>{m.link_today()}</a
 			>
