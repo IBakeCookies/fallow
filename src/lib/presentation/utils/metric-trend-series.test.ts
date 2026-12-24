@@ -18,6 +18,7 @@ const input = (over: Partial<MetricTrendSeriesInput> = {}): MetricTrendSeriesInp
 	weeklyTrend: [],
 	rangeStart: '2026-07-25',
 	rangeDays: 7,
+	today: '2026-07-31',
 	locale: 'en-US',
 	...over,
 });
@@ -91,6 +92,21 @@ describe('metricTrendSeries', () => {
 		expect(labels[6]).toBe('Jul 31');
 	});
 
+	it('names every slot in full, the ones without a tick too', () => {
+		const { names } = metricTrendSeries(input());
+
+		expect(names[0]).toBe('Sat, Jul 25');
+		expect(names[6]).toBe('Today, Jul 31');
+
+		expect(
+			metricTrendSeries(
+				input({
+					rangeDays: 30,
+				}),
+			).names[1],
+		).toBe('Sun, Jul 26');
+	});
+
 	// One point per 7-day block, like the completion chart above it: 365 daily
 	// points at this width read as noise, and the two year charts must line up
 	// slot for slot.
@@ -119,7 +135,7 @@ describe('metricTrendSeries', () => {
 			},
 		];
 
-		const { labels, series } = metricTrendSeries(
+		const { labels, names, series } = metricTrendSeries(
 			input({
 				range: 'year',
 				rangeDays: 365,
@@ -129,6 +145,7 @@ describe('metricTrendSeries', () => {
 
 		// 52 labels do not fit the axis; only the block opening a month prints one.
 		expect(labels).toEqual(['Jun', 'Jul', '']);
+		expect(names).toEqual(['Week of Jun 24', 'Week of Jul 1', 'Week of Jul 8']);
 
 		expect(series.map((s) => s.values)).toEqual([
 			[30, null, 50],

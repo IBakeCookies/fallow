@@ -13,6 +13,7 @@
 import * as m from '#lib/paraglide/messages.js';
 import { DASH } from '#lib/presentation/utils/series-runs.ts';
 import { addDays, fromISO } from '#lib/business/utils/date.ts';
+import { nameOfDay, nameOfWeek } from '#lib/presentation/utils/completion-chart-points.ts';
 import type { MetricTrendPoint, WeeklyMetricTrend } from '#lib/business/model/metric/history.ts';
 import type { AnalyticsRange } from '#lib/business/store/analytics-store.svelte.ts';
 
@@ -36,6 +37,7 @@ export interface MetricTrendSeriesInput {
 	weeklyTrend: WeeklyMetricTrend[];
 	rangeStart: string;
 	rangeDays: number;
+	today: string;
 	/** BCP-47 tag — `getDateLocale()` at the call site */
 	locale: string;
 }
@@ -46,44 +48,43 @@ type TrendSlot = Pick<WeeklyMetricTrend, 'burnoutRisk' | 'cognitiveLoad' | 'phys
 /** About this many x-axis ticks at any range length; 7 slots print all seven. */
 const TICK_TARGET = 7;
 
-function layOutDays(
-	rows: MetricTrendPoint[],
-	rangeStart: string,
-	rangeDays: number,
-	locale: string,
-): { slots: (TrendSlot | null)[]; labels: string[] } {
-	const byDate = new Map(rows.map((row) => [row.date, row]));
+interface TrendAxis {
+	slots: (TrendSlot | null)[];
+	labels: string[];
+	/** Every slot in full, the ones `labels` leaves blank included */
+	names: string[];
+}
+
+function layOutDays(input: MetricTrendSeriesInput): TrendAxis {
+	const { rangeDays, today, locale } = input;
+	const byDate = new Map(input.trend.map((row) => [row.date, row]));
 	const step = Math.ceil(rangeDays / TICK_TARGET);
 
-	const slots = Array.from(
+	const dates = Array.from(
 		{
 			length: rangeDays,
 		},
-		(_, index) => byDate.get(addDays(rangeStart, index)) ?? null,
-	);
-
-	const labels = slots.map((_, index) =>
-		index % step === 0
-			? fromISO(addDays(rangeStart, index)).toLocaleDateString(locale, {
-					month: 'short',
-					day: 'numeric',
-				})
-			: '',
+		(_, index) => addDays(input.rangeStart, index),
 	);
 
 	return {
-		slots,
-		labels,
+		slots: dates.map((date) => byDate.get(date) ?? null),
+		labels: dates.map((date, index) =>
+			index % step === 0
+				? fromISO(date).toLocaleDateString(locale, {
+						month: 'short',
+						day: 'numeric',
+					})
+				: '',
+		),
+		names: dates.map((date) => nameOfDay(date, today, locale)),
 	};
 }
 
 // 52 labels do not fit the axis, so only a block that opens a calendar month
 // carries one — the density the year view already read at, and the same blocks
 // `completionChartPoints` labels.
-function layOutWeeks(
-	weeks: WeeklyMetricTrend[],
-	locale: string,
-): { slots: TrendSlot[]; labels: string[] } {
+function layOutWeeks(weeks: WeeklyMetricTrend[], locale: string): TrendAxis {
 	return {
 		slots: weeks,
 		labels: weeks.map((week) =>
@@ -93,6 +94,7 @@ function layOutWeeks(
 					})
 				: '',
 		),
+		names: weeks.map((week) => nameOfWeek(week.start, locale)),
 	};
 }
 
@@ -117,15 +119,15 @@ function line(
 
 export function metricTrendSeries(input: MetricTrendSeriesInput): {
 	labels: string[];
+	names: string[];
 	series: TrendSeries[];
 } {
-	const { slots, labels } =
-		input.range === 'year'
-			? layOutWeeks(input.weeklyTrend, input.locale)
-			: layOutDays(input.trend, input.rangeStart, input.rangeDays, input.locale);
+	const { slots, labels, names } =
+		input.range === 'year' ? layOutWeeks(input.weeklyTrend, input.locale) : layOutDays(input);
 
 	return {
 		labels,
+		names,
 		// Three series, three line styles: `danger`/`mind`/`body` are three DECLARED
 		// tokens, and STYLE.md's rule is that no pairing of those survives every
 		// theme — `terminal` gives --mind and --body two greens of one lightness, and

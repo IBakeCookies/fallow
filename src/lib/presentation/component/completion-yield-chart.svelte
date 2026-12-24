@@ -99,11 +99,11 @@
 			stroke-width="1"
 		/>
 		<text
-			x={CHART.left - 8}
+			x={CHART.left - 6}
 			y={yPos(tick) + 3}
 			text-anchor="end"
-			class="fill-ty-silent tabular-nums"
-			font-size="10"
+			class="fill-ty-silent"
+			font-size="9"
 		>
 			{tick}
 		</text>
@@ -116,7 +116,7 @@
 				y={CHART.h - 8}
 				text-anchor="middle"
 				class="fill-ty-silent"
-				font-size="10"
+				font-size="9"
 			>
 				{slot.label}
 			</text>
@@ -195,16 +195,32 @@
 
 <div class="mt-text-2xs flex flex-wrap gap-grid-md text-xs text-ty-silent">
 	<span class="flex items-center gap-grid-2xs">
-		<!-- The dash is the second channel, so the swatch carries it too — as two
-		     segments rather than a raw gradient var(). -->
-		<span class="flex w-4 gap-grid-2xs">
-			<span class="h-0.5 w-1.5 bg-brand"></span>
-			<span class="h-0.5 w-1.5 bg-brand"></span>
-		</span>
+		<svg width="20" height="4" aria-hidden="true" class="shrink-0">
+			<line
+				x1="0"
+				y1="2"
+				x2="20"
+				y2="2"
+				stroke-width="2"
+				stroke-linecap="round"
+				stroke-dasharray={DASH.dashed}
+				class="stroke-brand"
+			/>
+		</svg>
 		{m.metric_completion_rate()}
 	</span>
 	<span class="flex items-center gap-grid-2xs">
-		<span class="h-0.5 w-4 rounded-lg bg-brand-counter"></span>
+		<svg width="20" height="4" aria-hidden="true" class="shrink-0">
+			<line
+				x1="0"
+				y1="2"
+				x2="20"
+				y2="2"
+				stroke-width="2"
+				stroke-linecap="round"
+				class="stroke-brand-counter"
+			/>
+		</svg>
 		{m.metric_yield_index()}
 	</span>
 </div>
