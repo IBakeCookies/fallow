@@ -29,9 +29,9 @@ import {
 	calculateDailyQuadrant,
 	calculateYieldIndex,
 } from '#lib/business/model/metric/calculation.ts';
+import { poolsOf } from '#lib/business/model/day-opening.ts';
 import type { EnergyParams } from '#lib/business/model/zenith-energy.ts';
 import {
-	DEFAULT_CAPACITY_POOLS,
 	DEFAULT_USER_CONSTANTS,
 	type CapacityPools,
 	type FitPosterior,
@@ -117,11 +117,7 @@ export function summarizeSession(
 	posterior?: FitPosterior,
 	energyParams?: EnergyParams,
 ): DaySummary {
-	const pools = {
-		cognitiveHours: session.cognitivePool ?? DEFAULT_CAPACITY_POOLS.cognitiveHours,
-		physicalHours: session.physicalPool ?? DEFAULT_CAPACITY_POOLS.physicalHours,
-	};
-
+	const pools = poolsOf(session);
 	const suggested = solveWithoutSwitchCost(session, pools, constants, posterior);
 
 	return {

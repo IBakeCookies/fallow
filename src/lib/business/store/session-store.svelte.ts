@@ -42,16 +42,11 @@ import {
 	toStoredTags,
 } from '#lib/business/model/tags.ts';
 import {
-	prefillBudgetFor,
-	collectBudgetHistory,
-	type BudgetHistory,
-} from '#lib/business/model/budget-memory.ts';
-import {
-	openConstraintsFor,
-	summarizeDeclaredConstraints,
-	type DeclaredConstraints,
-	type OpeningConstraints,
-} from '#lib/business/model/constraint-memory.ts';
+	openingFor,
+	rememberDays,
+	type DayMemory,
+	type DayOpening,
+} from '#lib/business/model/day-opening.ts';
 import { getEffectiveDifficulty, isPinned } from '#lib/business/model/metric/calculation.ts';
 import {
 	summarizeDeferDestination,
@@ -121,16 +116,11 @@ function toTaskDefinition(task: TaskDefinition): TaskDefinition {
 	};
 }
 
-/** What a day holds beside its tasks. */
-interface DayConstraints extends OpeningConstraints {
-	availableHours: number;
-}
-
 /** Whether a day a move created was given nothing since. By the sources and not the
  *  values: a carried one moves with the day it follows. */
 const isAsCreated = (
 	day: Pick<DailySession, 'availableHours' | 'switchCostSource' | 'poolsSource'>,
-	created: DayConstraints,
+	created: DayOpening,
 ) =>
 	day.availableHours === created.availableHours &&
 	day.switchCostSource !== undefined &&
@@ -178,8 +168,7 @@ export class SessionStore {
 	// showing nothing until the next keystroke.
 	// eslint-disable-next-line svelte/prefer-svelte-reactivity -- read-only lookup, replaced not mutated
 	#titleRatings = $state(new Map<string, TitleRating>());
-	#budgetHistory = $state<BudgetHistory>(collectBudgetHistory([]));
-	#declaredConstraints = $state.raw<DeclaredConstraints>(summarizeDeclaredConstraints([]));
+	#memory = $state.raw<DayMemory>(rememberDays([]));
 	#tagVocabulary = $state<string[]>([]);
 
 	// Session writes, counted per date. A reading held about a day OTHER than the
@@ -264,14 +253,16 @@ export class SessionStore {
 	// rather than assigned at load, so every later day answers from the one held
 	// fold. A past day gets nothing: a day the user did not plan has no budget, and
 	// filling one in would be a claim about their history.
-	#prefilledHours = $derived(
-		this.#isViewingPast ? 0 : prefillBudgetFor(this.#budgetHistory, this.#selectedDate),
-	);
+	#prefilledHours = $derived(this.#openingOf(this.#selectedDate, null).availableHours);
 
 	// What an untouched switch cost or pool field shows (business/AGENTS.md).
-	#opening = $derived(
-		openConstraintsFor(this.#storedDay, this.#declaredConstraints, this.#isViewingPast),
-	);
+	#opening = $derived(this.#openingOf(this.#selectedDate, this.#storedDay));
+
+	/** What `date` opens on, given the record it has: the one call every such answer goes
+	 *  through, for the day on screen and for the one a move writes to. */
+	#openingOf(date: string, stored: DailySession | null) {
+		return openingFor(this.#memory, date, stored, date < this.#today);
+	}
 
 	// Where a defer sends: the one definition, read by the move, by the preview and
 	// by the freshness key the preview is held under (AGENTS.md R3).
@@ -337,8 +328,7 @@ export class SessionStore {
 
 		this.#autoSave = createDebouncedWrite(
 			async (session) => {
-				const budgetsBefore = this.#budgetHistory;
-				const declaredBefore = this.#declaredConstraints;
+				const memoryBefore = this.#memory;
 				const storedBefore = this.#storedDay;
 
 				// Before the write and not after it: `#declare` compares against the
@@ -349,18 +339,14 @@ export class SessionStore {
 				// Here for the same reason: a value the day has saved is its own from now on.
 				if (session.date === this.#loadedDate) this.#storedDay = session;
 
-				const declaredHere = this.#declaredConstraints;
+				const memoryHere = this.#memory;
 
 				try {
 					await this.#persistSession(session);
 				} catch (error) {
 					// Not saved after all, and kept it would outrank the record the day is
-					// read from next. Unless something later has been heard meanwhile: both
-					// prefills are heard together, so one of them tells.
-					if (this.#declaredConstraints === declaredHere) {
-						this.#declaredConstraints = declaredBefore;
-						this.#budgetHistory = budgetsBefore;
-					}
+					// read from next. Unless something later has been heard meanwhile.
+					if (this.#memory === memoryHere) this.#memory = memoryBefore;
 
 					if (this.#storedDay === session) this.#storedDay = storedBefore;
 
@@ -648,14 +634,6 @@ export class SessionStore {
 	 */
 	async #readDestination(date: string) {
 		const session = await this.#readSession(date);
-		// `#opening` and `#declaredPools`, for the day at the other end: what it opens
-		// on, and what this write may record for it.
-		const opening = openConstraintsFor(session, this.#declaredConstraints, date < this.#today);
-
-		const declaredPools: Partial<CapacityPools> =
-			session && session.cognitivePool === undefined && session.physicalPool === undefined
-				? {}
-				: opening.pools;
 
 		return {
 			// Stored at all? A move into a day that is not creates it, and that day's
@@ -666,9 +644,7 @@ export class SessionStore {
 			// records the hours it will open on — the rule the auto-save payload
 			// follows. A 0 here would make the destination a STORED day at 0, which
 			// no prefill may speak for (ROADMAP item 16).
-			availableHours: session?.availableHours ?? prefillBudgetFor(this.#budgetHistory, date),
-			...opening,
-			declaredPools,
+			...this.#openingOf(date, session),
 		};
 	}
 
@@ -725,26 +701,20 @@ export class SessionStore {
 		return readHistoryPrefills(this.#today)
 			.then((prefills) => {
 				this.#titleRatings = prefills.titleRatings;
-				this.#budgetHistory = prefills.budgets;
-				this.#declaredConstraints = prefills.constraints;
+				this.#memory = prefills.days;
 				this.#tagVocabulary = prefills.tags;
 			})
 			.catch((e) => logError('Failed to load history prefills', e));
 	}
 
-	// Both prefills are boot reads, and a day created or followed opens on them, so an
+	// The memory is a boot read, and a day created or followed opens on it, so an
 	// answer older than a day saved or read since would be shown there. Bounded at
 	// today as the boot read is. Untracked: a flush runs this inside the day effect.
 	#updatePrefillsFrom(session: DailySession) {
 		untrack(() => {
 			if (session.date > this.#today) return;
 
-			this.#budgetHistory = collectBudgetHistory([session], this.#budgetHistory);
-
-			this.#declaredConstraints = summarizeDeclaredConstraints(
-				[session],
-				this.#declaredConstraints,
-			);
+			this.#memory = rememberDays([session], this.#memory);
 		});
 	}
 
@@ -902,11 +872,11 @@ export class SessionStore {
 	}
 	/** The hours that day opens on while it has no record. */
 	get deferDestinationHours() {
-		return prefillBudgetFor(this.#budgetHistory, this.#deferDestinationDate);
+		return this.#openingOf(this.#deferDestinationDate, null).availableHours;
 	}
 	/** The switch cost and pools it opens on where it set none, stored or not. */
 	get deferDestinationConstraints() {
-		const { switchCost, pools } = this.#declaredConstraints;
+		const { switchCost, pools } = this.#openingOf(this.#deferDestinationDate, null);
 
 		return {
 			switchCost,
@@ -990,18 +960,12 @@ export class SessionStore {
 		this.#switchCost = this.#declare(v, this.#opening.switchCost, SWITCH_COST_MAX_HOURS);
 	}
 
-	/** The pools a write records: none for a stored day that never declared them,
-	 *  because `constraint-memory.ts` reads the latest day carrying both fields as
-	 *  the standing declaration, and the constants written here would outrank the
-	 *  user's own older one. A day the write CREATES records what it opens on, the
-	 *  rule its hours follow. */
+	/** The pools a write records: the user's own, or untouched what the day's opening
+	 *  allows. A day the write CREATES records what it opens on, the rule its hours
+	 *  follow. */
 	get #declaredPools(): Partial<CapacityPools> {
-		const isStoredWithout =
-			this.#storedDay !== null &&
-			this.#storedDay.cognitivePool === undefined &&
-			this.#storedDay.physicalPool === undefined;
-
-		if (isStoredWithout && this.#cognitivePool === null && this.#physicalPool === null) return {};
+		if (this.#cognitivePool === null && this.#physicalPool === null)
+			return this.#opening.declaredPools;
 
 		return {
 			cognitiveHours: this.cognitivePool,
@@ -1288,7 +1252,7 @@ export class SessionStore {
 		date: string,
 		tomorrow: string,
 		copyIds: number[],
-		written: DayConstraints & { exists: boolean },
+		written: DayOpening & { exists: boolean },
 		restoreSource?: (tasks: Task[]) => Task[],
 	) {
 		// The moves' own two refusals: the example day reads and writes no storage.
@@ -1350,8 +1314,8 @@ export class SessionStore {
 	// deletes the record.
 	async #rewriteDay(
 		date: string,
-		fold: (tasks: Task[], day: DayConstraints) => Task[] | null,
-	): Promise<DayConstraints & { exists: boolean; tasks: Task[] }> {
+		fold: (tasks: Task[], day: DayOpening) => Task[] | null,
+	): Promise<DayOpening & { exists: boolean; tasks: Task[] }> {
 		const day = await this.#readDestination(date);
 		const tasks = fold(day.tasks, day);
 

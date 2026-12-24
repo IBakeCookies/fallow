@@ -8,7 +8,7 @@ nature-alternation heuristic, and ϕ stays one plane for all tasks. Do not
 re-open those here.
 
 Phases are priority order. Item numbers and finding ids are stable and cited
-from elsewhere (`constraint-memory.ts` cites item 32, the suite cites M44), so
+from elsewhere (`day-opening.ts` cites item 32, the suite cites M44), so
 they are
 never reused; phase numbers are not cited and were re-cut on 2026-08-04 when
 items 11–23 were added. Update this file when an item ships or is rejected.
@@ -1576,20 +1576,17 @@ The defects, strongest first.
   [energy-plan-store.svelte.spec.ts](src/lib/business/store/energy-plan-store.svelte.spec.ts).
 - ~~**M148 — French prints "0 jours".**~~ Fixed 2026-12-24 with M142,
   [analytics-stats.e2e.ts](e2e/analytics-stats.e2e.ts).
+- **M149 — in-app links to a localized home go through a redirect — raised
+  2026-12-24, reproduced on a build.** `localizeHref(resolve(''))` answers `/de/`,
+  which 308s to `/de`: the nav, the layout, Analytics, the Calendar and the error
+  page. The router hides it, so only a plain load of the link pays. M134 fixed the
+  addresses the page declares, not its links.
 
 The deepenings, strongest first. A15 is the review's top pick and A16 the cheap
 runner-up.
 
-- **A15 — what a day opens on is answered per caller — raised 2026-12-23.**
-  `#readDestination` spells again, for tomorrow, what `#prefilledHours` and
-  `#declaredPools` answer for the day on screen, and the pools a stored day without
-  any ran with are written at three sites in three modules.
-  S12, S14, S15, S17, S19 and S21 were fixed in this cluster.
-  Direction: deepen `budget-memory.ts` and `constraint-memory.ts` into one module
-  that answers for any day, the store keeping the `null` its dirty test reads and
-  the weekday median staying distinct from the last-declared rule. Not the split
-  [model/AGENTS.md](src/lib/business/model/AGENTS.md) refuses while it exports no
-  more than the five names the two export today; past that, drop it.
+- ~~**A15 — what a day opens on is answered per caller.**~~ Fixed 2026-12-24,
+  [day-opening.test.ts](src/lib/business/model/day-opening.test.ts).
 - ~~**A16 — the page holds the log history's open editor.**~~ Fixed 2026-12-23,
   [log-history-list.svelte.spec.ts](src/lib/presentation/component/log-history-list.svelte.spec.ts).
 - ~~**A17 — the ⚡, 🪫 and ☕ logs spell one lifecycle three times.**~~ Fixed

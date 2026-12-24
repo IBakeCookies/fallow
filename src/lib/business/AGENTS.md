@@ -238,8 +238,8 @@ and `#rewriteTagInHistory` (the rename and the delete). Each erases every field 
 and `#persistSession` cannot catch that: it takes the payload already built. A field that reached
 only some of the writers once reset a past day's value when a task was ticked off there
 ([the-plan-that-had-no-clock.md](../../../docs/features/the-plan-that-had-no-clock.md)). A new field
-lands in the auto-save builder, in `#readDestination`, in `#rewriteDay`'s literal and, unless it is a
-task's, in `isAsCreated`, or a carry's undo deletes a tomorrow that only declared it. That read
+lands in the auto-save builder, in `openingFor`'s answer, in `#rewriteDay`'s literal and, unless it is a
+task's, in `isAsCreated`, or a carry's undo deletes a tomorrow that only declared it. That answer
 takes a stored day's OWN values, but for a constraint it only carried: a fallback added there for
 one stamps a value onto a day that never chose it. The two "keeps every stored field of…" specs (`session-store.svelte.spec.ts`) pin
 `#rewriteDay` and not that comparison: their `Required<DailySession>` fixture will not compile
@@ -503,7 +503,7 @@ different efforts for one task. The public getter's shape is
 ### An unseen day's budget is prefilled, and that is not the Lab's `|| 8`
 
 ROADMAP item 16. A day with no stored session shows the median budget of its own
-weekday (`model/budget-memory.ts`), which the removal above does **not**
+weekday (`model/day-opening.ts`), which the removal above does **not**
 forbid: that fallback invented a window the main page did not have, while this
 is the user's own recorded hours and the two screens still read one value.
 
@@ -513,7 +513,7 @@ without a second read. It is **not persisted until the day is saved for a reason
 of its own**: `#availableHours` is `number | null`, `null` is the untouched
 state, and the autosave's dirty test reads that raw field — a prefill in the
 dirty test writes a phantom session for every future day the user merely looks
-at, which the boot fold (`budget-memory.ts`) then reads as hours nobody declared. The two writes that _are_ saves for a
+at, which the boot fold (`day-opening.ts`) then reads as hours nobody declared. The two writes that _are_ saves for a
 reason of their own — the autosave payload and `moveTaskToTomorrow`'s
 destination — record the effective hours, so "unset" is `null` in exactly one
 place. And it is **0 on a past day**, which no prefill may back-fill: an
@@ -529,7 +529,7 @@ Awaiting is safe only because the read catches its own failure (above): the day
 must not wait on a history read that can take it down.
 
 The **switch cost and the capacity pools carry over the same way** (ROADMAP item
-32, `model/constraint-memory.ts`), with three differences that are the whole of
+32, the same module), with three differences that are the whole of
 that item. It is **last declared, not a weekday median** — hours are
 weekday-shaped, a switch cost and a capacity are properties of the person, and
 the calendar says nothing about those. Each field answers from **its own latest
@@ -538,8 +538,8 @@ carried, **the day that set it, as last saved** (`switchCostSource`, `poolsSourc
 reads as set there). The value ranks as that save and follows a later one until its day is past, so what
 today sets wins over a tomorrow created first ("lets today outrank a tomorrow created by…"),
 and a tab that last read an older one loses to the record. A day that set its own, or is
-past, **keeps its own** (`openConstraintsFor`): absent pools are the constants
-it ran with (`metric/history.ts`, `session-history.ts`), and carrying today's in would
+past, **keeps its own** (`openingFor`): absent pools are the constants
+it ran with (`poolsOf`), and carrying today's in would
 re-score a day already worked — item 18 depends on that. That absence is kept as absence,
 in memory (`#storedDay`) and through every write, a defer's destination too: the constants
 written there would outrank the user's own, older declaration and pin untouched future days
@@ -610,7 +610,7 @@ while stale; the carry hands its own destination write in, or the window before 
 
 The destination record is also **read** for a preview — the card's day-level
 "what tomorrow already holds" line (ROADMAP item 21) — and both go through
-`#readDestination`, which owns the fallbacks a day with no record opens on (R3:
+`#readDestination`, whose fallbacks are `openingFor`'s (`model/day-opening.ts`; R3:
 the line would otherwise print hours the write does not use). The preview refuses
 on the move's own guards and answers `null` on a failed read — `#readHistoryPrefills`'
 policy: the advice it sits under is priced on today and still correct.
