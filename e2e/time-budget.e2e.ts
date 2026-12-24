@@ -46,6 +46,23 @@ test('setting the time budget feeds the plan', async ({ page }) => {
 	await expect(page.getByText(/8h budget/)).toBeVisible();
 });
 
+/* The field reports every digit and bounds the number when it is left, and a closed tab
+   never leaves it. The save and the read each bound it, so the reload cannot say which
+   half held: session-store.svelte.spec.ts pins the first and persisted.test.ts the second. */
+test('hours past the end of the day are not what the day keeps', async ({ page }) => {
+	await page.goto('/');
+	await addTask(page, 'Deep work');
+	await setBudget(page, 8);
+
+	await budgetField(page).fill('30');
+	await expect(budgetField(page)).toBeFocused();
+	await page.waitForTimeout(AUTOSAVE_MS);
+	await page.reload();
+	await openTimeBudget(page, /h budget/);
+
+	await expect(budgetField(page)).toHaveValue('24');
+});
+
 /* The budget has a slider so the day can be explored by dragging it. The whole
    plan is one `$derived`, so each step re-solves it — which is the thing only an
    e2e can see: the store and the allocator have to be in the loop, and the drag

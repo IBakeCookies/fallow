@@ -47,7 +47,7 @@ import {
 	calculateTimeScarcity,
 	type SuggestedTask,
 } from '#lib/business/model/metric/calculation.ts';
-import { BUDGET_BOUNDS } from '#lib/presentation/utils/budget-bounds.ts';
+import { BUDGET_BOUNDS } from '#lib/business/utils/budget-bounds.ts';
 import type { Task } from '#lib/data/type/index.ts';
 
 /** Seeded so a quoted number can be reproduced, not just re-rolled. */

@@ -547,11 +547,10 @@ to 4/6.
 The fitted-pool offer under each field (`DailyPlanStore.fittedPools`) is a declaration
 through the pool setter, never a prefill — nothing moves until the user presses it.
 A **blur is not a declaration**, and that rule is one method for all four fields:
-`#declare(value, prefilled)` returns `null` while the field still says what it was
-already showing. `NumberInput` reports on blur whether or not the value moved, so
-without it a tab through the panel stores the day — the phantom session the `null`
-above exists to prevent, reached by a touch instead of by a look. It governs the
-hours field too, which is where the hole was open before the other three existed.
+`#declare` holds the value in the field's range, since `NumberInput` reports every digit,
+and returns `null` while it says what it was already showing. The field also reports on
+blur whether or not the value moved, so without the `null` a tab through the panel stores
+the day — the phantom session above, reached by a touch instead of by a look.
 There is **no past-day rule** here either. A past day is correctable
 ([the-day-you-could-not-correct.md](../../../docs/features/the-day-you-could-not-correct.md)),
 and `#declare` compares against each field's own prefill — 0 for the hours of a

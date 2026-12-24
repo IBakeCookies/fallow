@@ -1,6 +1,6 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
-	import { expect, fn } from 'storybook/test';
+	import { expect, fireEvent, fn } from 'storybook/test';
 	import NumberInput from './number-input.svelte';
 
 	const { Story } = defineMeta({
@@ -22,6 +22,11 @@
 	// The component is controlled (value + onchange), so the story owns the value
 	let hours = $state(6);
 	let minutes = $state(0);
+	let bounded = $state(6);
+	let moved = $state(6);
+	let record = $state.raw({
+		hours: 4,
+	});
 </script>
 
 <Story name="Hours">
@@ -81,6 +86,104 @@
 		await expect(args.onchange).toHaveBeenLastCalledWith(24);
 	}}
 />
+
+<Story
+	name="An owner that bounds"
+	play={async ({ canvas, userEvent }) => {
+		// The stores hold only what is in range, so the value stops moving while the user
+		// types on: the field keeps their digits, and still lets go of them when left
+		const field = canvas.getByRole('spinbutton', {
+			name: 'Available hours',
+		});
+
+		await userEvent.clear(field);
+		await userEvent.type(field, '240');
+		await expect(field).toHaveValue(240);
+
+		await userEvent.tab();
+		await expect(field).toHaveValue(24);
+	}}
+>
+	{#snippet template(args)}
+		<div class="max-w-48">
+			<NumberInput {...args} value={bounded} onchange={(next) => (bounded = Math.min(next, 24))} />
+		</div>
+	{/snippet}
+</Story>
+
+<Story
+	name="An owner moved from elsewhere"
+	play={async ({ canvas, userEvent }) => {
+		// Another tab can move the number under a field still holding what was typed: the
+		// field follows it, or leaving it would write the old digits over the new number
+		const field = canvas.getByRole('spinbutton', {
+			name: 'Available hours',
+		});
+
+		const move = canvas.getByRole('button', {
+			name: 'Move',
+		});
+
+		await userEvent.clear(field);
+		await userEvent.type(field, '7');
+		await fireEvent.click(move);
+		await expect(field).toHaveValue(10);
+
+		// And under one already left, as the budget slider does
+		await userEvent.clear(field);
+		await userEvent.type(field, '7');
+		await userEvent.tab();
+		await fireEvent.click(move);
+		await expect(field).toHaveValue(10);
+	}}
+>
+	{#snippet template(args)}
+		<div class="max-w-48">
+			<NumberInput {...args} value={moved} onchange={(next) => (moved = next)} />
+			<button onclick={() => (moved = 10)}>Move</button>
+		</div>
+	{/snippet}
+</Story>
+
+<Story
+	name="An owner saved mid-typing"
+	play={async ({ canvas, userEvent }) => {
+		// An autosave replaces the day the number is read from, with the number unmoved:
+		// the emptied field stays empty, or the next digit joins the old ones
+		const field = canvas.getByRole('spinbutton', {
+			name: 'Available hours',
+		});
+
+		await userEvent.clear(field);
+
+		await fireEvent.click(
+			canvas.getByRole('button', {
+				name: 'Save',
+			}),
+		);
+
+		await expect(field).toHaveValue(null);
+	}}
+>
+	{#snippet template(args)}
+		<div class="max-w-48">
+			<NumberInput
+				{...args}
+				value={record.hours}
+				onchange={(hours) =>
+					(record = {
+						hours,
+					})}
+			/>
+			<button
+				onclick={() =>
+					(record = {
+						...record,
+					})}>Save</button
+			>
+		</div>
+	{/snippet}
+</Story>
 
 <Story
 	name="At minimum"

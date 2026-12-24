@@ -492,9 +492,9 @@ not merge the two lists back together.
 ### The budget levers carry unrounded hours
 
 Rounding `budget − planSlack` to quarter-hours trimmed past the hours the plan
-actually spends, so the trim stopped even being feasible. The card has no Apply
-for `set-budget`, so there is nothing to align the hours to — the descriptor
-rounds the **label**, never the lever. The trim is **feasible, not free**:
+actually spends, so the trim stopped even being feasible. The card applies the
+lever's exact hours, so the descriptor rounds the **label** and never the lever.
+The trim is **feasible, not free**:
 `allocate` is path-dependent on `budgetBlocks`, so on a pool-bound day the
 re-solve can land up to a measured **−0.9%** below the plan it trimmed
 (`scripts/plan-advice.probe.ts`). Do not clamp that to 0 — it is a plan the

@@ -1,6 +1,6 @@
 // One source for every control over `session.availableHours`: the day bar's field
-// and slider, and the Energy Lab's window-hours row. The store's setter neither
-// clamps nor validates, so these bounds are the only thing below the UI.
+// and slider, and the Energy Lab's window-hours row; and for the store and the
+// validator, which hold a day inside `min` and `max`.
 // `step` is what a control MOVES by — the steppers' click and the slider's drag —
 // and never what a budget must be: off-quarter budgets are typed here and applied
 // from plan advice, which keeps them exact. No control may sanitize the value to

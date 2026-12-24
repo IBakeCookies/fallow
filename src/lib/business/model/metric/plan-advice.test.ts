@@ -140,6 +140,21 @@ describe('suggestPlanAdjustments', () => {
 		expect(advice.planValue).toBe(0);
 	});
 
+	// The hours field ends at 24, so a longer day is an offer no press can keep.
+	it('offers no budget past the end of the day', () => {
+		const advice = suggestPlanAdjustments(
+			input(GRIND, {
+				availableHours: 23.5,
+				pools: {
+					cognitiveHours: 16,
+					physicalHours: 16,
+				},
+			}),
+		);
+
+		expect(Math.max(...budgetLevers(advice))).toBeLessThanOrEqual(24);
+	});
+
 	it('evaluates one candidate per active task plus the budget levers', () => {
 		const advice = suggestPlanAdjustments(grindDay());
 
@@ -1424,8 +1439,7 @@ describe('suggestPlanAdjustments', () => {
 			);
 		});
 
-		// Reachable mid-typing, before the number input clamps on blur: billed as
-		// typed, the cost reserved negative hours and the card printed them.
+		// Billed as declared, the cost reserved negative hours and the card printed them.
 		it('reserves no hours under a negative switch cost', () => {
 			const advice = suggestPlanAdjustments(
 				input(GRIND, {
@@ -1436,8 +1450,8 @@ describe('suggestPlanAdjustments', () => {
 			expect(advice.switchCostPrice.reservedHours).toBe(0);
 		});
 
-		// The same mid-typing value, read as declared: priced as typed, the card printed
-		// "at -1h -30m a switch" over a bracket whose two arms solve one plan.
+		// Priced as declared, the card printed "at -1h -30m a switch" over a bracket whose
+		// two arms solve one plan.
 		it('prices a negative switch cost as the zero it bills', () => {
 			const priceAt = (switchCost: number) =>
 				suggestPlanAdjustments(

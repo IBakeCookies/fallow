@@ -29,6 +29,7 @@ import {
 	type SuggestedTask,
 } from '#lib/business/model/metric/calculation.ts';
 import { BLOCK_HOURS, importanceWeightOf, type CapacityPools } from '#lib/business/model/zenith.ts';
+import { BUDGET_BOUNDS } from '#lib/business/utils/budget-bounds.ts';
 import { clampSwitchCost } from '#lib/business/utils/switch-cost.ts';
 
 /** One honest change to today's inputs (pools and switch cost are not levers). */
@@ -387,6 +388,7 @@ function buildLevers(
 		.map((h) => Math.max(0, h))
 		.filter(
 			(h, index, all) =>
+				h <= BUDGET_BOUNDS.max &&
 				Math.abs(h - budget) >= MIN_HOUR_STEP &&
 				all.findIndex((other) => Math.abs(other - h) < MIN_HOUR_STEP) === index,
 		);
@@ -687,7 +689,7 @@ function attributeUnfunded(
 
 /**
  * Re-solve the day under each lever and report, per axis, the efficient menu
- * of adjustments. Costs one full solve per candidate — `activeTasks + 3` of
+ * of adjustments. Costs one full solve per candidate — up to `activeTasks + 3` of
  * them; over 40 seeded 12-task days the whole run reads ~75–80 ms median at 8 h
  * and ~1.4 s at the slider's 24 h (`plan-advice.probe.ts`) — so call it on
  * demand, never from a `$derived`.

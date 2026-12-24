@@ -661,8 +661,7 @@ describe('calculateBurnoutRisk (2026-07-20 v2: energy-model reservoir simulation
 		// the overhang while the gap blocks were only pushed when positive — the
 		// simulated day then ran longer than the declared budget with the whole
 		// difference counted as work (4 tasks, 10h budget, s = −30m: an 11.5h
-		// span), reading ~1–2 points high. Reachable mid-typing: the number input
-		// defers clamping to blur.
+		// span), reading ~1–2 points high.
 		const plan = [1, 2, 3, 4].map((id) =>
 			makeSuggested({
 				id,
@@ -868,8 +867,7 @@ describe('calculateScheduleIntegrity (2026-07-18 redefinition: overhead share)',
 		expect(calculateScheduleIntegrity(eight, 6, 0.25)).toBe(70);
 	});
 
-	// Reachable mid-typing, before the number input clamps on blur: billed as
-	// typed, the overhead went negative and the share read above 100.
+	// Billed as declared, the overhead went negative and the share read above 100.
 	it('treats a negative switch cost as no switching', () => {
 		const t = (id: number) =>
 			makeSuggested({
@@ -1393,8 +1391,7 @@ describe('calculateTimeScarcity', () => {
 		).toEqual([33, 42, 50, 58]);
 	});
 
-	// Reachable mid-typing, before the number input clamps on blur: billed as
-	// typed, the switch credited the budget and the day read less scarce.
+	// Billed as declared, the switch credited the budget and the day read less scarce.
 	it('treats a negative switch cost as no switching', () => {
 		expect(calculateTimeScarcity(withUnfunded, 2, -0.25)).toBe(
 			calculateTimeScarcity(withUnfunded, 2, 0),

@@ -1584,11 +1584,9 @@ The defects, strongest first.
 - ~~**S22 — a log delete that landed is reported as a lost save.**~~ Fixed
   2026-12-23,
   [energy-observation-store.svelte.spec.ts](src/lib/business/store/energy-observation-store.svelte.spec.ts).
-- **M146 — an out-of-range number reaches the stores while it is typed — raised
-  2026-12-23, traced.** `NumberInput` clamps on blur only. `setParam` checks
-  nothing, so a half-typed negative rate reaches the Lab's solve, and 30 h left
-  focused past the debounce is auto-saved and passes `sanitizeSession`, which has
-  no upper bound.
+- ~~**M146 — an out-of-range number reaches the stores while it is typed.**~~ Fixed
+  2026-12-24,
+  [session-store.svelte.spec.ts](src/lib/business/store/session-store.svelte.spec.ts).
 - **M147 — changing a draft's importance in the Lab drops its priced reading —
   raised 2026-12-23, traced.** `isSameDraft` compares `importance`, which the
   energy solve never reads, so the reading is withdrawn for a figure that could

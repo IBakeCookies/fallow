@@ -140,6 +140,35 @@ describe('SessionStore persistence', () => {
 		readAllFlowObservationsMock.mockReset().mockResolvedValue([]);
 	});
 
+	// The field reports every digit and bounds the number only once it is left, so a tab
+	// closed on it, or a midnight that takes it away, would keep what was half typed.
+	it.each([
+		['availableHours', 30, 24],
+		['availableHours', -3, 0],
+		['switchCost', 10, 1],
+		['cognitivePool', 160, 16],
+		['physicalPool', 160, 16],
+	] as const)('holds and saves %s, typed as %d, at %d', async (field, typed, held) => {
+		const { store } = await setup();
+		useFakeTimers();
+
+		store.availableHours = 8;
+		flushSync();
+		await vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS);
+		store[field] = typed;
+		flushSync();
+
+		expect(store[field]).toBe(held);
+
+		await vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS);
+
+		expect(updateSessionMock).toHaveBeenCalledTimes(2);
+
+		expect(updateSessionMock.mock.lastCall![0]).toMatchObject({
+			[field]: held,
+		});
+	});
+
 	it('debounces autosave: a burst of edits collapses to one put with the last value', async () => {
 		const { store } = await setup();
 		useFakeTimers();

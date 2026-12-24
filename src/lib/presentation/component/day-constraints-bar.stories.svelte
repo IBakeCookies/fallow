@@ -23,6 +23,10 @@
 	});
 </script>
 
+<script lang="ts">
+	let typedCost = $state(0.25);
+</script>
+
 <Story
 	name="Open"
 	play={async ({ canvas, userEvent }) => {
@@ -73,6 +77,27 @@
 		await expect(canvas.getByLabelText('Switch Cost (per task change)')).toHaveValue(20);
 	}}
 />
+
+<Story
+	name="A switch cost between two minutes"
+	play={async ({ canvas, userEvent }) => {
+		// The day holds the minute the field shows, or the next tab through the panel
+		// reports a number nobody typed
+		const field = canvas.getByLabelText('Switch Cost (per task change)');
+
+		await userEvent.clear(field);
+		await userEvent.type(field, '7.5');
+		await userEvent.tab();
+
+		await expect(field).toHaveValue(8);
+		await expect(canvas.getByRole('status')).toHaveTextContent(String(8 / 60));
+	}}
+>
+	{#snippet template(args)}
+		<DayConstraintsBar {...args} bind:switchCost={typedCost} />
+		<output>{typedCost}</output>
+	{/snippet}
+</Story>
 
 <Story
 	name="Off-quarter budget"
