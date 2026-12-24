@@ -15,12 +15,8 @@
 import type { WeekStart } from '#lib/business/utils/date.ts';
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
-import {
-	extractLocaleFromUrl,
-	getLocale,
-	localizeHref,
-	type Locale,
-} from '#lib/paraglide/runtime.js';
+import { extractLocaleFromUrl, getLocale, type Locale } from '#lib/paraglide/runtime.js';
+import { localizedHref } from '#lib/presentation/utils/localized-href.ts';
 
 /** The active locale as a reactive source (read `.value` in $derived/$effect). */
 export const activeLocale = {
@@ -34,7 +30,7 @@ export function switchLocale(locale: Locale) {
 	if (locale === activeLocale.value) return;
 
 	goto(
-		localizeHref(page.url.pathname + page.url.search, {
+		localizedHref(page.url.pathname + page.url.search, {
 			locale,
 		}),
 	);

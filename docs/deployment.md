@@ -85,7 +85,7 @@ their SEO tags point at themselves.
 The paraglide strategy is `['url', 'cookie', 'baseLocale']`; `en` stays
 unprefixed. Four consequences that are easy to get wrong:
 
-- Every internal `href` goes through `localizeHref`, and every comparison
+- Every internal `href` goes through `localizedHref`, and every comparison
   against a pathname goes through `deLocalizeUrl`. A raw `===` on
   `page.url.pathname` is wrong on every prefixed locale.
 - Adding a locale is four edits and no new component: the catalogue

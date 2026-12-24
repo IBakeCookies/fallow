@@ -1,6 +1,6 @@
 import type { DemoTaskTitles } from '#lib/business/demo-day.ts';
 import * as m from '#lib/paraglide/messages.js';
-import { localizeHref } from '#lib/paraglide/runtime.js';
+import { localizedHref } from '#lib/presentation/utils/localized-href.ts';
 
 /**
  * The example day's address, in one place: the `(app)` layout reads the param to
@@ -12,7 +12,7 @@ export const DEMO_SEARCH_PARAM = 'demo';
 
 /** Localized, so a reader on `/de/` stays there on the way into the example day. */
 export function getDemoHref(): string {
-	return localizeHref(`/?${DEMO_SEARCH_PARAM}`);
+	return localizedHref(`/?${DEMO_SEARCH_PARAM}`);
 }
 
 /** The fixture's six titles, in fixture order — the copy half of the demo day. */

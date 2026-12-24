@@ -27,6 +27,10 @@ const restrictedSyntax = [
 		selector: 'UnaryExpression[operator="!"] > UnaryExpression[operator="!"]',
 		message: 'Coerce with Boolean(x), never !!x.',
 	},
+	{
+		selector: 'ImportSpecifier[imported.name="localizeHref"]',
+		message: 'Link with localizedHref: localizeHref spells a localized home as a redirect.',
+	},
 ];
 
 const noRelativeImports = {

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import * as m from '#lib/paraglide/messages.js';
-	import { localizeHref } from '#lib/paraglide/runtime.js';
+	import { localizedHref } from '#lib/presentation/utils/localized-href.ts';
 	import { cn } from '#lib/presentation/utils/index.ts';
 
 	interface Props {
@@ -78,7 +78,7 @@
 			{:else}
 				{#if withHistoryLink}
 					<a
-						href={`${localizeHref(resolve('analytics'))}#log-history`}
+						href={`${localizedHref(resolve('analytics'))}#log-history`}
 						class="hint-underline text-ty-silent transition hover:text-ty-secondary"
 					>
 						{m.fit_logs_open_history()}

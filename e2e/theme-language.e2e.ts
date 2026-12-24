@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { addTask, AUTOSAVE_MS, logFlow } from './helpers.ts';
 
 test('theme switch applies the chosen theme to <html>', async ({ page }) => {
 	await page.goto('/');
@@ -110,6 +111,44 @@ test('every address a home page names for itself is served without a redirect', 
 		});
 
 		expect(response.status(), address).toBe(200);
+	}
+});
+
+/* The same rule for the links a reader follows, on each page that builds one of its own. */
+test('no in-app link on a German page goes through a redirect', async ({ page, request }) => {
+	const followed = new Set<string>();
+
+	const collect = async (address: string, own: string) => {
+		await page.goto(address);
+		await expect(page.locator(own).first()).toBeVisible();
+
+		const links = await page
+			.locator('a[href^="/"]')
+			.evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute('href') ?? ''));
+
+		links.forEach((link) => followed.add(link));
+	};
+
+	// Before anything is planned: the way into the example day is on the empty list alone.
+	await collect('/de', 'a[href*="?demo"]');
+	await collect('/de?demo', '[role="alert"] a');
+	await collect('/de/no-such-page', 'main a');
+
+	await page.goto('/');
+	await addTask(page, 'Deep work');
+	await page.waitForTimeout(AUTOSAVE_MS);
+	await logFlow(page, 90);
+	await expect(page.getByText('⚡ 90m').first()).toBeVisible();
+
+	await collect('/de/calendar', 'a[href*="?date="]');
+	await collect('/de/analytics', 'a[href*="?date="]');
+
+	for (const link of followed) {
+		const response = await request.get(link, {
+			maxRedirects: 0,
+		});
+
+		expect.soft(response.status(), link).toBe(link.includes('no-such-page') ? 404 : 200);
 	}
 });
 

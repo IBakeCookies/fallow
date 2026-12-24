@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { localizeHref } from '#lib/paraglide/runtime.js';
+	import { localizedHref } from '#lib/presentation/utils/localized-href.ts';
 	import * as m from '#lib/paraglide/messages.js';
 
 	const notFound = $derived(page.status === 404);
@@ -28,7 +28,7 @@
 				</button>
 			{/if}
 			<a
-				href={localizeHref(resolve(''))}
+				href={localizedHref(resolve(''))}
 				class="rounded-xl border bg-surface-card px-box-sm py-box-2xs text-sm backdrop-blur transition-colors hover:bg-surface-hover hover:text-ty-primary"
 			>
 				{m.error_home()}
