@@ -180,16 +180,6 @@
 		session.isLoading || observations.isLoading || analytics.isLoading,
 	);
 
-	const formatResetLabel = (kind: string, count: number) =>
-		count === 1
-			? m.ana_logs_reset_count_one({
-					kind,
-				})
-			: m.ana_logs_reset_count_other({
-					kind,
-					count,
-				});
-
 	// Both stores hold the tag: the write is the session store's, and the loaded
 	// year is refreshed only once it lands.
 	async function renameTag(from: string, to: string) {
@@ -335,16 +325,14 @@
 			<StatTile
 				label={m.ana_current_streak()}
 				value={analytics.streak}
-				suffix={analytics.streak === 1 ? m.ana_day_one() : m.ana_day_other()}
+				suffix={m.ana_day({
+					count: analytics.streak,
+				})}
 				track={buildMetricTrack(analytics.streak, analytics.longestStreak)}
 			>
-				{#snippet note()}{analytics.longestStreak === 1
-						? m.ana_streak_longest_one({
-								days: analytics.longestStreak,
-							})
-						: m.ana_streak_longest_other({
-								days: analytics.longestStreak,
-							})}{/snippet}
+				{#snippet note()}{m.ana_streak_longest({
+						count: analytics.longestStreak,
+					})}{/snippet}
 			</StatTile>
 
 			<StatTile
@@ -556,7 +544,10 @@
 		/>
 		<div class="mt-text-lg grid gap-text-2xs border-t border-line-soft pt-box-sm">
 			<FitLogSummary
-				label={formatResetLabel(m.ana_logs_kind_flow(), session.flowObservations.length)}
+				label={m.ana_logs_reset_count({
+					kind: m.ana_logs_kind_flow(),
+					count: session.flowObservations.length,
+				})}
 				count={session.flowObservations.length}
 				confirmLabel={m.budget_reset_confirm({
 					count: session.flowObservations.length,
@@ -567,7 +558,10 @@
 				onreset={() => session.resetFlowLogs()}
 			/>
 			<FitLogSummary
-				label={formatResetLabel(m.ana_logs_kind_drain(), observations.drainObservations.length)}
+				label={m.ana_logs_reset_count({
+					kind: m.ana_logs_kind_drain(),
+					count: observations.drainObservations.length,
+				})}
 				count={observations.drainObservations.length}
 				confirmLabel={m.energy_reset_drain_confirm({
 					count: observations.drainObservations.length,
@@ -578,7 +572,10 @@
 				onreset={() => observations.resetDrainLogs()}
 			/>
 			<FitLogSummary
-				label={formatResetLabel(m.ana_logs_kind_rest(), observations.restObservations.length)}
+				label={m.ana_logs_reset_count({
+					kind: m.ana_logs_kind_rest(),
+					count: observations.restObservations.length,
+				})}
 				count={observations.restObservations.length}
 				confirmLabel={m.energy_reset_rest_confirm({
 					count: observations.restObservations.length,

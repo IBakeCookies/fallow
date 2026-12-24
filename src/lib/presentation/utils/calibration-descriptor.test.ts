@@ -457,6 +457,51 @@ describe('calibrationRows', () => {
 		expect(rows[4].evidence).toBe('0 days · today counts from tomorrow');
 	});
 
+	it('counts one rating and one day in the singular', () => {
+		const once: CalibrationSnapshot = {
+			...unfitted,
+			energy: {
+				...unfitted.energy,
+				recovery: {
+					...unfitted.energy.recovery,
+					usedCount: 1,
+				},
+				cognitiveDrain: {
+					...unfitted.energy.cognitiveDrain,
+					usedCount: 1,
+				},
+			},
+			stopping: {
+				...unfitted.stopping,
+				usedCount: 1,
+			},
+		};
+
+		const rows = calibrationRows(once, 'en-US', NONE_PENDING);
+
+		expect(rows[1].evidence).toBe('1 rating');
+		expect(rows[2].evidence).toBe('1 day');
+		expect(rows[4].evidence).toBe('1 day');
+
+		const pending = calibrationRows(
+			{
+				...once,
+				stopping: {
+					...once.stopping,
+					todayPending: true,
+				},
+			},
+			'en-US',
+			{
+				...NONE_PENDING,
+				rest: 2,
+			},
+		);
+
+		expect(pending[1].evidence).toBe('1 rating · 2 ☕ logged today, counted from tomorrow');
+		expect(pending[4].evidence).toBe('1 day · today counts from tomorrow');
+	});
+
 	// A pin: with nothing deferred the four evidence cells are the strings the card
 	// already prints, so the clause cannot leak onto a row that has nothing to say.
 	it('leaves a row with nothing deferred printing the evidence it prints today', () => {
