@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import type { Task } from '#lib/data/type/index.ts';
+import { toEnergyTask, toPooledInputs } from '#lib/business/model/metric/calculation.ts';
 import { auditPlanAdherence, type PlanAuditDay } from '#lib/business/model/plan-audit.ts';
 import {
 	calculatePooledAllocations,
@@ -10,40 +12,26 @@ import {
 	DEFAULT_ENERGY_PARAMS,
 	optimizeSchedule,
 	type EnergyParams,
-	type EnergyTaskInput,
 } from '#lib/business/model/zenith-energy.ts';
 
 /**
- * The 2026-07-14 probe day (boxing / guitar / reading), as in the suite: the
- * demands the three integer sliders reach at the difficulties this day is
- * stated in. Nothing here is quoted — the assertions below compare a plan
- * against itself.
+ * The 2026-07-14 probe day (boxing / guitar / reading), as in the suite. Nothing here is
+ * quoted — the assertions below compare a plan against itself.
  */
-const tasks: EnergyTaskInput[] = [
-	{
-		id: 1,
-		title: 'boxing',
-		difficulty: 10,
-		enjoyment: 10,
-		cognitiveDemand: 0.2,
-		physicalDemand: 1,
-	},
-	{
-		id: 2,
-		title: 'guitar',
-		difficulty: 6,
-		enjoyment: 9,
-		cognitiveDemand: 0.6,
-		physicalDemand: 0,
-	},
-	{
-		id: 3,
-		title: 'reading',
-		difficulty: 4,
-		enjoyment: 7,
-		cognitiveDemand: 0.4,
-		physicalDemand: 0,
-	},
+const stored = (id: number, title: string, ratings: [number, number, number]): Task => ({
+	id,
+	title,
+	physicalDifficulty: ratings[0],
+	mentalDifficulty: ratings[1],
+	enjoyment: ratings[2],
+	createdAt: '2026-07-14',
+	completed: false,
+});
+
+const tasks: Task[] = [
+	stored(1, 'boxing', [10, 2, 10]),
+	stored(2, 'guitar', [0, 6, 9]),
+	stored(3, 'reading', [0, 4, 7]),
 ];
 
 const day = (workedHours: { taskId: number; hours: number }[]): PlanAuditDay => ({
@@ -57,13 +45,7 @@ const day = (workedHours: { taskId: number; hours: number }[]): PlanAuditDay => 
 describe('auditPlanAdherence', () => {
 	it('a day worked exactly as the classic plan scores classic overlap 1', () => {
 		const plan = calculatePooledAllocations(
-			tasks.map((t) => ({
-				title: t.title,
-				difficulty: t.difficulty,
-				enjoyment: t.enjoyment,
-				cognitiveWeight: t.cognitiveDemand,
-				physicalWeight: t.physicalDemand,
-			})),
+			toPooledInputs(tasks),
 			8,
 			DEFAULT_CAPACITY_POOLS,
 			DEFAULT_USER_CONSTANTS,
@@ -84,7 +66,7 @@ describe('auditPlanAdherence', () => {
 	});
 
 	it('a day worked exactly as the energy plan scores energy overlap 1', () => {
-		const plan = optimizeSchedule(tasks, 8, DEFAULT_ENERGY_PARAMS);
+		const plan = optimizeSchedule(tasks.map(toEnergyTask), 8, DEFAULT_ENERGY_PARAMS);
 		const byTask = new Map<number, number>();
 
 		for (const b of plan.blocks) {

@@ -400,20 +400,14 @@ function toStopObservations(days: FinishedDay[]): StopObservation[] {
  * A day with no snapshot carries no `fit` and falls back to the live one: days
  * before the snapshot store existed, and days the user never opened analytics on.
  */
-function toPlanAuditDays(
-	days: FinishedDay[],
-	stops: StopObservation[],
-	fitByDate: Map<string, FitSnapshot>,
-): PlanAuditDay[] {
-	// A PlanAuditDay is a StopObservation plus that day's classic-planner inputs,
-	// so it extends the rows the stopping fit already built rather than mapping
-	// every day's tasks through toEnergyTask a second time.
-	return stops.map((stop, index) => {
-		const { session } = days[index];
+function toPlanAuditDays(days: FinishedDay[], fitByDate: Map<string, FitSnapshot>): PlanAuditDay[] {
+	return days.map(({ session, workedHours }) => {
 		const snapshot = fitByDate.get(session.date);
 
 		return {
-			...stop,
+			tasks: session.tasks,
+			windowHours: session.availableHours,
+			workedHours,
 			switchCost: session.switchCost,
 			pools: {
 				cognitiveHours: session.cognitivePool ?? DEFAULT_CAPACITY_POOLS.cognitiveHours,
@@ -701,7 +695,7 @@ export async function readModelReport(today: string, auditDayCap: number): Promi
 		drain,
 		rest,
 		audit: auditPlanAdherence(
-			toPlanAuditDays(days, stops, fitByDate).slice(-auditDayCap),
+			toPlanAuditDays(days, fitByDate).slice(-auditDayCap),
 			calibration.energy.params,
 			fit.constants,
 			fit.posterior,

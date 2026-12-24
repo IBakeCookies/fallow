@@ -17,10 +17,11 @@
  * this audit asks only "which tasks got the day".
  */
 
+import type { Task } from '#lib/data/type/index.ts';
+import { toEnergyTask, toPooledInputs } from '#lib/business/model/metric/calculation.ts';
 import {
 	calculatePooledAllocations,
 	DEFAULT_USER_CONSTANTS,
-	importanceWeightOf,
 	type CapacityPools,
 	type FitPosterior,
 	type UserConstants,
@@ -29,7 +30,6 @@ import {
 	optimizeSchedule,
 	workedHoursByTask,
 	type EnergyParams,
-	type EnergyTaskInput,
 } from '#lib/business/model/zenith-energy.ts';
 
 /** The calibration one day was planned under — a recorded fit snapshot. */
@@ -44,7 +44,7 @@ export interface PlanAuditFit {
 
 /** One finished day: the stored session's plan inputs plus the logged hours. */
 export interface PlanAuditDay {
-	tasks: EnergyTaskInput[];
+	tasks: Task[];
 	/** The day's declared window (availableHours) */
 	windowHours: number;
 	/** Observed worked hours per task, from the 🪫 drain logs */
@@ -146,23 +146,15 @@ export function auditPlanAdherence(
 
 		if (tasks.length === 0 || windowHours <= 0) continue;
 
-		const hoursByTask = workedHoursByTask(tasks, day.workedHours);
+		const energyTasks = tasks.map(toEnergyTask);
+		const hoursByTask = workedHoursByTask(energyTasks, day.workedHours);
 
 		if (hoursByTask.size === 0) continue;
 
 		const actual = tasks.map((t) => hoursByTask.get(t.id) ?? 0);
 
 		const classicAllocations = calculatePooledAllocations(
-			tasks.map((t) => ({
-				title: t.title,
-				difficulty: t.difficulty,
-				enjoyment: t.enjoyment,
-				cognitiveWeight: t.cognitiveDemand,
-				physicalWeight: t.physicalDemand,
-				// The classic plan the user saw was weighted, so the overlap has to score
-				// against that one. The energy branch below stays unweighted (MATH.md §0).
-				importanceWeight: importanceWeightOf(t.importance),
-			})),
+			toPooledInputs(tasks),
 			windowHours,
 			day.pools,
 			fit.constants,
@@ -171,7 +163,7 @@ export function auditPlanAdherence(
 		);
 
 		const classic = classicAllocations.map((a) => a.allocatedHours);
-		const energyPlan = optimizeSchedule(tasks, windowHours, fit.params, fit.constants);
+		const energyPlan = optimizeSchedule(energyTasks, windowHours, fit.params, fit.constants);
 		const energyByTask = new Map<number, number>();
 
 		for (const block of energyPlan.blocks) {

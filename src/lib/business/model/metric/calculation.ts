@@ -118,7 +118,6 @@ export function toEnergyTask(task: Task): EnergyTaskInput {
 		enjoyment: task.enjoyment,
 		cognitiveDemand: task.mentalDifficulty / 10,
 		physicalDemand: task.physicalDifficulty / 10,
-		importance: task.importance,
 	};
 }
 
