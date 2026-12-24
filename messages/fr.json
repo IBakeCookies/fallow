@@ -55,7 +55,16 @@
 	"theme_resume_animations": "Reprendre les animations",
 	"header_tagline": "Répartit ton budget de temps quotidien pour que chaque minute supplémentaire aille à la tâche où elle compte le plus — en tenant compte de la montée en flow, des coûts de changement de contexte et de tes capacités cognitive et physique, et sans jamais pousser une tâche au-delà de son point de rendements décroissants.",
 	"header_load": "Charger",
-	"header_yesterday": "Hier ({count} tâches)",
+	"header_yesterday": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Hier ({count} tâche)",
+				"countPlural=*": "Hier ({count} tâches)"
+			}
+		}
+	],
 	"header_from_date": "Charger depuis un jour",
 	"header_no_tasks_on_date": "Aucune tâche ce jour-là",
 	"header_saved_routines": "Routines enregistrées",
@@ -150,7 +159,16 @@
 	"budget_model_tooltip": "Les constantes d'état de flow du modèle (c₁, c₂, c₃) sont un ajustement ridge par moindres carrés de tes temps jusqu'au flow mesurés, ancré sur les valeurs par défaut.",
 	"budget_delete_log_aria": "Supprimer cette mesure de flow",
 	"budget_delete_log_title": "Retirer ce point de mesure — le modèle se réajuste sans lui",
-	"budget_reset_confirm": "Supprimer les {count} mesures et revenir aux valeurs par défaut ?",
+	"budget_reset_confirm": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Supprimer {count} mesure et revenir aux valeurs par défaut ?",
+				"countPlural=*": "Supprimer les {count} mesures et revenir aux valeurs par défaut ?"
+			}
+		}
+	],
 	"budget_reset_title": "Supprime toutes les mesures de flow — les constantes sont toujours déduites des mesures (jamais stockées), le modèle revient donc aux valeurs par défaut",
 	"day_timeline_title": "La journée",
 	"day_timeline_empty": "Rien n'est financé aujourd'hui",
@@ -171,8 +189,16 @@
 	"model_status_pending": "{count} ⚡ notées aujourd'hui — elles recalent ton modèle à partir de demain, le plan d'aujourd'hui tient donc",
 	"model_status_pending_one": "1 ⚡ notée aujourd'hui — elle recale ton modèle à partir de demain, le plan d'aujourd'hui tient donc",
 	"flow_calibration": "Calibration du flow",
-	"flow_calibration_logs": "mesures de temps jusqu'au flow",
-	"flow_calibration_logs_one": "mesure de temps jusqu'au flow",
+	"flow_calibration_logs": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "mesure de temps jusqu'au flow",
+				"countPlural=*": "mesures de temps jusqu'au flow"
+			}
+		}
+	],
 	"banner_future_title": "Planification à l'avance :",
 	"banner_future_body": "les tâches et le budget définis ici sont enregistrés au {date} — ouvre ce jour-là pour dérouler le plan.",
 	"banner_past_title": "Tu consultes un jour passé :",
@@ -379,10 +405,26 @@
 	"ana_rate_note": "pondéré par la priorité, par jour actif",
 	"ana_active_days": "Jours actifs",
 	"ana_current_streak": "Série en cours",
-	"ana_day_one": "jour",
-	"ana_day_other": "jours",
-	"ana_streak_longest_one": "record : {days} jour",
-	"ana_streak_longest_other": "record : {days} jours",
+	"ana_day": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "jour",
+				"countPlural=*": "jours"
+			}
+		}
+	],
+	"ana_streak_longest": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "record : {count} jour",
+				"countPlural=*": "record : {count} jours"
+			}
+		}
+	],
 	"ana_logged_hours": "Heures consignées",
 	"ana_logged_hours_note": "sur {hours} h planifiées",
 	"ana_rest_hours": "Heures de repos",
@@ -438,10 +480,53 @@
 	"ana_model_note_flow_further": "ajustement {value} plus éloigné que le défaut sur {count} mesures prédites",
 	"ana_model_note_rating_closer": "ajustement {value} points plus proche que le défaut sur {count} évaluations prédites",
 	"ana_model_note_rating_further": "ajustement {value} points plus éloigné que le défaut sur {count} évaluations prédites",
-	"ana_model_note_ratings": "{count} évaluations",
-	"ana_model_note_recovery_pending": "{count} évaluations · {pending} ☕ notées aujourd'hui, comptées à partir de demain",
-	"ana_model_note_days": "{count} jours",
-	"ana_model_note_days_pending": "{count} jours · aujourd'hui compte à partir de demain",
+	"ana_model_note_ratings": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} évaluation",
+				"countPlural=*": "{count} évaluations"
+			}
+		}
+	],
+	"ana_model_note_recovery_pending": [
+		{
+			"declarations": [
+				"input count",
+				"input pending",
+				"local countPlural = count: plural",
+				"local pendingPlural = pending: plural"
+			],
+			"selectors": ["countPlural", "pendingPlural"],
+			"match": {
+				"countPlural=one, pendingPlural=one": "{count} évaluation · {pending} ☕ notée aujourd'hui, comptée à partir de demain",
+				"countPlural=one, pendingPlural=*": "{count} évaluation · {pending} ☕ notées aujourd'hui, comptées à partir de demain",
+				"countPlural=*, pendingPlural=one": "{count} évaluations · {pending} ☕ notée aujourd'hui, comptée à partir de demain",
+				"countPlural=*, pendingPlural=*": "{count} évaluations · {pending} ☕ notées aujourd'hui, comptées à partir de demain"
+			}
+		}
+	],
+	"ana_model_note_days": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} jour",
+				"countPlural=*": "{count} jours"
+			}
+		}
+	],
+	"ana_model_note_days_pending": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} jour · aujourd'hui compte à partir de demain",
+				"countPlural=*": "{count} jours · aujourd'hui compte à partir de demain"
+			}
+		}
+	],
 	"ana_model_trend_aria": "{label} sur les {count} derniers jours enregistrés : de {from} à {to}",
 	"ana_drain_rank": "Le plus épuisant par heure",
 	"ana_drain_rank_hint": "Quelle tâche vide un réservoir le plus vite par heure travaillée, mesuré au regard de la difficulté que tu lui as toi-même attribuée — ainsi apparaît la tâche qui coûte plus que ne le disent ses curseurs. Ne lit que la première évaluation 🪫 du jour pour une session qui, selon le modèle, vide au moins un dixième de ce réservoir, et il lui en faut plusieurs sur la même tâche avant de classer.",
@@ -474,8 +559,16 @@
 	"ana_logs_kind_drain": "Évaluation de session",
 	"ana_logs_kind_rest": "Pause",
 	"ana_logs_reset_flow": "Supprimer tous les relevés",
-	"ana_logs_reset_count_one": "{kind} · 1 relevé",
-	"ana_logs_reset_count_other": "{kind} · {count} relevés",
+	"ana_logs_reset_count": [
+		{
+			"declarations": ["input kind", "input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{kind} · {count} relevé",
+				"countPlural=*": "{kind} · {count} relevés"
+			}
+		}
+	],
 	"fit_logs_open_history": "Dans tes mesures →",
 	"ana_logs_delete_aria": "Supprimer {kind} du {date}",
 	"ana_logs_remove_toast": "Mesure écartée.",
@@ -585,8 +678,16 @@
 	"drain_status_personalized_one": "Taux d'épuisement personnalisés à partir d'1 évaluation (🪫) — ancrés sur les valeurs par défaut, ils s'affinent à mesure que tu évalues",
 	"drain_status_no_signal": "Tes {count} évaluations n'ont rien donné à lire à l'ajustement (une évaluation demande une session qui, selon le modèle, vide au moins un dixième d'un réservoir) — taux d'épuisement par défaut utilisés",
 	"drain_status_no_signal_one": "Ta 1 évaluation n'a rien donné à lire à l'ajustement (une évaluation demande une session qui, selon le modèle, vide au moins un dixième d'un réservoir) — taux d'épuisement par défaut utilisés",
-	"drain_calibration_logs": "évaluations d'épuisement",
-	"drain_calibration_logs_one": "évaluation d'épuisement",
+	"drain_calibration_logs": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "évaluation d'épuisement",
+				"countPlural=*": "évaluations d'épuisement"
+			}
+		}
+	],
 	"energy_edit_drain_log_aria": "Corriger cette évaluation d'épuisement",
 	"energy_edit_drain_log_title": "Rouvre cette session dans l'éditeur — chaque évaluation correspond à une session, corrige-la donc ici plutôt que d'en noter une nouvelle",
 	"energy_delete_drain_log_aria": "Supprimer cette évaluation d'épuisement",

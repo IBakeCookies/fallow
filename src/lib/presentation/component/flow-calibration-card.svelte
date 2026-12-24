@@ -56,7 +56,9 @@
 	<div class="mt-text-sm flex items-baseline gap-text-xs">
 		<span class="text-2xl leading-none font-medium tabular-nums text-ty-primary">{logCount}</span>
 		<span class="text-xs text-ty-silent">
-			{logCount === 1 ? m.flow_calibration_logs_one() : m.flow_calibration_logs()}
+			{m.flow_calibration_logs({
+				count: logCount,
+			})}
 		</span>
 	</div>
 

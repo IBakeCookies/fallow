@@ -114,6 +114,37 @@
 />
 
 <Story
+	name="Yesterday held one task"
+	args={{
+		yesterdaySession: {
+			...yesterdaySession,
+			tasks: [task(1, 'boxing')],
+		},
+	}}
+	play={async ({ canvas, canvasElement, userEvent }) => {
+		const body = within(canvasElement.ownerDocument.body);
+
+		const load = canvas.getByRole('button', {
+			name: 'Load',
+		});
+
+		await whenClickable(load);
+		await userEvent.click(load);
+
+		await waitFor(() =>
+			expect(
+				body.getByRole('menuitem', {
+					name: 'Yesterday (1 task)',
+				}),
+			).toBeVisible(),
+		);
+
+		await userEvent.keyboard('{Escape}');
+		await waitFor(() => expect(body.queryByRole('menu')).not.toBeInTheDocument());
+	}}
+/>
+
+<Story
 	name="Today with routines and yesterday"
 	args={{
 		yesterdaySession,

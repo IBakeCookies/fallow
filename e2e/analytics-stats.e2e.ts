@@ -32,6 +32,36 @@ test('empty profile shows the empty state, not a stuck spinner', async ({ page }
 	await expect(page.getByText('No measurements logged in this range.')).toBeVisible();
 });
 
+/* French takes the singular for 0, and a range nobody finished anything in is where
+   every one of these counts starts. */
+test('a count of nothing reads in the French singular', async ({ page }) => {
+	await seedDay(page, 0, ['write the calibration section']);
+	await page.goto('/fr/analytics');
+
+	const streak = page
+		.locator('div', {
+			hasText: /^Série en cours/,
+		})
+		.last();
+
+	await expect(streak).toContainText(/0\s+jour\s+record : 0 jour\s*$/);
+
+	await expect(
+		page.getByText("mesure de temps jusqu'au flow", {
+			exact: true,
+		}),
+	).toBeVisible();
+
+	await expect(
+		page.getByText("évaluation d'épuisement", {
+			exact: true,
+		}),
+	).toBeVisible();
+
+	// The three reset rows under the log list, which stand there with nothing logged.
+	await expect(page.getByText(/ · 0 relevé$/)).toHaveCount(3);
+});
+
 test('stats and chart come off the stored days', async ({ page }) => {
 	await seedDay(page, 0, ['write the calibration section', 'inbox sweep']);
 

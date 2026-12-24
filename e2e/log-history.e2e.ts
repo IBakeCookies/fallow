@@ -107,6 +107,8 @@ test('the log card resets one kind and leaves the others', async ({ page }) => {
 		})
 		.click();
 
+	await expect(page.getByText('Delete 1 log and revert to defaults?')).toBeVisible();
+
 	await page
 		.getByRole('button', {
 			name: 'Reset',

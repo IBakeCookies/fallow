@@ -55,7 +55,16 @@
 	"theme_resume_animations": "Resume animations",
 	"header_tagline": "Splits your daily time budget so each extra minute goes to the task where it counts most — accounting for flow ramp-up, context-switch costs, and your cognitive and physical capacity, and never pushing a task past its point of diminishing returns.",
 	"header_load": "Load",
-	"header_yesterday": "Yesterday ({count} tasks)",
+	"header_yesterday": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Yesterday ({count} task)",
+				"countPlural=*": "Yesterday ({count} tasks)"
+			}
+		}
+	],
 	"header_from_date": "Load from a day",
 	"header_no_tasks_on_date": "No tasks on that day",
 	"header_saved_routines": "Saved Routines",
@@ -150,7 +159,16 @@
 	"budget_model_tooltip": "The model's flow-state constants (c₁, c₂, c₃) are a ridge least-squares fit of your measured time-to-flow data, anchored to the defaults.",
 	"budget_delete_log_aria": "Delete this flow log",
 	"budget_delete_log_title": "Remove this data point — the model refits without it",
-	"budget_reset_confirm": "Delete all {count} logs and revert to defaults?",
+	"budget_reset_confirm": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Delete {count} log and revert to defaults?",
+				"countPlural=*": "Delete all {count} logs and revert to defaults?"
+			}
+		}
+	],
 	"budget_reset_title": "Delete all flow logs — the constants are always derived from the logs (never stored), so the model reverts to the defaults",
 	"day_timeline_title": "The day",
 	"day_timeline_empty": "Nothing is funded today",
@@ -171,8 +189,16 @@
 	"model_status_pending": "{count} ⚡ logged today — they re-time your model from tomorrow, so today's plan holds",
 	"model_status_pending_one": "1 ⚡ logged today — it re-times your model from tomorrow, so today's plan holds",
 	"flow_calibration": "Flow Calibration",
-	"flow_calibration_logs": "time-to-flow logs",
-	"flow_calibration_logs_one": "time-to-flow log",
+	"flow_calibration_logs": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "time-to-flow log",
+				"countPlural=*": "time-to-flow logs"
+			}
+		}
+	],
 	"banner_future_title": "Planning ahead:",
 	"banner_future_body": "tasks and budget you set here are saved to {date} — open it on that day to work the plan.",
 	"banner_past_title": "Viewing a past day:",
@@ -379,10 +405,26 @@
 	"ana_rate_note": "priority-weighted, per active day",
 	"ana_active_days": "Active days",
 	"ana_current_streak": "Current streak",
-	"ana_day_one": "day",
-	"ana_day_other": "days",
-	"ana_streak_longest_one": "longest {days} day",
-	"ana_streak_longest_other": "longest {days} days",
+	"ana_day": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "day",
+				"countPlural=*": "days"
+			}
+		}
+	],
+	"ana_streak_longest": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "longest {count} day",
+				"countPlural=*": "longest {count} days"
+			}
+		}
+	],
 	"ana_logged_hours": "Logged hours",
 	"ana_logged_hours_note": "of {hours} h planned",
 	"ana_rest_hours": "Rest hours",
@@ -438,10 +480,46 @@
 	"ana_model_note_flow_further": "fit {value} further than default over {count} predicted logs",
 	"ana_model_note_rating_closer": "fit {value} points closer than default over {count} predicted ratings",
 	"ana_model_note_rating_further": "fit {value} points further than default over {count} predicted ratings",
-	"ana_model_note_ratings": "{count} ratings",
-	"ana_model_note_recovery_pending": "{count} ratings · {pending} ☕ logged today, counted from tomorrow",
-	"ana_model_note_days": "{count} days",
-	"ana_model_note_days_pending": "{count} days · today counts from tomorrow",
+	"ana_model_note_ratings": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} rating",
+				"countPlural=*": "{count} ratings"
+			}
+		}
+	],
+	"ana_model_note_recovery_pending": [
+		{
+			"declarations": ["input count", "input pending", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} rating · {pending} ☕ logged today, counted from tomorrow",
+				"countPlural=*": "{count} ratings · {pending} ☕ logged today, counted from tomorrow"
+			}
+		}
+	],
+	"ana_model_note_days": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} day",
+				"countPlural=*": "{count} days"
+			}
+		}
+	],
+	"ana_model_note_days_pending": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} day · today counts from tomorrow",
+				"countPlural=*": "{count} days · today counts from tomorrow"
+			}
+		}
+	],
 	"ana_model_trend_aria": "{label} over the last {count} recorded days: {from} to {to}",
 	"ana_drain_rank": "Most draining per hour",
 	"ana_drain_rank_hint": "Which task empties a reservoir fastest per hour worked, measured against how hard you rated it — so a task that costs more than its sliders say is the one that shows. Reads only each day's first 🪫 rating of a session the model expects to drain a tenth of that reservoir, and needs a few of them on the same task before it will rank.",
@@ -474,8 +552,16 @@
 	"ana_logs_kind_drain": "Session rating",
 	"ana_logs_kind_rest": "Break",
 	"ana_logs_reset_flow": "Delete all logs",
-	"ana_logs_reset_count_one": "{kind} · 1 log",
-	"ana_logs_reset_count_other": "{kind} · {count} logs",
+	"ana_logs_reset_count": [
+		{
+			"declarations": ["input kind", "input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{kind} · {count} log",
+				"countPlural=*": "{kind} · {count} logs"
+			}
+		}
+	],
 	"fit_logs_open_history": "In your logs →",
 	"ana_logs_delete_aria": "Delete {kind} logged on {date}",
 	"ana_logs_remove_toast": "Measurement dropped.",
@@ -585,8 +671,16 @@
 	"drain_status_personalized_one": "Drain rates personalized from 1 rating (🪫) — anchored to the defaults, sharpens as you rate more",
 	"drain_status_no_signal": "Your {count} ratings gave the fit nothing to read (a rating needs a session the model expects to drain a tenth of a tank) — using the default drain rates",
 	"drain_status_no_signal_one": "Your 1 rating gave the fit nothing to read (a rating needs a session the model expects to drain a tenth of a tank) — using the default drain rates",
-	"drain_calibration_logs": "drain ratings",
-	"drain_calibration_logs_one": "drain rating",
+	"drain_calibration_logs": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "drain rating",
+				"countPlural=*": "drain ratings"
+			}
+		}
+	],
 	"energy_edit_drain_log_aria": "Correct this drain rating",
 	"energy_edit_drain_log_title": "Re-open this session in the editor — each rating is one session, so correct it here rather than logging it again",
 	"energy_delete_drain_log_aria": "Delete this drain rating",

@@ -1536,9 +1536,7 @@ The defects, strongest first.
   [energy-lab-store.svelte.spec.ts](src/lib/business/store/energy-lab-store.svelte.spec.ts).
 - ~~**M141 — `/calendar` and `/analytics` can open without the last edit.**~~
   Fixed 2026-12-23 as S20, [calendar.e2e.ts](e2e/calendar.e2e.ts).
-- **M142 — three counts have no singular — raised 2026-12-22, traced.**
-  `header_yesterday` prints "1 tasks", `ana_model_note_days` "1 days" and
-  `ana_model_note_ratings` "1 ratings".
+- ~~**M142 — three counts have no singular.**~~ Fixed 2026-12-24, [calibration-descriptor.test.ts](src/lib/presentation/utils/calibration-descriptor.test.ts).
 - ~~**M143 — doc and comment lines in 20 files were false.**~~ Closed 2026-12-22
   in the files themselves.
 
@@ -1581,9 +1579,7 @@ The defects, strongest first.
   raised 2026-12-23, traced.** `isSameDraft` compares `importance`, which the
   energy solve never reads, so the reading is withdrawn for a figure that could
   not have moved.
-- **M148 — French prints "0 jours" — raised 2026-12-23, traced.** The streak tile
-  picks the plural for every count but 1, and French takes the singular for 0. Not
-  M142, whose counts have no singular at all.
+- ~~**M148 — French prints "0 jours".**~~ Fixed 2026-12-24 with M142, [analytics-stats.e2e.ts](e2e/analytics-stats.e2e.ts).
 
 The deepenings, strongest first. A15 is the review's top pick and A16 the cheap
 runner-up.
