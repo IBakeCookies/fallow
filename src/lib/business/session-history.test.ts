@@ -446,6 +446,46 @@ describe('readModelReport', () => {
 		expect(report.audit.classicOverlap).toBeGreaterThanOrEqual(0);
 	});
 
+	/* The classic plan the user saw was weighted by importance and the energy plan never is
+	   (MATH.md §0), so the same worked hours score differently against the first alone. */
+	it('scores the classic plan a day’s importance weighted, and the energy plan without it', async () => {
+		const days = [
+			['2026-07-04', undefined],
+			['2026-07-05', 'high'],
+		] as const;
+
+		for (const [date, importance] of days) {
+			await $updateSession(
+				session(date, {
+					tasks: [
+						task(1),
+						task(2, {
+							mentalDifficulty: 6,
+							importance,
+						}),
+					],
+					availableHours: 2,
+				}),
+			);
+
+			await $createDrainObservation({
+				date,
+				taskId: 1,
+				taskTitle: 'task 1',
+				hours: 1,
+				cognitiveDemand: 0.8,
+				physicalDemand: 0.3,
+				mindDrain: 8,
+				bodyDrain: 4,
+			});
+		}
+
+		const [plain, weighted] = (await readModelReport('2026-07-06', 30)).audit.days.slice(-2);
+
+		expect(weighted.classicOverlap).toBeLessThan(plain.classicOverlap - 0.1);
+		expect(weighted.energyOverlap).toBe(plain.energyOverlap);
+	});
+
 	// Both model cards derive from the same records, and every read is a full
 	// store scan that grows with the user's whole history — so composing the two
 	// derivations independently (three drain scans, two of everything else) is a

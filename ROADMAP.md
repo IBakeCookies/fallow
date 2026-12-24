@@ -1598,8 +1598,6 @@ runner-up.
 - ~~**A18 — the two analytics line charts draw one plot twice.**~~ Fixed
   2026-12-24,
   [line-plot.svelte](src/lib/presentation/component/line-plot.svelte).
-- **A19 — the plan audit rebuilds the classic planner's inputs — raised
-  2026-12-23.** `plan-audit.ts` spells `toPooledInputs` again, from energy tasks
-  that carry `importance` only for it. Direction: the audit takes the stored tasks
-  and calls both conversions. Pin the weight first: no audit test mentions
-  importance.
+- ~~**A19 — the plan audit rebuilds the classic planner's inputs.**~~ Fixed
+  2026-12-24,
+  [session-history.test.ts](src/lib/business/session-history.test.ts).

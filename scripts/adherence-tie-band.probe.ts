@@ -51,7 +51,7 @@
  *   trustworthy in its first week and this width cannot fix that.
  *
  * REACHABILITY. Every figure above is quoted, so every day is one the app can
- * produce: tasks are built from 0-10 sliders through `toEnergyTask`, the window
+ * produce: tasks are built from 0-10 sliders, the window
  * sits on `BUDGET_BOUNDS`' 0.25 h step inside 0-24, pools on the 0.5 h step
  * inside 0-16, the switch cost on the 5-minute step inside 0-60, and every
  * logged duration is a whole number of minutes in 1-960 like the drain form's.
@@ -69,16 +69,14 @@
  */
 
 import { describe, it } from 'vitest';
-import type { Task } from '#lib/data/type/index.ts';
 import { auditPlanAdherence, type PlanAuditDay } from '#lib/business/model/plan-audit.ts';
 import {
 	calculatePooledAllocations,
 	DEFAULT_USER_CONSTANTS,
-	importanceWeightOf,
 	type CapacityPools,
 } from '#lib/business/model/zenith.ts';
 import { DEFAULT_ENERGY_PARAMS, optimizeSchedule } from '#lib/business/model/zenith-energy.ts';
-import { toEnergyTask } from '#lib/business/model/metric/calculation.ts';
+import { toEnergyTask, toPooledInputs } from '#lib/business/model/metric/calculation.ts';
 
 function mulberry32(seed: number): () => number {
 	let a = seed;
@@ -123,9 +121,9 @@ interface DayInputs {
 }
 
 /**
- * A day's plan inputs, every field one the app can store: sliders 0–10 through
- * `toEnergyTask`, a half-hour-lattice window, whole-hour pools, and a switch
- * cost off the settings screen's own minutes.
+ * A day's plan inputs, every field one the app can store: sliders 0–10, a
+ * half-hour-lattice window, whole-hour pools, and a switch cost off the settings
+ * screen's own minutes.
  */
 function planInputs(random: () => number, dayIndex: number): DayInputs {
 	const taskCount = randomInt(random, 2, 5);
@@ -135,7 +133,7 @@ function planInputs(random: () => number, dayIndex: number): DayInputs {
 			length: taskCount,
 		},
 		(_, i) => {
-			const task: Task = {
+			return {
 				id: dayIndex * 10 + i,
 				title: `t${i}`,
 				mentalDifficulty: randomInt(random, 0, 10),
@@ -145,8 +143,6 @@ function planInputs(random: () => number, dayIndex: number): DayInputs {
 				completed: false,
 				importance: (['low', 'normal', 'high'] as const)[randomInt(random, 0, 2)],
 			};
-
-			return toEnergyTask(task);
 		},
 	);
 
@@ -241,14 +237,7 @@ function followerDays(
 
 			if (planner === 'classic') {
 				const allocations = calculatePooledAllocations(
-					tasks.map((t) => ({
-						title: t.title,
-						difficulty: t.difficulty,
-						enjoyment: t.enjoyment,
-						cognitiveWeight: t.cognitiveDemand,
-						physicalWeight: t.physicalDemand,
-						importanceWeight: importanceWeightOf(t.importance),
-					})),
+					toPooledInputs(tasks),
 					windowHours,
 					inputs.pools,
 					DEFAULT_USER_CONSTANTS,
@@ -257,7 +246,7 @@ function followerDays(
 
 				allocations.forEach((allocation, i) => hours.set(tasks[i].id, allocation.allocatedHours));
 			} else {
-				const plan = optimizeSchedule(tasks, windowHours, DEFAULT_ENERGY_PARAMS);
+				const plan = optimizeSchedule(tasks.map(toEnergyTask), windowHours, DEFAULT_ENERGY_PARAMS);
 
 				for (const block of plan.blocks) {
 					if (block.taskId !== null) {

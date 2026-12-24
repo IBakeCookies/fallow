@@ -140,7 +140,7 @@ import {
 	toPhysicalDrainObservations,
 } from '#lib/business/model/energy-calibration.ts';
 import { auditPlanAdherence, type PlanAuditDay } from '#lib/business/model/plan-audit.ts';
-import { toEnergyTask, toPooledInputs } from '#lib/business/model/metric/calculation.ts';
+import { toPooledInputs } from '#lib/business/model/metric/calculation.ts';
 import {
 	BLOCK_HOURS,
 	calculatePooledAllocations,
@@ -249,7 +249,7 @@ function auditDays(fixture: Fixture, pools: CapacityPools): PlanAuditDay[] {
 		.filter((session) => worked.has(session.date))
 		.slice(-DAY_CAP)
 		.map((session) => ({
-			tasks: session.tasks.map(toEnergyTask),
+			tasks: session.tasks,
 			windowHours: session.availableHours,
 			switchCost: session.switchCost,
 			workedHours: worked.get(session.date)!,
