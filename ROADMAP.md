@@ -1595,12 +1595,9 @@ runner-up.
 - ~~**A17 — the ⚡, 🪫 and ☕ logs spell one lifecycle three times.**~~ Fixed
   2026-12-23,
   [session-store.svelte.spec.ts](src/lib/business/store/session-store.svelte.spec.ts).
-- **A18 — the two analytics line charts draw one plot twice — raised
-  2026-12-23.** `series-runs.ts` holds the runs and the dashes; the frame, grid,
-  paths, masks and legend are in both files and have drifted: type size, label
-  offset, a completion swatch that is not its line (STYLE.md), and per-slot
-  readings only the completion chart announces. Direction: one plot, each caller
-  passing its x positions in. Drop it if that takes a mode flag.
+- ~~**A18 — the two analytics line charts draw one plot twice.**~~ Fixed
+  2026-12-24,
+  [line-plot.svelte](src/lib/presentation/component/line-plot.svelte).
 - **A19 — the plan audit rebuilds the classic planner's inputs — raised
   2026-12-23.** `plan-audit.ts` spells `toPooledInputs` again, from energy tasks
   that carry `importance` only for it. Direction: the audit takes the stored tasks
