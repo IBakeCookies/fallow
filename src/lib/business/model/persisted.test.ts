@@ -261,6 +261,24 @@ describe('sanitizeSession', () => {
 		expect(session!.tasks).toHaveLength(1);
 	});
 
+	it('bounds a day at what its fields can hold', () => {
+		expect(
+			sanitizeSession({
+				date: '2026-07-01',
+				tasks: [],
+				availableHours: 30,
+				switchCost: 10,
+				cognitivePool: 160,
+				physicalPool: 160,
+			}),
+		).toMatchObject({
+			availableHours: 24,
+			switchCost: 1,
+			cognitivePool: 16,
+			physicalPool: 16,
+		});
+	});
+
 	it('drops a session whose date is not an ISO day — that field is its key', () => {
 		expect(
 			sanitizeSession({

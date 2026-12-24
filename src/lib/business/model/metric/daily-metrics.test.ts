@@ -120,8 +120,8 @@ describe('calculateDailyMetrics', () => {
 		expect(metrics.planSwitchHours).toBeCloseTo(overhead, 6);
 	});
 
-	// The constraints bar prints this figure, and a cost typed negative, before
-	// the number input clamps on blur, printed negative switching.
+	// The constraints bar prints this figure, and a negative cost printed negative
+	// switching.
 	it('bills no switch hours under a negative switch cost', () => {
 		const metrics = calculateDailyMetrics(
 			input(TASKS, {

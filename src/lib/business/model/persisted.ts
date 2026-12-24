@@ -41,7 +41,10 @@ import {
 } from '#lib/business/model/zenith.ts';
 import { DEFAULT_ENERGY_PARAMS, type EnergyParams } from '#lib/business/model/zenith-energy.ts';
 import { toStoredTags } from '#lib/business/model/tags.ts';
+import { BUDGET_BOUNDS } from '#lib/business/utils/budget-bounds.ts';
+import { CAPACITY_POOL_MAX_HOURS } from '#lib/business/utils/capacity-pool-bounds.ts';
 import { isISODate } from '#lib/business/utils/date.ts';
+import { SWITCH_COST_MAX_HOURS } from '#lib/business/utils/switch-cost.ts';
 
 /** The sliders' ranges (`task-form.svelte`): difficulties from 0, enjoyment from 1. */
 const DIFFICULTY_MIN = 0;
@@ -160,8 +163,11 @@ export function sanitizeSession(raw: unknown): DailySession | null {
 					.map((task) => sanitizeTask(task, date))
 					.filter((task): task is Task => task !== null)
 			: [],
-		availableHours: atLeastZero(source.availableHours, 0),
-		switchCost: atLeastZero(source.switchCost, DEFAULT_SWITCH_COST),
+		availableHours: clamped(source.availableHours, BUDGET_BOUNDS.min, BUDGET_BOUNDS.max),
+		switchCost: Math.min(
+			atLeastZero(source.switchCost, DEFAULT_SWITCH_COST),
+			SWITCH_COST_MAX_HOURS,
+		),
 		updatedAt: atLeastZero(source.updatedAt, 0),
 	};
 
@@ -171,9 +177,11 @@ export function sanitizeSession(raw: unknown): DailySession | null {
 	const cognitivePool = finite(source.cognitivePool);
 	const physicalPool = finite(source.physicalPool);
 
-	if (cognitivePool !== null) session.cognitivePool = Math.max(0, cognitivePool);
+	if (cognitivePool !== null)
+		session.cognitivePool = clamped(cognitivePool, 0, CAPACITY_POOL_MAX_HOURS);
 
-	if (physicalPool !== null) session.physicalPool = Math.max(0, physicalPool);
+	if (physicalPool !== null)
+		session.physicalPool = clamped(physicalPool, 0, CAPACITY_POOL_MAX_HOURS);
 
 	const switchCostSource = constraintSource(source.switchCostSource);
 	const poolsSource = constraintSource(source.poolsSource);

@@ -210,6 +210,28 @@ describe('EnergyLabStore', () => {
 		});
 	});
 
+	// A rate reaches the store digit by digit, and each one is solved: a negative rate
+	// drains a reservoir past full (MATH.md §8.5), so the field's own bound is too late.
+	it.each([
+		['alphaCog', -0.5, 0],
+		['recoveryRate', -0.5, 0],
+		['microRecoveryFraction', 1.5, 1],
+	] as const)('holds and saves %s, typed as %d, at %d', async (key, typed, held) => {
+		const store = await setup();
+		useFakeTimers();
+
+		store.setParam(key, typed);
+		flushSync();
+
+		expect(store.params[key]).toBe(held);
+
+		vi.advanceTimersByTime(AUTOSAVE_DEBOUNCE_MS);
+
+		expect(updateSettingMock.mock.calls[0][1]).toMatchObject({
+			[key]: held,
+		});
+	});
+
 	// The regression: /energy builds its own store, so leaving the page inside
 	// the debounce window used to drop the edit outright.
 	it('flushes the pending param write when the page is left', async () => {

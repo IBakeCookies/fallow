@@ -28,7 +28,7 @@
 	import BudgetCurveCard from '#lib/presentation/component/budget-curve-card.svelte';
 	import StopAdvisorCard from '#lib/presentation/component/stop-advisor-card.svelte';
 	import ParamRow from '#lib/presentation/component/param-row.svelte';
-	import { BUDGET_BOUNDS } from '#lib/presentation/utils/budget-bounds.ts';
+	import { BUDGET_BOUNDS } from '#lib/business/utils/budget-bounds.ts';
 	import CalibrationCard from '#lib/presentation/component/calibration-card.svelte';
 	import RestLogForm from '#lib/presentation/component/rest-log-form.svelte';
 	import FitLogSummary from '#lib/presentation/component/fit-log-summary.svelte';
@@ -537,7 +537,8 @@
 									label={m.energy_micro_recovery()}
 									hint={m.energy_micro_recovery_hint()}
 									value={Number((params.microRecoveryFraction * 100).toFixed(1))}
-									onchange={(v) => lab.setParam('microRecoveryFraction', v / 100)}
+									onchange={(v) =>
+										lab.setParam('microRecoveryFraction', Number(v.toFixed(1)) / 100)}
 									min={0}
 									max={30}
 									step={1}

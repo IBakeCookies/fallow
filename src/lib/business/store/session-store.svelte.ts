@@ -17,6 +17,9 @@ import * as sessionRepository from '#lib/data/repository/session-repository.ts';
 import * as routineRepository from '#lib/data/repository/routine-repository.ts';
 import * as flowObservationRepository from '#lib/data/repository/flow-observation-repository.ts';
 import { liveToday } from '#lib/business/state/today.svelte.ts';
+import { BUDGET_BOUNDS } from '#lib/business/utils/budget-bounds.ts';
+import { CAPACITY_POOL_MAX_HOURS } from '#lib/business/utils/capacity-pool-bounds.ts';
+import { SWITCH_COST_MAX_HOURS } from '#lib/business/utils/switch-cost.ts';
 import { addDays, AFTER_ANY_DATE, BEFORE_ANY_DATE, isISODate } from '#lib/business/utils/date.ts';
 import {
 	sanitizeFlowObservations,
@@ -965,22 +968,26 @@ export class SessionStore {
 	 * whether or not the value moved, so without this a tab through the panel
 	 * declares the day and stores it — the phantom session the prefill's `null`
 	 * exists to prevent (business/AGENTS.md).
+	 *
+	 * Bounded here because the field reports each digit and bounds only when left.
 	 */
-	#declare(value: number, prefilled: number): number | null {
-		return value === prefilled ? null : value;
+	#declare(value: number, prefilled: number, max: number): number | null {
+		const held = Math.min(Math.max(value, 0), max);
+
+		return held === prefilled ? null : held;
 	}
 
 	get availableHours() {
 		return this.#availableHours ?? this.#prefilledHours;
 	}
 	set availableHours(v: number) {
-		this.#availableHours = this.#declare(v, this.#prefilledHours);
+		this.#availableHours = this.#declare(v, this.#prefilledHours, BUDGET_BOUNDS.max);
 	}
 	get switchCost() {
 		return this.#switchCost ?? this.#opening.switchCost;
 	}
 	set switchCost(v: number) {
-		this.#switchCost = this.#declare(v, this.#opening.switchCost);
+		this.#switchCost = this.#declare(v, this.#opening.switchCost, SWITCH_COST_MAX_HOURS);
 	}
 
 	/** The pools a write records: none for a stored day that never declared them,
@@ -1006,13 +1013,21 @@ export class SessionStore {
 		return this.#cognitivePool ?? this.#opening.pools.cognitiveHours;
 	}
 	set cognitivePool(v: number) {
-		this.#cognitivePool = this.#declare(v, this.#opening.pools.cognitiveHours);
+		this.#cognitivePool = this.#declare(
+			v,
+			this.#opening.pools.cognitiveHours,
+			CAPACITY_POOL_MAX_HOURS,
+		);
 	}
 	get physicalPool() {
 		return this.#physicalPool ?? this.#opening.pools.physicalHours;
 	}
 	set physicalPool(v: number) {
-		this.#physicalPool = this.#declare(v, this.#opening.pools.physicalHours);
+		this.#physicalPool = this.#declare(
+			v,
+			this.#opening.pools.physicalHours,
+			CAPACITY_POOL_MAX_HOURS,
+		);
 	}
 
 	// ----- Task mutations -----

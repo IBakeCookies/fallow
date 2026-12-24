@@ -39,6 +39,12 @@
 
 	const autoId = $props.id();
 
+	// The user's own digits, until the owner's number moves or the field is left: an
+	// owner that bounds what it holds would otherwise rewrite them mid-typing. Compared by
+	// number, because a save can replace the record `value` is read from without moving it.
+	let typed = $state.raw<{ digits: string; held: number } | null>(null);
+	const shown = $derived(typed?.held === value ? typed.digits : value);
+
 	// Decimal places of the step, so 0.25-stepping never shows 0.35000000000000003
 	const stepDecimals = $derived((String(step).split('.')[1] ?? '').length);
 
@@ -60,6 +66,11 @@
 		const n = e.currentTarget.valueAsNumber;
 
 		if (Number.isFinite(n)) onchange(n);
+
+		typed = {
+			digits: e.currentTarget.value,
+			held: value,
+		};
 	}
 
 	function handleBlur(e: FocusEvent & { currentTarget: HTMLInputElement }) {
@@ -70,7 +81,10 @@
 		// one the user left until the removal is done. By then the owner may hold
 		// another day (midnight re-keys the bar), so a field that is gone says nothing.
 		queueMicrotask(() => {
-			if (field.isConnected) onchange(Number.isFinite(n) ? clamp(n) : (min ?? 0));
+			if (!field.isConnected) return;
+
+			onchange(Number.isFinite(n) ? clamp(n) : (min ?? 0));
+			typed = null;
 		});
 	}
 
@@ -103,7 +117,7 @@
 			{min}
 			{max}
 			{step}
-			{value}
+			value={shown}
 			oninput={handleInput}
 			onblur={handleBlur}
 			class="w-full border-0 bg-transparent py-1.5 pr-8 pl-1 text-center text-sm text-ty-primary outline-none focus:ring-0"

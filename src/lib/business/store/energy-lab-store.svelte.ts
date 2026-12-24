@@ -47,6 +47,13 @@ const PARAM_BOUNDS = {
 	terminalEnergyValue: [0, Infinity],
 } as const satisfies Partial<Record<keyof EnergyParams, readonly [number, number]>>;
 
+function clampParam(key: keyof EnergyParams, value: number): number {
+	const bounds: readonly [number, number] | undefined =
+		PARAM_BOUNDS[key as keyof typeof PARAM_BOUNDS];
+
+	return bounds ? Math.min(Math.max(value, bounds[0]), bounds[1]) : value;
+}
+
 /**
  * Persisted params are user-reachable JSON (edited by hand, or restored from
  * an older backup): accept only finite numbers for known keys and clamp them
@@ -64,10 +71,7 @@ export function sanitizeEnergyParams(raw: unknown): EnergyParams {
 
 			if (typeof value !== 'number' || !Number.isFinite(value)) continue;
 
-			const bounds: readonly [number, number] | undefined =
-				PARAM_BOUNDS[key as keyof typeof PARAM_BOUNDS];
-
-			params[key] = bounds ? Math.min(Math.max(value, bounds[0]), bounds[1]) : value;
+			params[key] = clampParam(key, value);
 		}
 	}
 
@@ -260,8 +264,9 @@ export class EnergyLabStore {
 	get params() {
 		return this.#params;
 	}
-	setParam<K extends keyof EnergyParams>(key: K, value: EnergyParams[K]) {
-		this.#params[key] = value;
+	/** Bounded here because the field reports each digit and bounds only when left. */
+	setParam(key: keyof EnergyParams, value: number) {
+		this.#params[key] = clampParam(key, value);
 	}
 	resetParams() {
 		this.#params = {

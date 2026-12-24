@@ -334,3 +334,41 @@ test('the Lab plans the task deployed on the main page', async ({ page }) => {
 		}),
 	).toBeVisible();
 });
+
+/* The row shows one decimal, so a finer number kept behind it would be rewritten by the
+   next tab through the panel. No reading on the page tells the two apart. */
+test('the Lab keeps the micro-recovery its row shows', async ({ page }) => {
+	await page.goto('/');
+	await addTask(page, 'Deep work');
+	await page.waitForTimeout(AUTOSAVE_MS);
+	await page.goto('/energy');
+
+	const row = page.getByRole('spinbutton', {
+		name: 'Micro-recovery',
+	});
+
+	await row.fill('5.26');
+	await row.blur();
+	await expect(row).toHaveValue('5.3');
+	await page.waitForTimeout(AUTOSAVE_MS);
+
+	const kept = await page.evaluate(
+		() =>
+			new Promise<number>((resolve, reject) => {
+				const request = indexedDB.open('zenith-db');
+				request.onerror = () => reject(request.error);
+
+				request.onsuccess = () => {
+					const params = request.result
+						.transaction('settings')
+						.objectStore('settings')
+						.get('energyParams');
+
+					params.onerror = () => reject(params.error);
+					params.onsuccess = () => resolve(params.result.value.microRecoveryFraction);
+				};
+			}),
+	);
+
+	expect(kept).toBeCloseTo(0.053, 6);
+});

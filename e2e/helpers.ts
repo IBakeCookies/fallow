@@ -140,7 +140,7 @@ export async function saveRoutine(page: Page, name: string) {
 export const budgetField = (page: Page) => page.getByLabel('Available Hours');
 
 /** Set the day's budget. Typing already commits per keystroke; the blur is what
- *  clamps it into range, so both halves stay. */
+ *  shows the number the day holds, so both halves stay. */
 export async function setBudget(page: Page, hours: number) {
 	await budgetField(page).fill(String(hours));
 	await budgetField(page).blur();
