@@ -54,9 +54,7 @@ export function completionChartPoints(input: CompletionChartInput): ChartPoint[]
 							month: 'short',
 						})
 					: '',
-				full: m.ana_week_of({
-					date: dayMonth(first, locale),
-				}),
+				full: nameOfWeek(week.start, locale),
 				value: week.average,
 				line: week.yieldAverage,
 				sub: activeDaysSub(week.dayCount),
@@ -78,16 +76,7 @@ export function completionChartPoints(input: CompletionChartInput): ChartPoint[]
 
 			return {
 				label: dayMonth(day, locale),
-				full:
-					date === today
-						? m.ana_today_label({
-								date: dayMonth(day, locale),
-							})
-						: day.toLocaleDateString(locale, {
-								weekday: 'short',
-								month: 'short',
-								day: 'numeric',
-							}),
+				full: nameOfDay(date, today, locale),
 				value: summary ? summary.completionRate : null,
 				line: summary?.yieldIndex ?? null,
 				sub: summary
@@ -101,6 +90,28 @@ export function completionChartPoints(input: CompletionChartInput): ChartPoint[]
 			};
 		},
 	);
+}
+
+/** A day's slot in full, as both analytics charts say it in a tooltip. */
+export function nameOfDay(date: string, today: string, locale: string): string {
+	const day = fromISO(date);
+
+	return date === today
+		? m.ana_today_label({
+				date: dayMonth(day, locale),
+			})
+		: day.toLocaleDateString(locale, {
+				weekday: 'short',
+				month: 'short',
+				day: 'numeric',
+			});
+}
+
+/** `nameOfDay` for a 7-day block, named by the day it starts on. */
+export function nameOfWeek(start: string, locale: string): string {
+	return m.ana_week_of({
+		date: dayMonth(fromISO(start), locale),
+	});
 }
 
 function dayMonth(day: Date, locale: string): string {

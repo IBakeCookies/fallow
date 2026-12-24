@@ -9,18 +9,21 @@
 	import type { TrendSeries } from '#lib/presentation/utils/metric-trend-series.ts';
 	import { runsOf } from '#lib/presentation/utils/series-runs.ts';
 	import { cn } from '#lib/presentation/utils/index.ts';
+	import * as m from '#lib/paraglide/messages.js';
 
 	interface Props {
 		/** One per slot; `''` on the slots the axis does not print. The slot count every
 		 *  series is drawn against — a value's index is the slot it belongs to. */
 		labels: string[];
+		/** Every slot in full, one per label: what its readings are said under. */
+		names: string[];
 		series: TrendSeries[];
 		/** Names the whole plot — an <svg role="img"> has no other accessible name */
 		ariaLabel: string;
 		class?: string;
 	}
 
-	let { labels, series, ariaLabel, class: className }: Props = $props();
+	let { labels, names, series, ariaLabel, class: className }: Props = $props();
 
 	const CHART = {
 		w: 800,
@@ -78,6 +81,25 @@
 	// page mounts every story of this file at once — and a shared mask id would have
 	// the second plot cut against the first one's lines (STYLE.md on `$props.id()`).
 	const maskId = $props.id();
+
+	const readings = $derived(
+		names.map((name, index) => {
+			const read = series.flatMap(({ label, values }) =>
+				values[index] == null ? [] : `${label} ${Math.round(values[index])}%`,
+			);
+
+			return `${name} — ${read.length > 0 ? read.join(' · ') : m.ana_no_data()}`;
+		}),
+	);
+
+	// Each slot is hovered up to halfway to its neighbours, the first and last to the edge.
+	const edgeAt = (index: number) => {
+		if (index === 0) return CHART.left;
+
+		if (index === labels.length) return CHART.left + innerW;
+
+		return (xPos(index - 1, labels.length) + xPos(index, labels.length)) / 2;
+	};
 
 	const ticks = $derived(
 		labels
@@ -175,7 +197,27 @@
 			{/each}
 		</g>
 	{/each}
+
+	{#each readings as reading, i (i)}
+		<rect
+			x={edgeAt(i)}
+			y={CHART.top}
+			width={edgeAt(i + 1) - edgeAt(i)}
+			height={innerH}
+			fill="transparent"
+		>
+			<title>{reading}</title>
+		</rect>
+	{/each}
 </svg>
+
+<!-- `role="img"` prunes the plot's own subtree, tooltips included, so the per-slot
+     readings are announced here or nowhere. -->
+<div class="sr-only">
+	{#each readings as reading, i (i)}
+		<p>{reading}</p>
+	{/each}
+</div>
 
 {#if series.length > 1}
 	<div class="mt-text-2xs flex flex-wrap gap-grid-md text-xs text-ty-silent">

@@ -154,6 +154,7 @@
 					weeklyTrend: analytics.weeklyMetricTrend,
 					rangeStart: analytics.rangeStart,
 					rangeDays: analytics.rangeDays,
+					today: analytics.today,
 					locale: getDateLocale(),
 				}),
 	);
@@ -402,6 +403,7 @@
 		{:else}
 			<MetricTrendChart
 				labels={trend.labels}
+				names={trend.names}
 				series={trend.series}
 				ariaLabel={m.ana_load_trend_aria({
 					range: RANGE_LABELS[analytics.range].label().toLowerCase(),

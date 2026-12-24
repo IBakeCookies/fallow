@@ -92,6 +92,14 @@
 		await expect(canvasElement.querySelectorAll('path.stroke-brand-counter')).toHaveLength(1);
 		await expect(canvasElement.querySelectorAll('circle.fill-brand-counter')).toHaveLength(2);
 
+		// The legend swatch is the line itself, so the key cannot show a dash the plot does not.
+		const swatches = [...canvasElement.querySelectorAll('span svg line')];
+
+		await expect(swatches.map((swatch) => swatch.getAttribute('stroke-dasharray'))).toEqual([
+			'10 5',
+			null,
+		]);
+
 		// Every slot is a full-height hover target, data or not
 		const slots = canvasElement.querySelectorAll('rect');
 		await expect(slots).toHaveLength(7);

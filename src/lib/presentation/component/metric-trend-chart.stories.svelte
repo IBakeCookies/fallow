@@ -23,6 +23,10 @@
 
 	const WEEK = ['Jul 25', 'Jul 26', 'Jul 27', 'Jul 28', 'Jul 29', 'Jul 30', 'Jul 31'];
 
+	const NAMES = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'].map(
+		(day, i) => `${day}, ${WEEK[i]}`,
+	);
+
 	const threeLines = (burnout: (number | null)[]): TrendSeries[] => [
 		line('Burnout Risk', burnout, 'danger'),
 		line('Cognitive Load', [40, 55, 62, 48, 51, 70, 66], 'mind', DASH.dotted),
@@ -35,6 +39,7 @@
 		tags: ['autodocs'],
 		args: {
 			labels: WEEK,
+			names: NAMES,
 			series: threeLines([12, 18, 25, 21, 30, 44, 38]),
 			ariaLabel: 'Burnout risk and load over the last 7 days',
 		},
@@ -68,8 +73,8 @@
 		await expect(styleOf('stroke-mind')).toBe(DASH.dotted);
 		await expect(styleOf('stroke-body')).toBe(DASH.dashed);
 
-		// Draw order is the legend's, which puts the SOLID line at the BOTTOM. A solid
-		// line in front hides whatever it crosses outright; the dotted and dashed ones
+		// The SOLID line is drawn first, at the BOTTOM, whatever the legend's order. One
+		// in front hides whatever it crosses outright; the dotted and dashed ones
 		// over it cut only where their own strokes land, so the reading underneath
 		// shows through the gaps. `completion-yield-chart` draws its dashed rate over
 		// its solid yield for the same reason.
@@ -141,6 +146,19 @@
 		await expect(dayLabels[3]).toHaveAttribute('text-anchor', 'middle');
 
 		await expect(canvas.getByText('Cognitive Load')).toBeInTheDocument();
+
+		// The plot is an image to a screen reader, so each slot's readings are said beside it,
+		// and a pointer finds the same words on the slot.
+		const reading = 'Sat, Jul 25 — Burnout Risk 12% · Cognitive Load 40% · Physical Load 10%';
+
+		await expect(
+			canvas.getByText(reading, {
+				selector: '.sr-only p',
+			}),
+		).toBeInTheDocument();
+
+		await expect(canvasElement.querySelectorAll('rect title')).toHaveLength(7);
+		await expect(canvasElement.querySelector('rect title')?.textContent).toBe(reading);
 	}}
 >
 	{#snippet template(args)}
@@ -183,6 +201,12 @@
 				length: 30,
 			},
 			(_, i) => (i % 5 === 0 ? `Jul ${i + 1}` : ''),
+		),
+		names: Array.from(
+			{
+				length: 30,
+			},
+			(_, i) => `Jul ${i + 1}`,
 		),
 		series: [
 			line(
@@ -235,6 +259,10 @@
 		await expect(canvasElement.querySelectorAll('path[stroke-width]')).toHaveLength(0);
 		await expect(canvasElement.querySelectorAll('circle')).toHaveLength(0);
 
+		await expect(canvasElement.querySelector('.sr-only p')?.textContent).toBe(
+			'Sat, Jul 25 — no data',
+		);
+
 		const ticks = [...canvasElement.querySelectorAll('text')].map((node) =>
 			node.textContent?.trim(),
 		);
@@ -254,6 +282,7 @@
 	name="Single day"
 	args={{
 		labels: ['Jul 31'],
+		names: ['Fri, Jul 31'],
 		series: [line('Burnout Risk', [44], 'danger')],
 		ariaLabel: 'Burnout risk',
 	}}
@@ -280,6 +309,12 @@
 	name="A series shorter than the axis"
 	args={{
 		labels: Array.from(
+			{
+				length: 14,
+			},
+			(_, i) => `Jul ${18 + i}`,
+		),
+		names: Array.from(
 			{
 				length: 14,
 			},
