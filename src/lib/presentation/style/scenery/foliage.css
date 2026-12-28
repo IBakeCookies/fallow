@@ -1,11 +1,11 @@
-/* Foliage: a bough across the top edge that keeps the calendar. Three leaf
+/* Foliage: a bough across the lower field that keeps the calendar. Three leaf
    layers share the branch's anchor points and fade with the season —
    --foliage-buds carries spring, --foliage-summer the full canopy,
    --foliage-autumn the turning leaves — so July reads dense green, October
    amber, and January bare wood (vars from utils/scenery-time.ts, northern
    seasons). Nothing moves; the year does.
 
-   All four layers share one 1200×320 viewBox anchored to the top edge at
+   All four layers share one 1200×320 viewBox hung from 70% down the viewport at
    100% width, so the leaf clusters stay registered on their twigs at any
    aspect ratio. */
 .foliage .theme-scenery {

@@ -126,7 +126,7 @@
 	   after both of those read as one flat plane. */
 	--surface-wash: color-mix(in oklch, var(--surface-page) 40%, transparent);
 
-	/* The modal scrim. One value for all 31 themes and no per-theme override: a
+	/* The modal scrim. One value for every theme and no per-theme override: a
 	   scrim dims toward black on light and dark alike, so unlike every other
 	   surface here it is NOT derived from `--ty-primary` — an ink-derived wash
 	   would brighten the dark themes instead of dimming them. */
@@ -194,7 +194,7 @@
 	   instead of white — see that theme.) So step the LIGHTNESS away from the page
 	   as well; between them one channel always has somewhere to go. The sign is
 	   the page's, as it is for `--surface-inset`, so `.dark` carries its own copy.
-	   Measured over all 46 after: min 1.089, none under 1.03. */
+	   Measured over the catalogue after: min 1.089, none under 1.03. */
 	--control-hover: oklch(from var(--control) calc(l - 0.06) c h / calc(alpha * 1.7 + 0.04));
 
 	/* The card's own paired hover, and it LIFTS rather than tinting. A card is

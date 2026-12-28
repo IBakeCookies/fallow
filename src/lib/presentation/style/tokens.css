@@ -1,58 +1,9 @@
-/* Tailwind's utility contract: the theme variants and the semantic token →
-   utility mapping. Components only ever name what is generated here, so a
-   token added below is the one place a new semantic class comes from.
-
-   Adding a theme touches two files: the @custom-variant here and the palette
-   block in themes.css. */
+/* Tailwind's utility contract: the semantic token → utility mapping. Components
+   only ever name what is generated here, so a token added below is the one place
+   a new semantic class comes from. */
 
 /* mode class — set alongside the theme class on <html>; drives shadcn dark: styles too */
 @custom-variant dark (&:is(.dark *));
-
-@custom-variant glass-dark (&:is(.glass-dark *));
-@custom-variant glass-light (&:is(.glass-light *));
-
-@custom-variant aurora (&:is(.aurora *));
-@custom-variant daybreak (&:is(.daybreak *));
-@custom-variant royal (&:is(.royal *));
-@custom-variant terminal (&:is(.terminal *));
-@custom-variant blueprint (&:is(.blueprint *));
-@custom-variant bubblegum (&:is(.bubblegum *));
-@custom-variant ukiyo (&:is(.ukiyo *));
-@custom-variant abyss (&:is(.abyss *));
-@custom-variant parchment (&:is(.parchment *));
-@custom-variant noir (&:is(.noir *));
-@custom-variant ember (&:is(.ember *));
-@custom-variant glacier (&:is(.glacier *));
-@custom-variant zenith (&:is(.zenith *));
-@custom-variant eclipse (&:is(.eclipse *));
-@custom-variant cathedral (&:is(.cathedral *));
-@custom-variant orbit (&:is(.orbit *));
-@custom-variant fallow (&:is(.fallow *));
-@custom-variant fallow-dark (&:is(.fallow-dark *));
-@custom-variant lantern-drift (&:is(.lantern-drift *));
-@custom-variant canopy (&:is(.canopy *));
-@custom-variant meridian (&:is(.meridian *));
-@custom-variant dunes (&:is(.dunes *));
-@custom-variant synthwave (&:is(.synthwave *));
-@custom-variant sundial (&:is(.sundial *));
-@custom-variant moonphase (&:is(.moonphase *));
-@custom-variant tide (&:is(.tide *));
-@custom-variant breath (&:is(.breath *));
-@custom-variant polaris (&:is(.polaris *));
-@custom-variant city-windows (&:is(.city-windows *));
-@custom-variant orrery (&:is(.orrery *));
-@custom-variant hourglass (&:is(.hourglass *));
-@custom-variant foliage (&:is(.foliage *));
-@custom-variant circuit (&:is(.circuit *));
-@custom-variant brutalist (&:is(.brutalist *));
-@custom-variant riso (&:is(.riso *));
-@custom-variant eink (&:is(.eink *));
-@custom-variant kintsugi (&:is(.kintsugi *));
-@custom-variant solarized-light (&:is(.solarized-light *));
-@custom-variant graph-pad (&:is(.graph-pad *));
-@custom-variant verdigris (&:is(.verdigris *));
-@custom-variant weathervane (&:is(.weathervane *));
-@custom-variant vectorframe (&:is(.vectorframe *));
 
 /* Tailwind utility generation — maps semantic tokens to theme variables.
    Themes swap the variables, not the classes.
@@ -262,7 +213,7 @@
 
 	/* `rounded-full` is CIRCLES ONLY. It is the one radius no theme can reach:
 	   Tailwind compiles it to a literal `calc(infinity * 1px)`, not a lookup in
-	   this `--radius-*` namespace, so the four square themes (`--radius: 0` —
+	   this `--radius-*` namespace, so the square themes (`--radius: 0` —
 	   terminal, vectorframe, brutalist, riso) drew pill-shaped bars inside
 	   hard-cornered cards. Keep it where the box is already square and a circle
 	   is the intent (a status dot, `figure-dot`); anything meant to follow the

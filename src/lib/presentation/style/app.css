@@ -3,7 +3,7 @@
    load-bearing (see base.css):
 
      scenery/  decorative fixed layers, one file per animated theme
-     tokens    @custom-variant + @theme inline (what utilities exist)
+     tokens    @theme inline + @utility (what utilities exist)
      base      :root defaults, @layer base, .dark
      themes    one palette class per theme, overriding base */
 

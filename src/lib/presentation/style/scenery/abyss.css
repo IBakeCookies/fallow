@@ -1,6 +1,5 @@
 /* Abyss: bioluminescent glows drifting through near-black water, each slowly
-   wandering and breathing in and out of phase. (The static floor glow and base
-   gradient stay in layout.css's --background-image.) */
+   wandering and breathing in and out of phase. */
 .abyss .theme-scenery {
 	display: block;
 

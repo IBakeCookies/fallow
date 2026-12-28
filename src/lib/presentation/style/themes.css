@@ -3,7 +3,7 @@
    Loaded last: themes win over :root and .dark at equal specificity. */
 
 /* ---- themes --------------------------------------------------
-   solid-light shares the :root block above, solid-dark = .dark. */
+   Classic light and dark are not here: both are base.css's. */
 
 .glass-light {
 	--background-image: url('/themes/glass-light.jpg');
@@ -236,12 +236,7 @@
 	--primary: oklch(0.97 0.01 240);
 	--primary-foreground: oklch(0.35 0.09 256);
 
-	/* Same cause, and here it is fixable: the shared hover shows MORE of the
-	   fill, which for a light wash on this dark card means lighter, walking the
-	   label from 3.74 down to 2.72. Deepen instead — the one direction with
-	   room on this palette. */
-
-	/* And the same trade on the danger fill: this is the only theme whose danger
+	/* `--secondary-hover`'s trade on the danger fill: this is the only theme whose danger
 	   pair is two LIGHT shades (red-300 fill, red-200 ink, 1.4:1 apart), so the
 	   shared hover — more red over a dark page, i.e. lighter — takes the label
 	   from 4.49 to 3.46. Darker keeps the step visible against the mid-blue page
@@ -376,10 +371,6 @@
 
 	--input: oklch(0.978 0.015 94);
 	--secondary-hover: color-mix(in oklab, var(--primary) 38%, var(--control));
-	/* The one value here that is NOT its composite, because that composite is
-	   degenerate: this field was 60% white, and `alpha * 1.7 + 0.04` clamps at
-	   1, so the old hover was flat white one step off a near-white field. Darker
-	   instead, which is also the direction a pressed area of vellum goes. */
 	--border: oklch(0.45 0.07 70 / 0.3);
 
 	/* wax-seal crimson */
@@ -1686,9 +1677,8 @@
 
 	--surface-page: oklch(0.931 0.026 92); /* base2 */
 	--surface-card: oklch(0.974 0.026 90); /* base3 */
-	/* one rung below base2, extrapolated on the same ramp */
 	/* base02, not base01: base01 is the palette's emphasized text and reads
-	   5.4:1 here, so the derived secondary at 70% of it lands at 3.6:1 */
+	   5.4:1 here, which leaves the derived rungs under it nowhere to go */
 	--ty-primary: oklch(0.309 0.052 220); /* base02 */
 
 	--input: oklch(0.898 0.028 92);

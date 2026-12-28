@@ -8,12 +8,12 @@ Read this before touching markup, classes, or anything under
   `app.css` is the only entry (imported by the root layout); its import order
   is the cascade order and is load-bearing:
 
-  | File            | Owns                                                       |
-  | --------------- | ---------------------------------------------------------- |
-  | `scenery/*.css` | one decorative layer per animated theme                    |
-  | `tokens.css`    | `@custom-variant` + `@theme inline` — what utilities exist |
-  | `base.css`      | `:root` defaults, `@layer base`, `.dark`                   |
-  | `themes.css`    | one palette class per theme, overriding `base.css`         |
+  | File            | Owns                                                |
+  | --------------- | --------------------------------------------------- |
+  | `scenery/*.css` | one decorative layer per animated theme             |
+  | `tokens.css`    | `@theme inline` + `@utility` — what utilities exist |
+  | `base.css`      | `:root` defaults, `@layer base`, `.dark`            |
+  | `themes.css`    | one palette class per theme, overriding `base.css`  |
 
 - Semantic Tailwind tokens from `tokens.css` only — no raw palette classes
   (`text-zinc-400`) in components, including class strings built in `.ts`
@@ -366,10 +366,11 @@ Read this before touching markup, classes, or anything under
   readers) **and anything that must follow it is a `calc()` off it** — see
   `eclipse`, `cathedral`, `orbit`. Same inside one file for a number read more
   than twice; a colour that is another dimmed is a `color-mix`.
-- Adding a theme touches four places: the catalogue in
-  `business/model/theme.ts`, a `@custom-variant` in `tokens.css`, a palette
-  block in `themes.css`, and (if animated) a file under `style/scenery/`. A
-  scenery file that reads a seeded var needs a fifth: its own PRNG stream in
+- Adding a theme touches three places: the catalogue in
+  `business/model/theme.ts`, a palette block in `themes.css`, and (if animated)
+  a file under `style/scenery/`. A theme gets no `@custom-variant`: a per-theme
+  class in a component is the `dark:` mistake above, one theme at a time. A
+  scenery file that reads a seeded var needs a fourth: its own PRNG stream in
   `presentation/utils/scenery-seed.ts` — `themeRandom(seed, '<name>')`, one per
   theme, and the streams there are exactly the scenery files that read one.
   Per-theme streams are the point: draw order only has to stay stable
