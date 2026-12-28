@@ -187,16 +187,19 @@
 	--color-mind-tint: var(--mind-tint);
 	--color-mind-line: var(--mind-line);
 	--color-body: var(--body);
+	--color-body-strong: var(--body-strong);
 	--color-body-ink: var(--body-ink);
 	--color-body-wash: var(--body-wash);
 	--color-body-tint: var(--body-tint);
 	--color-body-line: var(--body-line);
 	--color-flow: var(--flow);
+	--color-flow-strong: var(--flow-strong);
 	--color-flow-ink: var(--flow-ink);
 	--color-flow-wash: var(--flow-wash);
 	--color-flow-tint: var(--flow-tint);
 	--color-flow-line: var(--flow-line);
 	--color-mixed: var(--mixed);
+	--color-mixed-strong: var(--mixed-strong);
 	--color-mixed-ink: var(--mixed-ink);
 	--color-mixed-wash: var(--mixed-wash);
 	--color-mixed-tint: var(--mixed-tint);
@@ -305,7 +308,7 @@
    under a pill reads as damage. The worded one adds its own
    `uppercase tracking-wide`; `#1` would be nothing but noise in caps. */
 @utility order-badge {
-	@apply cursor-help rounded-sm bg-flow-tint px-box-3xs py-text-3xs text-xs font-semibold text-flow;
+	@apply cursor-help rounded-sm bg-flow-tint px-box-3xs py-text-3xs text-xs font-semibold text-flow-strong;
 }
 
 /* The rail's warm-up segment and the legend's swatch for it. The hatch separates
@@ -359,9 +362,8 @@
    it (STYLE.md) is what made the rung distinct on the dark themes, where it
    used to measure 1.013-1.079 against its own card and this row was the
    invisible thing this comment once claimed it was not. It is measured now
-   rather than asserted — scripts/inset-contrast.mjs — and
-   the step is 0.1 per side with `ukiyo` overriding it at 0.14, that being the
-   one card 0.1 leaves this row invisible on (base.css). */
+   rather than asserted — scripts/inset-contrast.mjs — and the step is 0.1 per
+   side (base.css). */
 /* An advisory strip across the top of the page's column: the storage banner and the
    example day's. Geometry only — each carries its own severity tokens, since one is a
    failure and the other is a standing note (STYLE.md, "A repeated cluster becomes an

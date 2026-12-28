@@ -26,19 +26,19 @@ export function natureBadge(nature: TaskNature): NatureBadge {
 			return {
 				label: m.task_nature_cognitive_label(),
 				description: m.task_nature_cognitive_description(),
-				class: 'bg-mind-tint text-mind',
+				class: 'bg-mind-tint text-mind-strong',
 			};
 		case 'physical':
 			return {
 				label: m.task_nature_physical_label(),
 				description: m.task_nature_physical_description(),
-				class: 'bg-body-tint text-body',
+				class: 'bg-body-tint text-body-strong',
 			};
 		case 'balanced':
 			return {
 				label: m.task_nature_hybrid_label(),
 				description: m.task_nature_hybrid_description(),
-				class: 'bg-mixed-tint text-mixed',
+				class: 'bg-mixed-tint text-mixed-strong',
 			};
 	}
 }

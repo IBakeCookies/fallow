@@ -196,7 +196,7 @@
 					·
 					<button
 						type="button"
-						class="text-xs text-brand transition hover:text-brand-strong"
+						class="text-xs text-brand-strong transition hover:text-ty-primary"
 						onclick={() => (cognitivePool = fittedCognitivePool)}
 					>
 						{m.budget_use_fitted_pool({
@@ -225,7 +225,7 @@
 					·
 					<button
 						type="button"
-						class="text-xs text-brand transition hover:text-brand-strong"
+						class="text-xs text-brand-strong transition hover:text-ty-primary"
 						onclick={() => (physicalPool = fittedPhysicalPool)}
 					>
 						{m.budget_use_fitted_pool({

@@ -20,12 +20,12 @@ export const BANDS = ['success', 'neutral', 'warning', 'critical'] as const;
 
 export type Band = (typeof BANDS)[number];
 
-/** Value colour per band. */
+/** Value colour per band: `-strong`, the rung that is text (STYLE.md). */
 export const BAND_TEXT_CLASS: Record<Band, string> = {
-	success: 'text-success',
+	success: 'text-success-strong',
 	neutral: 'text-ty-primary',
-	warning: 'text-warning',
-	critical: 'text-danger',
+	warning: 'text-warning-strong',
+	critical: 'text-danger-strong',
 };
 
 /**

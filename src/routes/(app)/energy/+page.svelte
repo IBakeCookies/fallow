@@ -190,7 +190,7 @@
 			type="button"
 			class="shrink-0 text-xs transition {restFormOpen
 				? 'text-ty-silent hover:text-ty-secondary'
-				: 'text-info hover:text-info-strong'}"
+				: 'text-info-strong hover:text-ty-primary'}"
 			onclick={() => (restFormOpen = !restFormOpen)}
 		>
 			{restFormOpen ? m.common_cancel() : `☕ ${m.energy_log_rest()}`}
@@ -421,7 +421,7 @@
 											type="button"
 											class="text-xs transition {energyPlan.fitsApplied
 												? 'cursor-default text-ty-silent'
-												: 'text-brand hover:text-brand-strong'}"
+												: 'text-brand-strong hover:text-ty-primary'}"
 											disabled={energyPlan.fitsApplied}
 											title={m.energy_apply_fits_title()}
 											onclick={() => energyPlan.applyFits()}

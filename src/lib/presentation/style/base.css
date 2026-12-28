@@ -107,10 +107,7 @@
 	   almost everything. scripts/inset-contrast.mjs measures each side against
 	   its own card. Both sides ran 0.14 when the derivation landed and both came
 	   down: 0.14 put `blueprint`'s row label at 3.95:1 on the well it sits in,
-	   under AA. One theme cannot take 0.1 — `ukiyo` measures 1.007, a near-white
-	   translucent card (L 0.98 at alpha 0.6) being the white-on-white case above
-	   taken to its limit — so it overrides this with 0.14 (themes.css), and
-	   `blueprint` overrides the dark rule's sign. */
+	   under AA. `blueprint` overrides the dark rule's sign (themes.css). */
 	--surface-inset: oklch(
 		from var(--surface-card) calc(l - 0.1) c h / calc(alpha + (1 - alpha) * 0.4)
 	);
@@ -309,15 +306,20 @@
 	   which scripts/ink-contrast.mjs reports as fill-capped and passes by
 	   design (the cap is the fill's, not the ink derivation's). One step down
 	   clears it for all of them; `-strong` follows so the pair keeps its
-	   meaning. */
+	   meaning.
+
+	   The other three keep their 600 fill and take the 800 as `-strong`: it is
+	   the ink every reading and chip is written in, and at 700 it misses AA on
+	   its own `-tint` on nearly every light theme
+	   (`node scripts/inset-contrast.mjs`). */
 	--danger: var(--color-red-700);
 	--danger-strong: var(--color-red-800);
 	--warning: var(--color-amber-600);
-	--warning-strong: var(--color-amber-700);
+	--warning-strong: var(--color-amber-800);
 	--success: var(--color-emerald-600);
-	--success-strong: var(--color-emerald-700);
+	--success-strong: var(--color-emerald-800);
 	--info: var(--color-sky-600);
-	--info-strong: var(--color-sky-700);
+	--info-strong: var(--color-sky-800);
 
 	--mind: var(--color-blue-600);
 	--mind-strong: var(--color-blue-700);
@@ -326,6 +328,13 @@
 	--mixed: var(--color-violet-600);
 	--brand: var(--color-indigo-600);
 	--brand-strong: var(--color-indigo-700);
+
+	/* The three no theme declares, so derived: the fill's own hue held to a
+	   lightness that reads as text on this side of the catalogue, and left alone
+	   where the theme already went further. `.dark` carries the floor. */
+	--body-strong: oklch(from var(--body) min(l, 0.43) c h);
+	--flow-strong: oklch(from var(--flow) min(l, 0.43) c h);
+	--mixed-strong: oklch(from var(--mixed) min(l, 0.43) c h);
 
 	/* Ink for text sitting ON one of the solid fills above. Keyed to the FILL's
 	   lightness, not the theme's — that is where the two diverge: on this light
@@ -607,6 +616,10 @@
 	--mixed: var(--color-violet-400);
 	--brand: var(--color-indigo-400);
 	--brand-strong: var(--color-indigo-300);
+
+	--body-strong: oklch(from var(--body) max(l, 0.84) c h);
+	--flow-strong: oklch(from var(--flow) max(l, 0.84) c h);
+	--mixed-strong: oklch(from var(--mixed) max(l, 0.84) c h);
 
 	/* The categorical scale's dark half — a pale pastel is a plate of light on
 	   a dark page. The same eight hues at 900, ink to white, and `rest` tracking

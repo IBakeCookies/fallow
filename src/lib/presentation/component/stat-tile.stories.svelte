@@ -63,14 +63,14 @@
 		await expect(canvasElement.querySelectorAll('.text-base')).toHaveLength(0);
 
 		// The note is markup, not text — the delta colours its own sign
-		await expect(canvas.getByText('+6%')).toHaveClass('text-success');
+		await expect(canvas.getByText('+6%')).toHaveClass('text-success-strong');
 		await expect(canvas.getByText(/vs the previous 7 days/)).toBeInTheDocument();
 	}}
 >
 	{#snippet template(args)}
 		<StatTile {...args}>
 			{#snippet note()}
-				<span class="text-success">+6%</span>
+				<span class="text-success-strong">+6%</span>
 				vs the previous 7 days
 			{/snippet}
 		</StatTile>

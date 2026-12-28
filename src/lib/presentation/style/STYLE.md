@@ -30,9 +30,15 @@ Read this before touching markup, classes, or anything under
   content.
 - **A state or domain colour has three roles and three rungs; picking the wrong
   one is the usual contrast bug.** Bare (`bg-danger`, `border-danger`) is the
-  fill. `-strong` (`text-danger-strong`) is text on a _tinted_ background — the
-  `bg-danger-wash` + `text-danger-strong` + `border-danger-tint` recipe every
-  callout uses, and the right choice for anything longer than a label. `-ink`
+  fill, and otherwise only a glyph or a hover (`row-action`). `-strong`
+  (`text-danger-strong`) is the accent as **text**, on a card or on a _tinted_
+  background — a banded reading, a chip, and the `bg-danger-wash` +
+  `text-danger-strong` + `border-danger-tint` recipe every callout uses. A bare
+  accent reads as text on the dark themes and misses AA on nearly every light
+  one, which is how it ships unnoticed; `node scripts/inset-contrast.mjs` reads
+  all nine `-strong` on the card and on their own tint, in every theme — over the
+  flat page, so a picture or scenery behind a translucent card is not in the
+  figure; look at those rendered. `-ink`
   (`text-danger-ink`) is text on the _solid_ fill, and exists only for short
   bold labels: chips, badges, chart annotations. `-strong` on a solid fill is
   the same hue twice and reads as mush. `-ink` is derived in `base.css` from
@@ -97,10 +103,9 @@ Read this before touching markup, classes, or anything under
   `--surface-card-hover` moves both; the step, the alpha gains and the
   measurements that set them sit above the token. `scripts/inset-contrast.mjs`
   measures each side against its own card with the inks COMPOSITED — read as
-  opaque, a translucent ink overstates. Two `themes.css` exceptions, each block
-  saying why: `ukiyo`, a near-white translucent card at the white-on-white limit
-  where only lightness moves, takes a deeper step; `blueprint`, near-white ink
-  on a mid-luminance opaque card, takes a receding well and the light text pair.
+  opaque, a translucent ink overstates. One `themes.css` exception, its block
+  saying why: `blueprint`, near-white ink on a mid-luminance opaque card, takes a
+  receding well and the light text pair.
   **The text ladder is one rule per side, sized by that script** over both
   content rungs on page, card and inset: the smallest alphas at which every card
   and inset clears 4.5:1 with adjacent rungs still ≥ 1.03 apart (the step bound,
