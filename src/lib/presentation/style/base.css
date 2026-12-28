@@ -53,6 +53,10 @@
 	   focal scenery is drawn — STYLE.md, the scenery gutter. */
 	--spacer-layout: 90rem; /* 1440px */
 	--spacer-gutter: calc(50% + var(--spacer-layout) / 2 - var(--spacer-page) + 1rem);
+	/* The app bar's bottom edge, for scenery drawn just under it: 4rem
+	   (`py-box-md` around its controls) plus the border. e2e/scenery.e2e.ts holds
+	   this to the rendered bar. */
+	--spacer-bar: calc(4rem + 1px);
 
 	--spacer-section: 2.5rem; /* 40px */
 	--spacer-section-lg: 4rem; /* 64px */

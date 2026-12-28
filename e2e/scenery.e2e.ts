@@ -237,14 +237,16 @@ test('a first visit on an ordinary browser animates', async ({ page, context }) 
 	expect(await sceneryPlayState(page)).toEqual(['running']);
 });
 
-/* The focal object of a theme that anchors one — `moonphase`'s moon — is drawn in
-   the transparent gutter beside the content column, or not drawn at all. Both
-   halves need a real layout at a real viewport width, which is the one thing
-   only a browser has; and `.theme-scenery` is `display: none` until a theme class
-   sits on an ancestor, so there is no story to hang a `play` function on. */
+/* The focal object of a theme that anchors one — `moonphase`'s moon, `eclipse`'s
+   black one — is drawn in the transparent gutter beside the content column, or
+   not drawn there at all. Both halves need a real layout at a real viewport
+   width, which is the one thing only a browser has; and `.theme-scenery` is
+   `display: none` until a theme class sits on an ancestor, so there is no story
+   to hang a `play` function on. */
 const moon = (page: Page) => page.locator('.theme-scenery .theme-helper-2');
+const eclipse = (page: Page) => page.locator('.theme-scenery .theme-helper-1');
 
-test.describe('the moon in the gutter', () => {
+test.describe('the focal object in the gutter', () => {
 	// The gutter is `50vw − 43rem`, so 1888px leaves 15rem beside the column —
 	// room for the 11rem moon the theme grows to. See STYLE.md, the scenery gutter.
 	test.use({
@@ -254,35 +256,40 @@ test.describe('the moon in the gutter', () => {
 		},
 	});
 
-	test('is drawn whole, clear of the app bar, the column, and the viewport edge', async ({
-		page,
-		context,
-	}) => {
-		await seedCookie(context, 'theme', 'moonphase');
-		await page.goto('/');
+	for (const [theme, object] of [
+		['moonphase', moon],
+		['eclipse', eclipse],
+	] as const) {
+		test(`${theme}'s is drawn whole, clear of the app bar, the column, and the viewport edge`, async ({
+			page,
+			context,
+		}) => {
+			await seedCookie(context, 'theme', theme);
+			await page.goto('/');
 
-		const box = await moon(page).boundingBox();
-		const header = await page.locator('header').boundingBox();
-		const viewport = page.viewportSize();
+			const box = await object(page).boundingBox();
+			const header = await page.locator('header').boundingBox();
+			const viewport = page.viewportSize();
 
-		if (!box || !header || !viewport) throw new Error('no layout to measure');
+			if (!box || !header || !viewport) throw new Error('no layout to measure');
 
-		// The bar spans the full width, so clearing it is vertical.
-		expect(box.y).toBeGreaterThanOrEqual(header.y + header.height);
+			// The bar spans the full width, so clearing it is vertical.
+			expect(box.y).toBeGreaterThanOrEqual(header.y + header.height);
 
-		// Every card shares the column, so its right edge is the one to clear —
-		// asserting on all of them keeps a wider card from sliding under the moon.
-		const cardRights = await page
-			.locator('main .card-shell')
-			.evaluateAll((cards) => cards.map((card) => card.getBoundingClientRect().right));
+			// Every card shares the column, so its right edge is the one to clear —
+			// asserting on all of them keeps a wider card from sliding under it.
+			const cardRights = await page
+				.locator('main .card-shell')
+				.evaluateAll((cards) => cards.map((card) => card.getBoundingClientRect().right));
 
-		expect(cardRights.length).toBeGreaterThan(0);
-		expect(box.x).toBeGreaterThanOrEqual(Math.max(...cardRights));
+			expect(cardRights.length).toBeGreaterThan(0);
+			expect(box.x).toBeGreaterThanOrEqual(Math.max(...cardRights));
 
-		// Whole, not bled off the edge: a sliver conveys no phase.
-		expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
-		expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
-	});
+			// Whole, not bled off the edge: a sliver conveys neither a phase nor a totality.
+			expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
+			expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
+		});
+	}
 });
 
 test.describe('the moon below the gutter breakpoint', () => {
@@ -309,22 +316,26 @@ test.describe('the moon below the gutter breakpoint', () => {
    is above the frame, and what is drawn is the light it throws — a band of the
    four floor-pool colours along the underside of the bar. It has to sit in the
    gap between the bar and the first card: behind the bar the backdrop blur
-   erases it, and over the card it would be the occlusion the window was. */
-const windowLight = (page: Page) => page.locator('.theme-scenery .theme-helper-1');
+   erases it, and over the card it would be the occlusion the window was.
+   `eclipse` puts the moon's limb there wherever the gutter cannot take its disc. */
+for (const [theme, light] of [
+	['cathedral', 'window light'],
+	['eclipse', 'limb of the moon'],
+]) {
+	test(`${theme}'s ${light} lies in the gap between the bar and the first card`, async ({
+		page,
+		context,
+	}) => {
+		await seedCookie(context, 'theme', theme);
+		await page.goto('/');
 
-test('the window light lies in the gap between the bar and the first card', async ({
-	page,
-	context,
-}) => {
-	await seedCookie(context, 'theme', 'cathedral');
-	await page.goto('/');
+		const box = await page.locator('.theme-scenery .theme-helper-1').boundingBox();
+		const header = await page.locator('header').boundingBox();
+		const card = await page.locator('main .card-shell').first().boundingBox();
 
-	const box = await windowLight(page).boundingBox();
-	const header = await page.locator('header').boundingBox();
-	const card = await page.locator('main .card-shell').first().boundingBox();
+		if (!box || !header || !card) throw new Error('no layout to measure');
 
-	if (!box || !header || !card) throw new Error('no layout to measure');
-
-	expect(box.y).toBeGreaterThanOrEqual(header.y + header.height);
-	expect(box.y + box.height).toBeLessThanOrEqual(card.y);
-});
+		expect(box.y).toBeGreaterThanOrEqual(header.y + header.height);
+		expect(box.y + box.height).toBeLessThanOrEqual(card.y);
+	});
+}
