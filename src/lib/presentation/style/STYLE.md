@@ -36,9 +36,9 @@ Read this before touching markup, classes, or anything under
   `text-danger-strong` + `border-danger-tint` recipe every callout uses. A bare
   accent reads as text on the dark themes and misses AA on nearly every light
   one, which is how it ships unnoticed; `node scripts/inset-contrast.mjs` reads
-  all nine `-strong` on the card and on their own tint, in every theme — over the
-  flat page, so a picture or scenery behind a translucent card is not in the
-  figure; look at those rendered. `-ink`
+  all nine `-strong` on the card and on their own tint, in every theme. It samples
+  one spot near the top of the page, so look at a translucent card over a picture
+  or scenery rendered. `-ink`
   (`text-danger-ink`) is text on the _solid_ fill, and exists only for short
   bold labels: chips, badges, chart annotations. `-strong` on a solid fill is
   the same hue twice and reads as mush. `-ink` is derived in `base.css` from

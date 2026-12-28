@@ -20,10 +20,10 @@ test('theme switch applies the chosen theme to <html>', async ({ page }) => {
 	await expect(html).toHaveClass(/terminal/);
 });
 
-/* What the browser paints itself — an unchecked box, the date picker's glyph, the
-   page's scrollbar — follows `color-scheme` and no token of ours, so a dark theme
-   that leaves it unsaid gets a white slab in every row. The theme decides it and
-   the OS does not: both halves run against the opposite system setting. */
+/* What the browser paints itself — an unchecked box, the date picker's glyph —
+   follows `color-scheme` and no token of ours, so a dark theme that leaves it
+   unsaid gets a white slab in every row. The theme decides it and the OS does not:
+   both halves run against the opposite system setting. */
 for (const { theme, scheme, system } of [
 	{
 		theme: 'noir',
