@@ -339,3 +339,15 @@ for (const [theme, light] of [
 		expect(box.y + box.height).toBeLessThanOrEqual(card.y);
 	});
 }
+
+// The error page has no bar, so what hangs under one hangs from the screen's edge.
+for (const theme of ['cathedral', 'eclipse']) {
+	test(`${theme}'s light lies along the top of the error page`, async ({ page, context }) => {
+		await seedCookie(context, 'theme', theme);
+		await page.goto('/no-such-page');
+
+		const box = await page.locator('.theme-scenery .theme-helper-1').boundingBox();
+
+		expect(box?.y).toBe(0);
+	});
+}

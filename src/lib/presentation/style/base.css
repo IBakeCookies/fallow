@@ -435,6 +435,11 @@
 	--series-divider: color-mix(in oklch, var(--series-ink) 40%, transparent);
 }
 
+/* The error page has no bar. */
+:root:not(:has(header)) {
+	--spacer-bar: 0px;
+}
+
 /* ============================================================
    Classic light and dark, the catalogue's two plain themes, are the seeds
    above made OPAQUE. They are the only themes with no `--background-image`
