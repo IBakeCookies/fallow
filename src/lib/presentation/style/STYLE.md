@@ -232,7 +232,9 @@ Read this before touching markup, classes, or anything under
   `background-color: currentColor`, so the fill has to be dark — impossible
   here: on a dark theme every accent token is light by design. `accent-color`
   hands checkmark contrast to the browser, the only thing that holds across
-  every theme. It is still loaded in `app.css`: the instrument rings below
+  every theme; the UNCHECKED box follows `color-scheme` instead, which `:root`
+  and `.dark` declare — unsaid, it is a white slab in every row of a dark theme.
+  The plugin is still loaded in `app.css`: the instrument rings below
   **displace** its focus ring rather than replacing it, so dropping it changes
   every one of those, not just an import.
 - **A composite field rings on its wrapper, not on the input.**
@@ -253,8 +255,8 @@ Read this before touching markup, classes, or anything under
   tint like the rating pair.
 - **An overflowing panel scrolls with `nice-scrollbar` (`base.css`), never the
   native bar** — the theme dropdown, the analytics log history and the dialog and
-  calendar bodies are all it. No palette reaches a UA scrollbar, so it renders as
-  the same grey slab on every theme. A region that only scrolls also needs
+  calendar bodies are all it. The page's own bar takes `scrollbar-color` on
+  `html`; a panel's hides until hovered. A region that only scrolls also needs
   `tabindex="0"` (axe `scrollable-region-focusable`), with a scoped
   `svelte-ignore` for `a11y_no_noninteractive_tabindex`.
 - **A repeated cluster becomes an `@utility`, not a wrapper component** —
