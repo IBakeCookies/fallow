@@ -213,7 +213,7 @@ run, not the agent's to narrate.
 
 Three notes on `check`. It also type-checks two things `tsconfig.json` leaves
 out: `src/service-worker.ts`, which it `exclude`s (`tsconfig.worker.json`), and
-`scripts/**/*.ts` with `e2e/**/*.ts`, which it never `include`s
+`scripts/`, `e2e/` and `.storybook/`, which it never `include`s
 (`tsconfig.tooling.json`). Nothing else catches those — a probe importing a name
 its module does not export reads `undefined` under Vite's SSR transform rather
 than throwing. And runes mode is forced twice: in `sveltekit()`'s

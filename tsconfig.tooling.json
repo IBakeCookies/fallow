@@ -1,10 +1,10 @@
 {
-	// `tsconfig.json` includes `src` and the vite config — never `scripts/` or
-	// `e2e/`, so `npm run check` did not see the probes that produce every
-	// measured number in these docs, nor the specs that drive the app. A probe
-	// importing a name its module does not export reads `undefined` under Vite's
-	// SSR transform rather than throwing, so nothing else was going to catch it
-	// either.
+	// `tsconfig.json` includes `src` and the vite config — never `scripts/`,
+	// `e2e/` or `.storybook/`, so without this `npm run check` would not see the
+	// probes that produce every measured number in these docs, the specs that drive
+	// the app, or the setup every story renders in. A probe importing a name its
+	// module does not export reads `undefined` under Vite's SSR transform rather
+	// than throwing, so nothing else would catch it either.
 	"extends": "./tsconfig.json",
 	"compilerOptions": {
 		// `@types/node` is not in the app's ambient set; probes and Playwright specs
@@ -16,5 +16,5 @@
 		"types": ["node", "vite/client"],
 		"noEmit": true
 	},
-	"include": ["scripts/**/*.ts", "scripts/**/*.mjs", "e2e/**/*.ts"]
+	"include": ["scripts/**/*.ts", "scripts/**/*.mjs", "e2e/**/*.ts", ".storybook/*.ts"]
 }
