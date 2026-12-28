@@ -19,8 +19,8 @@
    makes it classic light rather than the seed is the second block below. */
 :root,
 .solid-light {
-	/* What the browser paints itself — an unchecked box, the date picker's glyph,
-	   the page's scrollbar — reads this and no token below. */
+	/* What the browser paints itself — an unchecked box, the date picker's glyph —
+	   reads this and no token below. */
 	color-scheme: light;
 
 	--spacer-2xs: 0.375rem; /* 6px */

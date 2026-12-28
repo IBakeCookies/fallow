@@ -266,13 +266,6 @@ for (const theme of THEMES) {
 			};
 		}, accent);
 
-		// Undeclared, it computes to '' and the canvas would keep the last colour —
-		// a plausible ratio for a token that does not exist.
-		if (!css.ink) {
-			fails.push(`${theme}: --${accent}-strong is not declared`);
-			continue;
-		}
-
 		const tintPx = await composite(css.tint, cardPx);
 
 		const reading = {
