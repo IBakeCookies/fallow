@@ -1,57 +1,110 @@
-/* Eclipse: the corona breathes; its streamers wheel around the black moon.
-   Both helpers center on that moon, whose address is --eclipse-disc-y in the
-   .eclipse block of themes.css — the gradient there paints the disc, these two
-   ring it, and that property keeps the three in register. --eclipse-scale, from
-   the same block, keeps them in proportion: the gradient multiplies its stops
-   by it, and a `scale` here does the whole helper at once — box-shadow, mask
-   and all — about the centre `translate` has already put on the moon, which is
-   the same centre the gradient scales about. */
+/* Eclipse: totality, drawn where no label sits over it. Where the gutter beside
+   the column takes a whole moon, that is the black disc in its corona, streamers
+   wheeling behind it. Anywhere narrower it is the diamond ring seen up close: the
+   moon's limb rising under the bar with the last bead of sun on it. The disc's two
+   sizes are moonphase.css's, each starting 3rem of viewport later so the corona
+   clears the edge. */
 .eclipse .theme-scenery {
+	--moon: oklch(0.08 0.015 285);
+	--moon-size: 7rem;
+
 	display: block;
 
 	.theme-helper-1 {
 		position: absolute;
-		top: var(--eclipse-disc-y);
-		left: 50%;
-		width: 13.5rem;
-		aspect-ratio: 1;
-		translate: -50% -50%;
-		border-radius: 50%;
-		box-shadow: 0 0 3.5rem 1.25rem oklch(0.95 0.07 88 / 0.28);
-		scale: var(--eclipse-scale);
 		animation: eclipse-breathe 7s ease-in-out infinite alternate;
 	}
 
 	.theme-helper-2 {
-		position: absolute;
-		top: var(--eclipse-disc-y);
-		left: 50%;
-		width: 42rem;
-		aspect-ratio: 1;
-		translate: -50% -50%;
-		background: conic-gradient(
-			from 0deg,
-			transparent 0deg 20deg,
-			oklch(0.95 0.06 88 / 0.06) 28deg,
-			transparent 40deg 95deg,
-			oklch(0.95 0.06 88 / 0.05) 104deg,
-			transparent 115deg 170deg,
-			oklch(0.95 0.06 88 / 0.07) 180deg,
-			transparent 192deg 250deg,
-			oklch(0.95 0.06 88 / 0.05) 260deg,
-			transparent 272deg 322deg,
-			oklch(0.95 0.06 88 / 0.06) 331deg,
-			transparent 342deg 360deg
-		);
-		mask-image: radial-gradient(circle, transparent 7rem, black 8.5rem 12rem, transparent 20rem);
-		scale: var(--eclipse-scale);
-		animation: eclipse-wheel 90s linear infinite;
+		display: none;
+	}
+
+	@media (width < 105rem) {
+		.theme-helper-1 {
+			/* the gap between the bar and the first card, exactly: behind either
+			   one the light is blurred away or washes out a label */
+			top: var(--spacer-bar);
+			inset-inline: 0;
+			height: var(--spacer-page);
+			/* wide enough an arc to sink behind the card before the card's corners */
+			--limb-radius: 450rem;
+			background:
+				radial-gradient(
+					circle at 66% 0.85rem,
+					oklch(1 0.02 90) 0.12rem,
+					oklch(0.97 0.05 88 / 0.55) 0.3rem,
+					oklch(0.95 0.07 88 / 0.16) 1.1rem,
+					transparent 3.2rem
+				),
+				radial-gradient(
+					circle var(--limb-radius) at 50% calc(var(--limb-radius) + 0.65rem),
+					var(--moon) calc(100% - 0.1rem),
+					oklch(0.99 0.04 90) 100%,
+					oklch(0.92 0.08 85 / 0.5) calc(100% + 0.12rem),
+					oklch(0.9 0.07 85 / 0.2) calc(100% + 0.6rem),
+					transparent calc(100% + 3rem)
+				);
+			mask-image: linear-gradient(90deg, transparent, black 30% 70%, transparent);
+		}
+	}
+
+	@media (min-width: 105rem) {
+		.theme-helper-1 {
+			left: var(--spacer-gutter);
+			top: 10rem;
+			width: var(--moon-size);
+			aspect-ratio: 1;
+			border-radius: 50%;
+			background: var(--moon);
+			box-shadow:
+				0 0 0 0.15rem oklch(0.99 0.04 90),
+				0 0 0.7rem 0.35rem oklch(0.92 0.08 85 / 0.6),
+				0 0 3.5rem 1.25rem oklch(0.95 0.07 88 / 0.28);
+		}
+
+		/* the streamers, on the moon's centre: a wash with no edge, so it may run
+		   under the card */
+		.theme-helper-2 {
+			--reach: calc(var(--moon-size) * 1.1);
+
+			display: block;
+			position: absolute;
+			left: calc(var(--spacer-gutter) - var(--reach));
+			top: calc(10rem - var(--reach));
+			width: calc(var(--moon-size) + 2 * var(--reach));
+			aspect-ratio: 1;
+			background: conic-gradient(
+				from 0deg,
+				transparent 0deg 20deg,
+				oklch(0.95 0.06 88 / 0.06) 28deg,
+				transparent 40deg 95deg,
+				oklch(0.95 0.06 88 / 0.05) 104deg,
+				transparent 115deg 170deg,
+				oklch(0.95 0.06 88 / 0.07) 180deg,
+				transparent 192deg 250deg,
+				oklch(0.95 0.06 88 / 0.05) 260deg,
+				transparent 272deg 322deg,
+				oklch(0.95 0.06 88 / 0.06) 331deg,
+				transparent 342deg 360deg
+			);
+			mask-image: radial-gradient(
+				circle closest-side,
+				transparent 33%,
+				black 41% 57%,
+				transparent 95%
+			);
+			animation: eclipse-wheel 90s linear infinite;
+		}
+	}
+
+	@media (min-width: 113rem) {
+		--moon-size: 11rem;
 	}
 }
 
 @keyframes eclipse-breathe {
 	from {
-		opacity: 0.55;
+		opacity: 0.7;
 	}
 	to {
 		opacity: 1;

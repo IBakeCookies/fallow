@@ -769,33 +769,10 @@
 }
 
 .eclipse {
-	/* totality — where zenith meets nadir: the black moon crowned by a blazing
-	   corona, and the 360° sunset that rings the horizon only during an eclipse.
-
-	   The black moon's centre. Declared here rather than in the scenery file
-	   because it is a property that has to reach BOTH: this gradient paints the
-	   disc, and scenery/eclipse.css hangs the corona and the streamer wheel on
-	   it. Custom properties inherit downward only, so the shared one has to sit
-	   on the theme class, above both — a copy on `.theme-scenery` cannot be
-	   seen from up here. Move the disc by editing this and nothing else. */
-	--eclipse-disc-y: 0;
-
-	/* How big, as a multiple of the size drawn here. It reaches both files the
-	   same way --eclipse-disc-y does: this gradient multiplies its stops by it,
-	   and scenery/eclipse.css scales both helpers by it about the same centre,
-	   so moon, corona and streamers keep their proportions. Resize the eclipse
-	   by editing this and nothing else. */
-	--eclipse-scale: 1.5;
-
+	/* totality — where zenith meets nadir: the 360° sunset that rings the horizon
+	   only during an eclipse. The black moon and its corona are
+	   scenery/eclipse.css's. */
 	--background-image:
-		radial-gradient(
-			circle at 50% var(--eclipse-disc-y),
-			oklch(0.08 0.015 285) 0 calc(6.55rem * var(--eclipse-scale)),
-			oklch(0.99 0.04 90) calc(6.85rem * var(--eclipse-scale)) calc(7.1rem * var(--eclipse-scale)),
-			oklch(0.92 0.08 85 / 0.55) calc(7.5rem * var(--eclipse-scale)),
-			oklch(0.85 0.06 70 / 0.18) calc(10rem * var(--eclipse-scale)),
-			transparent calc(17rem * var(--eclipse-scale))
-		),
 		radial-gradient(ellipse 60% 34% at 50% -6%, oklch(0.85 0.05 80 / 0.22), transparent 70%),
 		radial-gradient(ellipse 34% 22% at 30% 4%, oklch(0.6 0.16 330 / 0.14), transparent 60%),
 		radial-gradient(ellipse 120% 30% at 50% 108%, oklch(0.68 0.13 45 / 0.35), transparent 70%),
@@ -839,12 +816,10 @@
 	   jewels pooling on the floor (scenery/cathedral.css).
 
 	   The band's top edge and height, and so — half a height below that edge —
-	   the centre the halo in this gradient and the god rays fall from. Same
-	   reason as `eclipse` for declaring them here: custom properties inherit
-	   downward only, so shared ones sit above every reader. The bar renders
-	   4rem tall plus its 1px border (`py-box-md` around its controls); the e2e
-	   scenario holds the two together. */
-	--cathedral-window-y: calc(4rem + 1px);
+	   the centre the halo in this gradient and the god rays fall from. Declared
+	   here because custom properties inherit downward only, so shared ones sit
+	   above every reader. */
+	--cathedral-window-y: var(--spacer-bar);
 	--cathedral-window-size: 3px;
 	--cathedral-window-mid: calc(var(--cathedral-window-y) + var(--cathedral-window-size) / 2);
 

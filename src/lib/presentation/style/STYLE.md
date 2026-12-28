@@ -364,8 +364,8 @@ Read this before touching markup, classes, or anything under
 - **A length two files both draw from is a custom property on the theme class**
   (properties inherit downward only, so that is the one place above both
   readers) **and anything that must follow it is a `calc()` off it** — see
-  `eclipse`, `cathedral`, `orbit`. Same inside one file for a number read more
-  than twice; a colour that is another dimmed is a `color-mix`.
+  `cathedral`, `orbit`. Same inside one file for a number read more than twice;
+  a colour that is another dimmed is a `color-mix`.
 - Adding a theme touches three places: the catalogue in
   `business/model/theme.ts`, a palette block in `themes.css`, and (if animated)
   a file under `style/scenery/`. A theme gets no `@custom-variant`: a per-theme
@@ -406,12 +406,14 @@ Read this before touching markup, classes, or anything under
   gutter no longer carries what it was drawn to carry, and bleeding it off the
   right edge leaves a sliver. No gutter means nowhere unoccluded on screen, so
   none is the honest output — `moonphase` degrades to sky and starfield, which
-  is still a coherent theme. Two exemptions, both deliberate: an object that is
-  a soft low-alpha wash with no edge to cut (`hourglass`, `sundial`) overlaps
-  the column on purpose, and a light theme's ink survives a bright backdrop that
-  a dark theme's does not. `scripts/ink-contrast.mjs` cannot police any of this
-  — it samples token fills, not scenery — so the gate is the boundingBox
-  scenarios in `e2e/scenery.e2e.ts`.
+  is still a coherent theme, and `eclipse` to a limb of the moon in the one
+  other strip no card covers, the gap between the bar and the first card. Two
+  exemptions, both deliberate: an object that is a soft low-alpha wash with no
+  edge to cut (`hourglass`, `sundial`) overlaps the column on purpose, and a
+  light theme's ink survives a bright backdrop that a dark theme's does not.
+  `scripts/ink-contrast.mjs` cannot police any of this — it samples token fills,
+  not scenery — so the gate is the boundingBox scenarios in
+  `e2e/scenery.e2e.ts`.
 - **No catalogue tallies in prose.** Comments and docs here say "most themes",
   "every theme", "an opaque theme" — never "33 of the 44" or "the opaque four".
   Every such count was a lie one theme later, and the sweep to correct them
