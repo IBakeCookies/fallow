@@ -1,9 +1,8 @@
-/* Eclipse: totality, drawn where no label sits over it. Where the gutter beside
+/* Eclipse: totality, drawn clear of the page's labels. Where the gutter beside
    the column takes a whole moon, that is the black disc in its corona, streamers
-   wheeling behind it. Anywhere narrower it is the diamond ring seen up close: the
-   moon's limb rising under the bar with the last bead of sun on it. The disc's two
-   sizes are moonphase.css's, each starting 3rem of viewport later so the corona
-   clears the edge. */
+   wheeling behind it, and larger once the corona still clears the screen's edge.
+   Anywhere narrower it is the diamond ring seen up close: the moon's limb rising
+   under the bar with the last bead of sun on it. */
 .eclipse .theme-scenery {
 	--moon: oklch(0.08 0.015 285);
 	--moon-size: 7rem;
@@ -21,12 +20,11 @@
 
 	@media (width < 105rem) {
 		.theme-helper-1 {
-			/* the gap between the bar and the first card, exactly: behind either
-			   one the light is blurred away or washes out a label */
+			/* the gap between the bar and the page's first line, exactly: behind
+			   the bar the light is blurred away, lower it washes out a label */
 			top: var(--spacer-bar);
 			inset-inline: 0;
 			height: var(--spacer-page);
-			/* wide enough an arc to sink behind the card before the card's corners */
 			--limb-radius: 450rem;
 			background:
 				radial-gradient(
@@ -44,7 +42,11 @@
 					oklch(0.9 0.07 85 / 0.2) calc(100% + 0.6rem),
 					transparent calc(100% + 3rem)
 				);
-			mask-image: linear-gradient(90deg, transparent, black 30% 70%, transparent);
+			/* the second fades the arc out before the strip's foot cuts it */
+			mask-image:
+				linear-gradient(90deg, transparent, black 30% 70%, transparent),
+				linear-gradient(black 40%, transparent);
+			mask-composite: intersect;
 		}
 	}
 
