@@ -94,12 +94,13 @@ export function dataSceneryStyle(clock: WallClock): string {
 	const sun = Math.min(1, Math.max(0, (hours - 6) / 14));
 	const alt = Math.sin(Math.PI * sun);
 	const vis = Math.min(1, Math.max(0, Math.min(hours - 5, 21 - hours)));
-	/* moonphase: 0 = new, 0.5 = full. The value is the shadow disc's offset
-	   in moon radii — it slides left off the lit disc as the moon waxes
-	   (lit edge grows on the right) and returns from the right as it wanes;
-	   ±2 radii = fully lit, 0 = new. */
+	/* moonphase: 0 = new, 0.5 = full. Half the disc is always lit limb; the
+	   terminator is a half-ellipse whose signed width is the cosine of the phase
+	   — −1 = new, 0 = a quarter's straight edge, 1 = full. The lit limb is the
+	   right one waxing and the left one waning: northern, like polaris. */
 	const phase = (((clock.epochMs - NEW_MOON_MS) / 86_400_000) % SYNODIC_DAYS) / SYNODIC_DAYS;
-	const shadow = phase < 0.5 ? -4 * phase : 4 * (1 - phase);
+	const terminator = -Math.cos(2 * Math.PI * phase);
+	const litSide = phase < 0.5 ? 1 : -1;
 	/* tide: the day's water — full early, ebbing to low at 23:00 */
 	const tide = Math.min(1, Math.max(0, (23 - hours) / 16));
 	/* city-windows: how dark the sky is — vis inverted, so the skyline's
@@ -143,7 +144,8 @@ export function dataSceneryStyle(clock: WallClock): string {
 		`--sundial-t: ${sun.toFixed(3)}`,
 		`--sundial-alt: ${alt.toFixed(3)}`,
 		`--sundial-vis: ${vis.toFixed(3)}`,
-		`--moon-shadow: ${shadow.toFixed(3)}`,
+		`--moon-terminator: ${terminator.toFixed(3)}`,
+		`--moon-side: ${litSide}`,
 		`--tide-level: ${tide.toFixed(3)}`,
 		`--city-dark: ${dark.toFixed(3)}`,
 		`--orrery-day: ${dayAngle.toFixed(2)}`,

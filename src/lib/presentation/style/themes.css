@@ -1025,16 +1025,10 @@
 
 .moonphase {
 	/* tonight's actual moon, rendered at its real phase in the scenery (see
-	   scenery/moonphase.css). The sky's top band is flat so the scenery's
-	   shadow disc can match it exactly — one color, read by both, because two
-	   copies of it is a mismatch waiting for whichever one gets retuned. The
-	   band ends in a length rather than a percentage so it covers the moon at
-	   every viewport height, not only tall ones. */
-	--moonphase-sky-band: oklch(0.14 0.03 265);
-
+	   scenery/moonphase.css) */
 	--background-image:
 		radial-gradient(ellipse 100% 55% at 50% 120%, oklch(0.38 0.06 260 / 0.55), transparent 70%),
-		linear-gradient(var(--moonphase-sky-band) 0 22rem, oklch(0.22 0.045 260));
+		linear-gradient(oklch(0.14 0.03 265) 22rem, oklch(0.22 0.045 260));
 
 	--radius: 0.875rem;
 

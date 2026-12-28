@@ -187,6 +187,30 @@ describe('dataSceneryStyle', () => {
 		expect(vars(clock(4.5))['--vane-angle']).toBe(135);
 	});
 
+	// The lit half never changes size; what moves is the terminator, a half-ellipse
+	// whose width is the cosine of the phase. A quarter is therefore a straight
+	// edge — the case a shadow disc slid across the moon gets wrong.
+	it('draws the terminator of the real lunar phase', () => {
+		const NEW_MOON = Date.UTC(2000, 0, 6, 18, 14);
+		const SYNODIC_MS = 29.53058867 * 86_400_000;
+
+		const moon = (phase: number) =>
+			vars(
+				clock(12, {
+					epochMs: NEW_MOON + phase * SYNODIC_MS,
+				}),
+			);
+
+		expect(moon(0)['--moon-terminator']).toBe(-1);
+		expect(moon(0.25)['--moon-terminator']).toBeCloseTo(0, 3);
+		expect(moon(0.5)['--moon-terminator']).toBe(1);
+		expect(moon(0.75)['--moon-terminator']).toBeCloseTo(0, 3);
+
+		// Waxing lights the right limb and waning the left, seen from the north.
+		expect(moon(0.25)['--moon-side']).toBe(1);
+		expect(moon(0.75)['--moon-side']).toBe(-1);
+	});
+
 	// Monday 00:00 sits at the top of the dial; the outer planet laps once a week.
 	it('puts the orrery week hand at the top on Monday midnight', () => {
 		expect(

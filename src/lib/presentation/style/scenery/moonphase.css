@@ -1,7 +1,8 @@
-/* Moonphase: tonight's actual moon. A lit disc with a sky-colored shadow
-   disc slid across it by the real lunar phase (--moon-shadow, in moon radii:
-   0 = new, ±2 = full — set from the clock in utils/scenery-time.ts). Changes
-   night to night; nothing animates.
+/* Moonphase: tonight's actual moon. A lit disc masked to the real lunar phase:
+   --moon-side picks the lit limb (1 = right, waxing; -1 = left) and
+   --moon-terminator is the signed half-width of the ellipse that bounds it
+   (-1 = new, 0 = quarter, 1 = full), both set from the clock in
+   utils/scenery-time.ts. Changes night to night; nothing animates.
 
    The moon is drawn in the transparent gutter beside the content column, never
    over it, and not at all below the width where the gutter fits it — STYLE.md,
@@ -27,7 +28,7 @@
 		background-size: 30rem 24rem;
 	}
 
-	/* the moon: lit disc with faint maria; overflow clips the shadow disc */
+	/* the moon: lit disc with faint maria */
 	.theme-helper-2 {
 		/* Narrower than the gutter there is nowhere to put it: over the column it
 		   washes out the labels behind it, and shrunk to fit it conveys no phase.
@@ -41,7 +42,23 @@
 		width: var(--moon-size);
 		height: var(--moon-size);
 		border-radius: 50%;
-		overflow: hidden;
+		/* The lit limb's half, minus the terminator's ellipse before a quarter and
+		   plus it after. One of the two ellipses always has zero width, which
+		   paints its last stop alone and drops out. A mask and not a sky-coloured
+		   disc on top: the dark side IS the sky, stars and all. */
+		mask:
+			radial-gradient(
+				ellipse calc(max(0, var(--moon-terminator, 1)) * 50%) 50%,
+				black calc(100% - 1px),
+				transparent
+			),
+			radial-gradient(
+				ellipse calc(max(0, -1 * var(--moon-terminator, 1)) * 50%) 50%,
+				transparent calc(100% - 1px),
+				black
+			),
+			linear-gradient(calc(var(--moon-side, 1) * 90deg), transparent 50%, black 50%);
+		mask-composite: add, intersect;
 		background:
 			radial-gradient(circle 1.1rem at 36% 30%, oklch(0.82 0.02 240 / 0.5), transparent 70%),
 			radial-gradient(circle 0.8rem at 62% 58%, oklch(0.82 0.02 240 / 0.4), transparent 70%),
@@ -52,17 +69,6 @@
 				oklch(0.87 0.02 240) 75%,
 				oklch(0.82 0.03 250)
 			);
-	}
-
-	/* the shadow disc — the sky's own flat-band color, shared with the gradient
-	   that paints it (themes.css .moonphase) rather than copied */
-	.theme-helper-2::before {
-		content: '';
-		position: absolute;
-		inset: -6%;
-		border-radius: 50%;
-		background: var(--moonphase-sky-band);
-		translate: calc(var(--moon-shadow, -2) * var(--moon-size) / 2) 0;
 	}
 
 	/* 102rem: the narrowest viewport whose gutter takes a 7rem moon one rem clear
