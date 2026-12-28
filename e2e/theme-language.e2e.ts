@@ -20,6 +20,44 @@ test('theme switch applies the chosen theme to <html>', async ({ page }) => {
 	await expect(html).toHaveClass(/terminal/);
 });
 
+/* What the browser paints itself — an unchecked box, the date picker's glyph, the
+   page's scrollbar — follows `color-scheme` and no token of ours, so a dark theme
+   that leaves it unsaid gets a white slab in every row. The theme decides it and
+   the OS does not: both halves run against the opposite system setting. */
+for (const { theme, scheme, system } of [
+	{
+		theme: 'noir',
+		scheme: 'dark',
+		system: 'light',
+	},
+	{
+		theme: 'parchment',
+		scheme: 'light',
+		system: 'dark',
+	},
+] as const) {
+	test(`the ${theme} theme has the browser draw its own controls ${scheme}`, async ({
+		page,
+		context,
+	}) => {
+		await page.emulateMedia({
+			colorScheme: system,
+		});
+
+		await context.addCookies([
+			{
+				name: 'theme',
+				value: theme,
+				url: 'http://localhost:4173',
+			},
+		]);
+
+		await page.goto('/');
+
+		await expect(page.locator('html')).toHaveCSS('color-scheme', scheme);
+	});
+}
+
 test('language switch moves between the unprefixed and the /de URL', async ({ page }) => {
 	await page.goto('/');
 	const html = page.locator('html');

@@ -149,7 +149,7 @@
 </script>
 
 <main
-	class="text-ty-secondary antialiased selection:bg-success-tint selection:text-success-strong flex flex-col
+	class="text-ty-secondary antialiased flex flex-col
 	       {fullViewport ? 'h-dvh overflow-hidden' : 'min-h-screen'}"
 >
 	<Nav>

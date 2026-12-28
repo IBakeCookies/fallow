@@ -19,6 +19,10 @@
    makes it classic light rather than the seed is the second block below. */
 :root,
 .solid-light {
+	/* What the browser paints itself — an unchecked box, the date picker's glyph,
+	   the page's scrollbar — reads this and no token below. */
+	color-scheme: light;
+
 	--spacer-2xs: 0.375rem; /* 6px */
 	--spacer-xs: 0.625rem; /* 10px */
 	--spacer-sm: 0.75rem; /* 12px */
@@ -480,6 +484,13 @@
 
 	html {
 		@apply font-sans;
+		scrollbar-color: var(--ty-ghost) var(--surface-page);
+	}
+
+	/* The one fill/ink pair every theme already keeps legible, and here rather
+	   than on <main>, which dialogs and menus portal out of. */
+	::selection {
+		@apply bg-primary text-primary-foreground;
 	}
 
 	/* Tailwind v4's Preflight gives buttons `cursor: default` — the spec reading,
@@ -542,6 +553,8 @@
    classes — all equal specificity, so the later block wins. Keep .dark above
    the theme blocks (and never use a higher-specificity selector here). */
 .dark {
+	color-scheme: dark;
+
 	/* black-on-dark needs more weight to read as depth */
 	--card-shadow: 0 16px 40px -12px oklch(0 0 0 / 0.5);
 
