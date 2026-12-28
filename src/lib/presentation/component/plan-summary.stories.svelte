@@ -28,7 +28,7 @@
 		await expect(canvas.getByText('5h 15m')).toBeInTheDocument();
 
 		// Beating the classic plan signs itself green, with an explicit '+'
-		await expect(canvas.getByText('+8%')).toHaveClass('text-success');
+		await expect(canvas.getByText('+8%')).toHaveClass('text-success-strong');
 
 		// The e2e reads this tile by preceding sibling, so the value must stay the
 		// label's previous element — a wrapper around either one breaks it silently
@@ -44,7 +44,7 @@
 	}}
 	play={async ({ canvas }) => {
 		// Losing to the classic plan is the other reading: warning ink, U+2212
-		await expect(canvas.getByText('\u22126%')).toHaveClass('text-warning');
+		await expect(canvas.getByText('\u22126%')).toHaveClass('text-warning-strong');
 	}}
 />
 

@@ -235,7 +235,7 @@
 				<div class="flex items-baseline justify-between gap-text-2xs">
 					<span
 						class="text-sm font-medium {isToday
-							? 'text-success'
+							? 'text-success-strong'
 							: s
 								? 'text-ty-primary'
 								: 'text-ty-silent'}"

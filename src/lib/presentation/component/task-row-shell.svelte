@@ -171,11 +171,11 @@
 						<Tooltip.Trigger class="cursor-help text-left">
 							<!-- body/mind/brand are how every other reading of the same three names is
 				     written (`drain-log-form`, `log-history-list`). -->
-							<span class="font-medium text-body">P {task.physicalDifficulty}</span>
+							<span class="font-medium text-body-strong">P {task.physicalDifficulty}</span>
 							<span class="text-ty-ghost">·</span>
-							<span class="font-medium text-mind">M {task.mentalDifficulty}</span>
+							<span class="font-medium text-mind-strong">M {task.mentalDifficulty}</span>
 							<span class="text-ty-ghost">·</span>
-							<span class="font-medium text-brand">E {task.enjoyment}</span>
+							<span class="font-medium text-brand-strong">E {task.enjoyment}</span>
 						</Tooltip.Trigger>
 						<Tooltip.Content>
 							<p>{m.task_inputs_tooltip()}</p>
@@ -200,7 +200,7 @@
 									aria-label={m.task_edit_flow_log_aria()}
 									class={cn(
 										READING_CHIP_CLASS,
-										'font-medium text-flow transition hover:text-ty-primary',
+										'font-medium text-flow-strong transition hover:text-ty-primary',
 									)}
 								>
 									⚡ {measurements.flowMinutes}m
@@ -232,11 +232,11 @@
 									<!-- Worded, not `M6`/`B4`: two bare initials beside a duration read as a code
 							     rather than as two ratings, and both words are already localized for the
 							     editor's own fields. -->
-									<span class="font-medium text-mind">
+									<span class="font-medium text-mind-strong">
 										{m.energy_drain_mind_label()}
 										{log.mindDrain}
 									</span>
-									<span class="font-medium text-body">
+									<span class="font-medium text-body-strong">
 										{m.energy_drain_body_label()}
 										{log.bodyDrain}
 									</span>

@@ -241,7 +241,7 @@
 						class="field-input"
 					/>
 					{#if importDateEmpty}
-						<p class="mt-text-2xs text-xs text-danger">{m.header_no_tasks_on_date()}</p>
+						<p class="mt-text-2xs text-xs text-danger-strong">{m.header_no_tasks_on_date()}</p>
 					{/if}
 				</div>
 			</DropdownMenu.Content>

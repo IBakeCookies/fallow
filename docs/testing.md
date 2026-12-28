@@ -109,8 +109,8 @@ see either: `--surface-inset` is derived from the card it sits in, so the only
 reading that means anything is the well against ITS OWN CARD, and the Theme >
 Swatches story composites every surface over the page instead. It has a story of
 its own (Theme > Inset on card, the real `log-row` inside a `card-shell`) and
-checks, per theme, the well against the card and both content rungs of the text
-ladder over the page, the card and the well.
+checks, per theme, the well against the card, both content rungs of the text
+ladder over the page, card and well, and the nine `-strong` accents as text.
 
 A note in a story file never goes in an HTML comment. `addon-svelte-csf` takes the
 last markup comment it walked past and writes it into the next story's

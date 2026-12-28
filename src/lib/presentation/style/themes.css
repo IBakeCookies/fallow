@@ -17,6 +17,11 @@
 	/* harmonize with the green-yellow gouache backdrop; dark enough for white label text */
 	--primary: oklch(0.55 0.15 155 / 0.95);
 	--primary-foreground: var(--color-white);
+
+	/* a rung under the shared pair: this card is mostly its backdrop, and the
+	   picture's far corner is dark enough to take them under AA */
+	--mind-strong: var(--color-blue-800);
+	--body-strong: oklch(0.41 0.13 163);
 }
 
 .glass-dark {
@@ -243,6 +248,9 @@
 	   and moves the light ink up instead of down. */
 	--destructive-soft-hover: oklch(from var(--destructive-soft) calc(l * 0.82) c h);
 
+	/* The 200s read on the card and stop just short of AA on their own `-tint`,
+	   which over a card this mid-toned is itself light. A cap of this palette:
+	   the 100s would clear it by giving up the hue that says which state it is. */
 	--danger: var(--color-red-300);
 	--danger-strong: var(--color-red-200);
 	--warning: var(--color-amber-300);
@@ -255,8 +263,11 @@
 	--mind: var(--color-sky-300);
 	--mind-strong: var(--color-sky-200);
 	--body: var(--color-emerald-300);
+	--body-strong: var(--color-emerald-200);
 	--flow: var(--color-amber-300);
+	--flow-strong: var(--color-amber-200);
 	--mixed: var(--color-violet-300);
+	--mixed-strong: var(--color-violet-200);
 	--brand: oklch(0.85 0.08 230);
 	--brand-strong: oklch(0.92 0.06 230);
 }
@@ -284,12 +295,12 @@
 	--primary-foreground: var(--color-white);
 
 	--brand: oklch(0.62 0.21 350);
-	--brand-strong: oklch(0.54 0.2 350);
+	--brand-strong: oklch(0.49 0.2 350);
 	--mixed: oklch(0.6 0.18 310);
 	--flow: oklch(0.72 0.15 65);
 	--body: oklch(0.65 0.14 165);
 	--mind: oklch(0.6 0.15 260);
-	--mind-strong: oklch(0.52 0.15 260);
+	--mind-strong: oklch(0.48 0.15 260);
 }
 
 .ukiyo {
@@ -305,16 +316,7 @@
 	--radius: 0.375rem;
 
 	--surface-page: oklch(0.94 0.02 72);
-	--surface-card: oklch(0.98 0.012 90 / 0.6);
-	/* The one theme that cannot take the catalogue's 0.1 light step (base.css):
-	   its card is translucent on paper, but at L 0.98 over a 0.94 page the alpha
-	   buys nothing, so the lightness channel is the only one that moves and 0.1
-	   measured 1.007 against its own card — invisible. 0.14 is the same recipe
-	   with the step this theme needs; `node scripts/inset-contrast.mjs ukiyo`
-	   reads 1.112. */
-	--surface-inset: oklch(
-		from var(--surface-card) calc(l - 0.14) c h / calc(alpha + (1 - alpha) * 0.4)
-	);
+	--surface-card: oklch(0.98 0.012 90 / 0.7);
 	--ty-primary: oklch(0.28 0.045 255);
 
 	--input: oklch(1 0 0 / 0.55);
@@ -328,7 +330,9 @@
 	--brand-strong: oklch(0.38 0.09 255);
 	/* vermilion, like the sun */
 	--danger: oklch(0.55 0.19 30);
-	--danger-strong: oklch(0.48 0.18 30);
+	--danger-strong: oklch(0.42 0.16 30);
+	--mind-strong: oklch(0.42 0.15 262);
+	--body-strong: oklch(0.41 0.1 163);
 	--flow: oklch(0.62 0.13 60);
 	--mixed: oklch(0.5 0.12 300);
 }
@@ -734,8 +738,9 @@
 	/* electric cyan */
 	--mind: oklch(0.82 0.14 200);
 	--mind-strong: oklch(0.9 0.1 200);
-	/* deep violet */
-	--body: oklch(0.55 0.16 295);
+	/* violet, at the trio's lightness for the reason `meridian`'s is: at 0.55
+	   under `--mind` 0.82 it read as disabled rather than as a third colour */
+	--body: oklch(0.7 0.17 295);
 	/* hot pink */
 	--mixed: oklch(0.72 0.19 5);
 }
@@ -1515,7 +1520,7 @@
 	--danger-strong: oklch(0.36 0.16 25);
 
 	--brand: oklch(0.72 0.16 60);
-	--brand-strong: oklch(0.6 0.16 50);
+	--brand-strong: oklch(0.48 0.13 50);
 	--flow: oklch(0.72 0.16 75);
 	--mind: oklch(0.45 0.16 265);
 	--mind-strong: oklch(0.38 0.15 265);
@@ -1554,7 +1559,7 @@
 
 	/* ink 2: fluorescent pink — the whole accent budget */
 	--brand: oklch(0.62 0.24 5);
-	--brand-strong: oklch(0.53 0.23 5);
+	--brand-strong: oklch(0.49 0.2 5);
 	--mixed: oklch(0.62 0.24 5);
 	--mind: oklch(0.47 0.18 265);
 	--mind-strong: oklch(0.39 0.17 265);
@@ -1667,9 +1672,9 @@
 /* Solarized is a transcription, not an interpretation: Ethan
    Schoonover's published hex values, converted to oklch so the rest of
    this file's arithmetic still applies to them. Three deviations, each
-   forced and each marked below — the third surface rung (the palette
-   stops at two paper tones), `--ty-primary` (the ladder here derives
-   DOWN from it at 70/55/40%, so starting at the palette's own text tone
+   forced — the `-strong` rungs (the palette publishes one tone per accent,
+   and none of them reads as text on its own paper), `--ty-primary` (the
+   ladder derives DOWN from it, so starting at the palette's own text tone
    puts body copy under AA), and the primary. Only the light half is in
    the catalogue; the dark one is `base03`/`base02` with the accents
    lifted, if it is ever wanted. */
@@ -1702,14 +1707,14 @@
 	--warning: oklch(0.581 0.173 40); /* orange */
 	--warning-strong: oklch(0.5 0.16 40);
 	--success: oklch(0.644 0.151 119); /* green */
-	--success-strong: oklch(0.55 0.14 122);
+	--success-strong: oklch(0.45 0.115 122);
 	--info: oklch(0.644 0.102 187); /* cyan */
-	--info-strong: oklch(0.55 0.095 190);
+	--info-strong: oklch(0.45 0.08 190);
 
 	--brand: oklch(0.592 0.202 356); /* magenta */
 	--brand-strong: oklch(0.5 0.19 356);
 	--mind: oklch(0.615 0.139 245); /* blue */
-	--mind-strong: oklch(0.52 0.13 245);
+	--mind-strong: oklch(0.47 0.13 245);
 	--body: oklch(0.644 0.151 119);
 	--flow: oklch(0.654 0.134 86); /* yellow */
 	--mixed: oklch(0.582 0.126 279); /* violet */
