@@ -6,8 +6,7 @@
 .orrery .theme-scenery {
 	display: block;
 
-	/* sized and raised to sit in the clear strip above the content cards —
-	   larger rings put half the orbit behind the page */
+	/* centred and sized to the field, so the clockwork turns behind the cards */
 	--sun-x: 50%;
 	--sun-y: 50%;
 	--r-day: 10rem;
